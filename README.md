@@ -31,6 +31,9 @@
 curl -L https://foundry.paradigm.xyz | bash
 foundryup
 
+# Build, test, dan snapshot dijalankan dari folder code/
+cd code
+
 # Build
 forge build
 
@@ -46,31 +49,55 @@ forge snapshot
 
 ## Struktur Project
 
+Semua kode berada di `code/`, semua dokumentasi dan bukti di `docs/`.
+
 ```
-src/
-  UnoptimizedBridge.sol    -> Tier A (baseline)
-  BridgeStaticOnly.sol     -> Tier B (static optimization)
-  VictimBridge.sol         -> Tier C (dynamic optimization)
-  MonitorMock.sol          -> Early Warning System (EWS)
-  Attacker.sol             -> Reentrancy attack simulator
-  BridgeWithSSTOREGuard.sol -> SSTORE-based guard (untuk perbandingan gas)
+code/
+  foundry.toml           -> Konfigurasi Foundry (solc 0.8.28, optimizer 200, EVM Cancun)
+  .gas-snapshot          -> Snapshot gas (225 entri)
+  package.json           -> Backend Express
+  .env.example           -> Template environment variables
 
-test/
-  MultiContractTest.t.sol     -> 3-way comparison (gas, reentrancy, MEV, economic deterrence)
-  FuzzTest.t.sol              -> Fuzz tests untuk semua tier
-  InvariantTest.t.sol         -> Invariant tests
-  GasStatsTest.t.sol          -> 30-sample statistical replication
-  OZGuardComparison.t.sol     -> SSTORE vs EIP-1153 gas comparison
-  EIP1153Benchmark.t.sol      -> Pure opcode gas benchmarks
-  EdgeCaseTest.t.sol          -> 33 edge case tests
-  VictimBridgeSecurityTest.t.sol -> 19 dedicated security tests
+  src/
+    UnoptimizedBridge.sol     -> Tier A (baseline)
+    BridgeStaticOnly.sol      -> Tier B (static optimization)
+    VictimBridge.sol          -> Tier C (dynamic optimization)
+    LightweightBridge.sol     -> Tier D (inline optimization)
+    MonitorMock.sol           -> Early Warning System (EWS)
+    Attacker.sol              -> Reentrancy attack simulator
+    BridgeWithSSTOREGuard.sol -> SSTORE-based guard (untuk perbandingan gas)
 
-scripts/
-  dynamic_submission_engine.py  -> Dynamic Rollup Submission Engine (Blob vs Calldata)
-  deteksi_dan_ekonomi.py        -> MEV Detection Simulator
+  test/
+    MultiContractTest.t.sol      -> 3-way comparison (gas, reentrancy, MEV, economic deterrence)
+    CaseStudyRealWorld.t.sol     -> Studi kasus replikasi (9 test)
+    FuzzTest.t.sol               -> Fuzz tests untuk semua tier
+    InvariantTest.t.sol          -> Invariant tests
+    GasStatsTest.t.sol           -> 30-sample statistical replication
+    OZGuardComparison.t.sol      -> SSTORE vs EIP-1153 gas comparison
+    EIP1153Benchmark.t.sol       -> Pure opcode gas benchmarks
+    EdgeCaseTest.t.sol           -> 33 edge case tests
+    VictimBridgeSecurityTest.t.sol -> 19 dedicated security tests
+
+  script/
+    DeploySepolia.s.sol        -> Deploy kontrak ke Sepolia
+
+  scripts/
+    dynamic_submission_engine.py -> Dynamic Rollup Submission Engine (Blob vs Calldata)
+    generate_dashboard.py        -> Generator dashboard PNG/JSON
+    tier_analysis.py             -> Analisis perbandingan tier
+
+  backend/                 -> API Express (auth + simulasi)
+  frontend/                -> Dashboard web (index.html, login.html, results.html)
+  index.html               -> Dashboard statis versi lama
+  lib/forge-std/           -> Dependensi Forge (git submodule)
+  broadcast/               -> Riwayat deploy
+  logs/                    -> Output simulasi Python
 
 docs/
-  SKRIPSI_PLAN.md          -> Master plan skripsi
+  BAB1-BAB6                -> Naskah skripsi
+  revisi_skripsi/          -> Hasil verifikasi & sinkronisasi revisi
+  bukti/                   -> Bukti eksekusi (slither_results.json, log test)
+  sempro/, journal/, jurnal/ -> Dokumen pendukung
   THREAT_MODEL.md          -> Formal threat model
   METHODOLOGY.md           -> Mathematical framework
   LITERATURE_REVIEW.md     -> 62+ references
@@ -81,20 +108,30 @@ docs/
 ## Jalankan Simulation Python
 
 ```bash
+cd code
+
 # Dynamic Rollup Engine
 python scripts/dynamic_submission_engine.py
 
-# MEV Detection
-python scripts/deteksi_dan_ekonomi.py
+# Dashboard generator
+python scripts/generate_dashboard.py
 ```
 
 ## Dashboard
 
-Buka `index.html` di browser untuk visualisasi hasil penelitian dan simulasi rollup engine.
+Buka `code/frontend/index.html` di browser untuk visualisasi hasil penelitian dan simulasi rollup engine.
+
+Atau jalankan backend lengkap:
+
+```bash
+cd code
+npm install
+npm start
+```
 
 ## Environment Variables
 
-Copy `.env.example` ke `.env` dan isi dengan data Anda:
+Copy `code/.env.example` ke `code/.env` dan isi dengan data Anda:
 
 ```bash
 SEPOLIA_RPC_URL=https://rpc.sepolia.org

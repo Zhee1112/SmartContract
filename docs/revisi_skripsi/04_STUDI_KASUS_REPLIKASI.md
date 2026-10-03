@@ -3,7 +3,7 @@
 **Langkah:** 5 dari 6
 **Status:** Selesai
 **Tanggal:** Oktober 2026
-**Bukti utama:** `test/CaseStudyRealWorld.t.sol` (9 test, 9 PASS), log `test/logs/casestudy_vvv.log`
+**Bukti utama:** `code/test/CaseStudyRealWorld.t.sol` (9 test, 9 PASS), log `docs/bukti/casestudy_vvv.log`
 
 ---
 
@@ -29,7 +29,7 @@ Memastikan bahwa klaim keamanan terhadap serangan **nyata yang pernah terjadi** 
 
 ## 3. Metodologi
 
-- **File test:** `test/CaseStudyRealWorld.t.sol` — kontrak penyerang didefinisikan **di dalam file test** (`CaseStudyAttacker`), `src/` tidak disentuh.
+- **File test:** `code/test/CaseStudyRealWorld.t.sol` — kontrak penyerang didefinisikan **di dalam file test** (`CaseStudyAttacker`), `code/src/` tidak disentuh.
 - **Dua gaya reentry:**
   - *Gaya The DAO*: panggilan `withdraw` langsung dari `receive()` (revert bubble) + loop drain — mereproduksi mekanisme asli 2016.
   - *Gaya penyerang modern*: reentry ditelan via low-level call (`(ok,) = br.call(...)`) — kegagalan dicatat tanpa membatalkan transaksi luar, sehingga profit diukur apa adanya.
@@ -141,10 +141,10 @@ Temuan lain untuk Langkah 6:
 
 | Artefak | Isi |
 |---------|-----|
-| `test/CaseStudyRealWorld.t.sol` | 9 test: DAO drain, same-attack B/C/D, matriks cross-function, profit, depth guard D, spray C & D |
-| `test/logs/casestudy_vvv.log` | Output `-vvv` lengkap, 9/9 PASS |
+| `code/test/CaseStudyRealWorld.t.sol` | 9 test: DAO drain, same-attack B/C/D, matriks cross-function, profit, depth guard D, spray C & D |
+| `docs/bukti/casestudy_vvv.log` | Output `-vvv` lengkap, 9/9 PASS |
 | `forge test` (penuh) | **225 tests passed, 0 failed** (14 suite) |
-| `.gas-snapshot` | 225 entri (dari 215 → 216 → 225) |
+| `code/.gas-snapshot` | 225 entri (dari 215 → 216 → 225) |
 | `docs/BAB4_HASIL_PENELITIAN.md` | Tabel §4.3.1 & paragraf penjelas sudah disesuaikan |
 
 ---

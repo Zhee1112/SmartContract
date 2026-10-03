@@ -8,7 +8,7 @@
 
 | Item | Nilai |
 |------|-------|
-| File yang diubah | `test/MultiContractTest.t.sol` |
+| File yang diubah | `code/test/MultiContractTest.t.sol` |
 | Prioritas | KRITIS |
 | Estimasi waktu | 20-30 menit |
 | Difficulty | Mudah |
@@ -29,7 +29,7 @@ Sekarang hanya **deposit** dan **withdraw** yang di-benchmark. Tapi `swapETHForT
 
 ## Yang Harus Dilakukan
 
-Tambahkan `testGasSwap()` di `test/MultiContractTest.t.sol`:
+Tambahkan `testGasSwap()` di `code/test/MultiContractTest.t.sol`:
 
 ```solidity
 // =========================================================
@@ -167,6 +167,6 @@ forge test --match-test testGasSwap --gas-report
 
 ## Checklist
 
-- [x] Tambah `testGasSwap()` di `MultiContractTest.t.sol`
+- [x] Tambah `testGasSwap()` di `code/test/MultiContractTest.t.sol`
 - [ ] Jalankan `forge test --match-test testGasSwap -vvv` — perlu Foundry
 - [ ] Catat angka gas untuk paper — perlu Foundry

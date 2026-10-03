@@ -8,7 +8,7 @@
 
 | Item | Nilai |
 |------|-------|
-| File baru | `src/BridgeWithSSTOREGuard.sol` + `test/OZGuardComparison.t.sol` |
+| File baru | `code/src/BridgeWithSSTOREGuard.sol` + `code/test/OZGuardComparison.t.sol` |
 | Prioritas | KRITIS |
 | Estimasi waktu | 30-45 menit |
 | Difficulty | Mudah-Sedang |
@@ -34,7 +34,7 @@ Reviewer akan tanya: "Kenapa tidak pakai OZ ReentrancyGuard yang sudah proven?"
 forge install OpenZeppelin/openzeppelin-contracts --no-commit
 ```
 
-### Langkah 2: Buat `src/BridgeWithOZGuard.sol`
+### Langkah 2: Buat `code/src/BridgeWithOZGuard.sol`
 
 ```solidity
 // SPDX-License-Identifier: MIT
@@ -92,7 +92,7 @@ contract BridgeWithOZGuard is ReentrancyGuard {
 }
 ```
 
-### Langkah 3: Buat `test/OZGuardComparison.t.sol`
+### Langkah 3: Buat `code/test/OZGuardComparison.t.sol`
 
 ```solidity
 // SPDX-License-Identifier: MIT
@@ -239,8 +239,8 @@ Savings percentage  : 9X%
 
 ## Checklist
 
-- [x] Buat `src/BridgeWithSSTOREGuard.sol` (SSTORE-based guard standalone)
-- [x] Buat `test/OZGuardComparison.t.sol`
+- [x] Buat `code/src/BridgeWithSSTOREGuard.sol` (SSTORE-based guard standalone)
+- [x] Buat `code/test/OZGuardComparison.t.sol`
 - [ ] Jalankan `forge test --match-contract OZGuardComparison -vvv` — perlu Foundry
 - [ ] Pastikan EIP-1153 lebih hemat gas dari SSTORE guard — perlu Foundry
 - [ ] Catat angka gas untuk paper — perlu Foundry

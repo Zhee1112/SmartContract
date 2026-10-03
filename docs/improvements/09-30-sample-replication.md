@@ -8,12 +8,12 @@
 
 | Item | Nilai |
 |------|-------|
-| File yang diubah | `test/MultiContractTest.t.sol` |
+| File yang diubah | `code/test/MultiContractTest.t.sol` |
 | Prioritas | KRITIS |
 | Estimasi waktu | 30-45 menit |
 | Difficulty | Sedang |
 | Status | ✅ SELESAI (02 Jun 2026) |
-| File baru | `test/GasStatsTest.t.sol` |
+| File baru | `code/test/GasStatsTest.t.sol` |
 | Compile | ⏳ Perlu Foundry (forge-std dependency) |
 
 ---
@@ -262,7 +262,7 @@ forge test --match-test "30Samples" --gas-report
 
 ## Checklist
 
-- [x] Buat file `test/GasStatsTest.t.sol` (30-sample tests)
+- [x] Buat file `code/test/GasStatsTest.t.sol` (30-sample tests)
 - [x] Implementasi `testGasDeposit_30Samples()`, `testGasWithdraw_30Samples()`, `testGasSwap_30Samples()`
 - [ ] Jalankan `forge test --match-test "30Samples" -vvv` — perlu Foundry
 - [ ] Catat mean/min/max untuk paper — perlu Foundry

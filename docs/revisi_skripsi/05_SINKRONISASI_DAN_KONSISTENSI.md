@@ -20,7 +20,7 @@ forge test --summary       → tabel per-suite (lihat §3)
 
 ### 2.1 Jumlah test: 216 → 225 dan 13 → 14 suites
 
-Alasan: penambahan `test/CaseStudyRealWorld.t.sol` (9 test studi kasus, Langkah 5).
+Alasan: penambahan `code/test/CaseStudyRealWorld.t.sol` (9 test studi kasus, Langkah 5).
 
 | File | Perubahan |
 |------|-----------|
@@ -120,7 +120,7 @@ Catatan:
 
 - `forge test -vv` (metode `gasleft()`) = mode yang mereproduksi angka naskah; `--gas-report` menginstrumen eksekusi → **20–27% lebih tinggi**. Jangan campur dalam satu tabel.
 - Deploy Tier D: **736.064** (klaim naskah) vs **752.687** (run `-vv` terkini) vs **861.799** (`--gas-report`) → selisih 2,3% (naskah vs run terkini) perlu dijelaskan atau diperbarui.
-- Mean deposit run terkini vs tabel naskah (GAS_DATA lama `scripts/tier_analysis.py` commit `b8ad6fb`): A 31.307 vs 31.412; B 31.369 vs 31.427; C 122.140 vs 122.769; D 33.027 vs 34.156 (selisih 0,2–3,3% — run historis vs run sekarang, metode sama).
+- Mean deposit run terkini vs tabel naskah (GAS_DATA lama `code/scripts/tier_analysis.py` commit `b8ad6fb`): A 31.307 vs 31.412; B 31.369 vs 31.427; C 122.140 vs 122.769; D 33.027 vs 34.156 (selisih 0,2–3,3% — run historis vs run sekarang, metode sama).
 
 ### 4.4 Label mekanisme pada tabel perbandingan
 
@@ -151,7 +151,7 @@ Catatan:
 | Item | Status |
 |------|--------|
 | Re-count test → semua dokumen in-scope menyebut 225/14 | ✅ |
-| `.gas-snapshot` 225 entri | ✅ |
+| `code/.gas-snapshot` 225 entri | ✅ |
 | `EVIDENCE_TEST.md` sinkron | ✅ |
 | Klaim B cross-function (kualitatif) dibetulkan | ✅ |
 | `PRIMARY_DATA:115-116` disesuaikan hasil test | ✅ |

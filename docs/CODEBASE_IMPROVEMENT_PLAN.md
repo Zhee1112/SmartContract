@@ -19,7 +19,7 @@
 
 | Item | Detail |
 |------|--------|
-| File | `src/VictimBridge.sol` |
+| File | `code/src/VictimBridge.sol` |
 | Masalah | Masih pakai `require()` string (~50 gas/revert lebih boros dari custom errors) |
 | Fix | Ganti semua `require()` dengan custom errors seperti di `BridgeStaticOnly.sol` |
 | Baris | 54, 77, 84, 85, 105, 115, 129, 130 |
@@ -29,7 +29,7 @@
 
 | Item | Detail |
 |------|--------|
-| File | `src/VictimBridge.sol` |
+| File | `code/src/VictimBridge.sol` |
 | Masalah | `address public admin` (line 31) tidak `immutable` — BridgeStaticOnly sudah pakai `immutable` |
 | Fix | Tambahkan `immutable` modifier |
 | Status | ✅ Selesai (02 Jun 2026) |
@@ -38,7 +38,7 @@
 
 | Item | Detail |
 |------|--------|
-| File | `src/MonitorMock.sol` |
+| File | `code/src/MonitorMock.sol` |
 | Masalah | `updateParameters()`, `recordTransaction()`, `clearRecords()` bisa dipanggil siapa saja |
 | Fix | Tambahkan `onlyAdmin` modifier + state variable `address public admin` |
 | Status | ✅ Selesai (02 Jun 2026) |
@@ -47,7 +47,7 @@
 
 | Item | Detail |
 |------|--------|
-| File | `src/MonitorMock.sol` + `src/VictimBridge.sol` |
+| File | `code/src/MonitorMock.sol` + `code/src/VictimBridge.sol` |
 | Masalah | `recordTransaction()` dipanggil dari luar (test) — VictimBridge tidak auto-record transaksi |
 | Fix | VictimBridge harus panggil `monitor.recordTransaction()` otomatis di `deposit()`, `withdraw()`, `swapETHForTokens()` |
 | Status | ✅ Selesai (02 Jun 2026) |
@@ -56,7 +56,7 @@
 
 | Item | Detail |
 |------|--------|
-| File | `test/InvariantTest.t.sol` (baru) |
+| File | `code/test/InvariantTest.t.sol` (baru) |
 | Masalah | Tidak ada invariant test — 4 invariant di threat model belum dites |
 | Fix | Buat invariant tests untuk: `sum(balances) == totalDeposits`, `callDepth >= 0`, `callDepth <= 1`, `balances >= 0` |
 | Status | ✅ Selesai (02 Jun 2026) — perlu Foundry untuk test |
@@ -65,7 +65,7 @@
 
 | Item | Detail |
 |------|--------|
-| File | `test/FuzzTest.t.sol` (baru) |
+| File | `code/test/FuzzTest.t.sol` (baru) |
 | Masalah | Tidak ada fuzz test untuk bridge contracts |
 | Fix | Buat fuzz tests: `testFuzz_DepositOverflow(uint256)`, `testFuzz_WithdrawExceedsBalance(uint256, uint256)`, `testFuzz_SwapFormulaCorrectness(uint96)`, `testFuzz_PenaltyCalculation(uint256, uint256)` |
 | Status | ✅ Selesai (02 Jun 2026) — perlu Foundry untuk test |
@@ -74,7 +74,7 @@
 
 | Item | Detail |
 |------|--------|
-| File | `src/BridgeWithSSTOREGuard.sol` (baru) + `test/OZGuardComparison.t.sol` (baru) |
+| File | `code/src/BridgeWithSSTOREGuard.sol` (baru) + `code/test/OZGuardComparison.t.sol` (baru) |
 | Masalah | Tidak ada comparison dengan standar industri (OpenZeppelin ReentrancyGuard) |
 | Fix | Buat bridge contract yang pakai SSTORE-based guard, bandingkan gas dengan 3-tier |
 | Status | ✅ Selesai (02 Jun 2026) — perlu Foundry untuk test |
@@ -83,7 +83,7 @@
 
 | Item | Detail |
 |------|--------|
-| File | `test/MultiContractTest.t.sol` |
+| File | `code/test/MultiContractTest.t.sol` |
 | Masalah | Tidak ada `testGasSwap()` — `swapETHForTokens()` belum di-benchmark |
 | Fix | Tambahkan `testGasSwap()` yang membandingkan gas swap di 3-tier |
 | Status | ✅ Selesai (02 Jun 2026) — perlu Foundry untuk test |
@@ -92,7 +92,7 @@
 
 | Item | Detail |
 |------|--------|
-| File | `test/MultiContractTest.t.sol` |
+| File | `code/test/MultiContractTest.t.sol` |
 | Masalah | Setiap gas benchmark hanya jalan 1x — tidak ada statistical significance |
 | Fix | Bungkus setiap benchmark dalam loop 30+ iterasi, hitung mean/stddev/min/max |
 | Status | ✅ Selesai (02 Jun 2026) — perlu Foundry untuk test |
@@ -101,7 +101,7 @@
 
 | Item | Detail |
 |------|--------|
-| File | `test/MultiContractTest.t.sol` (baru) |
+| File | `code/test/MultiContractTest.t.sol` (baru) |
 | Masalah | Klaim "penalti membuat attacker rugi" belum dibuktikan dengan test |
 | Fix | Test yang hitung expected utility attacker, buktikan `U < 0` untuk range volume |
 | Status | ✅ Selesai (02 Jun 2026) — perlu Foundry untuk test |
@@ -110,8 +110,8 @@
 
 | Item | Detail |
 |------|--------|
-| File | `script/DeploySepolia.s.sol` (baru) |
-| Masalah | Tidak ada deployment script — `script/` hanya ada Counter template |
+| File | `code/script/DeploySepolia.s.sol` (baru) |
+| Masalah | Tidak ada deployment script — `code/script/` hanya ada Counter template |
 | Fix | Buat script deploy 3-tier + MonitorMock + Attacker dalam satu transaksi |
 | Status | ✅ Selesai (04 Jun 2026) |
 
@@ -146,7 +146,7 @@
 
 | Item | Detail |
 |------|--------|
-| File | `src/Counter.sol`, `test/Counter.t.sol`, `src/BridgeUnoptimized.sol`, `src/BridgeOptimized.sol` |
+| File | `code/src/Counter.sol`, `code/test/Counter.t.sol`, `code/src/BridgeUnoptimized.sol`, `code/src/BridgeOptimized.sol` |
 | Masalah | Template artifacts + duplicate contracts membingungkan |
 | Fix | Hapus semua file ini dari codebase |
 | Status | ✅ Selesai (04 Jun 2026) |
@@ -159,7 +159,7 @@
 
 | Item | Detail |
 |------|--------|
-| File | `scripts/dynamic_submission_engine.py` |
+| File | `code/scripts/dynamic_submission_engine.py` |
 | Masalah | Hanya 1 run — tidak ada statistical validity |
 | Fix | Tambah loop 100x, hitung mean/stddev/CI untuk static cost, dynamic cost, savings |
 | Status | ✅ Selesai (04 Jun 2026) |
@@ -168,7 +168,7 @@
 
 | Item | Detail |
 |------|--------|
-| File | `scripts/fetch_gas_prices.py` (baru) |
+| File | `code/scripts/fetch_gas_prices.py` (baru) |
 | Masalah | Data gas price masih synthetic (`np.random.normal`) |
 | Fix | Fetch historis L1 base fee + blob base fee dari Etherscan API, simpan sebagai CSV |
 | Status | ✅ Selesai (04 Jun 2026) |
@@ -177,7 +177,7 @@
 
 | Item | Detail |
 |------|--------|
-| File | `scripts/generate_dashboard.py` (baru) |
+| File | `code/scripts/generate_dashboard.py` (baru) |
 | Masalah | Dashboard pakai `ALPHA_COMPRESSION=0.88`, Python tidak — hasil tidak comparable |
 | Fix | Samakan parameter: `ALPHA_COMPRESSION`, `TARGET_BATCH_BYTES`, `MAX_LATENCY` |
 | Status | ✅ Selesai (04 Jun 2026) |
@@ -186,7 +186,7 @@
 
 | Item | Detail |
 |------|--------|
-| File | `scripts/generate_dashboard.py` + `logs/monte_carlo_statistical_report.txt` |
+| File | `code/scripts/generate_dashboard.py` + `code/logs/monte_carlo_statistical_report.txt` |
 | Masalah | Output hanya 1 baris — tidak ada mean, std dev, CI |
 | Fix | Tambahkan statistical output lengkap + save ke JSON/CSV |
 | Status | ✅ Selesai (04 Jun 2026) |
@@ -195,7 +195,7 @@
 
 | Item | Detail |
 |------|--------|
-| File | `logs/bridge_gas_comparison.png` (baru) |
+| File | `code/logs/bridge_gas_comparison.png` (baru) |
 | Masalah | Dashboard hanya visualisasi rollup engine — tidak ada bridge gas comparison |
 | Fix | Buat halaman baru: bar chart 3-tier (deposit/withdraw/swap), TSTORE vs SSTORE breakdown |
 | Status | ✅ Selesai (04 Jun 2026) |
@@ -204,7 +204,7 @@
 
 | Item | Detail |
 |------|--------|
-| File | `logs/bridge_gas_comparison.png` + `logs/monte_carlo_results.png` |
+| File | `code/logs/bridge_gas_comparison.png` + `code/logs/monte_carlo_results.png` |
 | Masalah | Tidak ada fitur download grafik untuk laporan |
 | Fix | Tambah tombol export PNG per chart (pakai `canvas.toDataURL()`) |
 | Status | ✅ Selesai (04 Jun 2026) |
@@ -213,7 +213,7 @@
 
 | Item | Detail |
 |------|--------|
-| File | `logs/monte_carlo_results.png` |
+| File | `code/logs/monte_carlo_results.png` |
 | Masalah | Tidak ada mean + CI band di chart |
 | Fix | Setelah Monte Carlo, tampilkan mean line + shaded 95% CI band |
 | Status | ✅ Selesai (04 Jun 2026) |
@@ -222,7 +222,7 @@
 
 | Item | Detail |
 |------|--------|
-| File | `test/EdgeCaseTest.t.sol` (baru) |
+| File | `code/test/EdgeCaseTest.t.sol` (baru) |
 | Masalah | Tidak ada test untuk edge cases |
 | Fix | Test: deposit 0, withdraw = balance, withdraw > balance, swap amountIn 0, pool kosong, double deposit, multi-user concurrent |
 | Status | ✅ Selesai (04 Jun 2026) |
@@ -231,7 +231,7 @@
 
 | Item | Detail |
 |------|--------|
-| File | `test/EIP1153Benchmark.t.sol` (baru) |
+| File | `code/test/EIP1153Benchmark.t.sol` (baru) |
 | Masalah | Klaim TSTORE hemat 22,700 gas vs SSTORE — belum ada test yang mengukur ini |
 | Fix | Buat test bandingkan gas withdraw dengan mutex SSTORE vs TSTORE |
 | Status | ✅ Selesai (04 Jun 2026) |
@@ -240,7 +240,7 @@
 
 | Item | Detail |
 |------|--------|
-| File | `.gas-snapshot` (generated) |
+| File | `code/.gas-snapshot` (generated) |
 | Masalah | Belum pernah dijalankan — baseline gas tidak reproducible |
 | Fix | Jalankan `forge snapshot`, commit hasilnya |
 | Status | ✅ Selesai (04 Jun 2026) |
@@ -271,7 +271,7 @@
 
 | Item | Detail |
 |------|--------|
-| File | Semua `.sol` di `src/` |
+| File | Semua `.sol` di `code/src/` |
 | Masalah | Function documentation minim |
 | Fix | Tambah `@notice`, `@param`, `@return`, `@dev` pada semua public function |
 | Status | ✅ Selesai (04 Jun 2026) |
@@ -289,7 +289,7 @@
 
 | Item | Detail |
 |------|--------|
-| File | `foundry.toml` |
+| File | `code/foundry.toml` |
 | Masalah | Hanya ada `[profile.default]` |
 | Fix | Tambah `[profile.sepolia]` dan `[profile.mainnet]` |
 | Status | ✅ Selesai (04 Jun 2026) |
@@ -299,7 +299,7 @@
 ## Execution Sequence
 
 ### Minggu 1: Fix Foundational Issues
-1. Hapus artifacts (`Counter.sol`, `Counter.t.sol`, `BridgeUnoptimized.sol`, `BridgeOptimized.sol`)
+1. Hapus artifacts (`Counter.sol`, `code/test/Counter.t.sol`, `BridgeUnoptimized.sol`, `BridgeOptimized.sol`)
 2. Fix VictimBridge (custom errors + immutable admin)
 3. Fix MonitorMock (onlyAdmin + auto-record)
 4. Fix `.env`

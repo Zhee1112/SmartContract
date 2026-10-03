@@ -32,13 +32,13 @@
 | # | Task | Output | Status |
 |---|------|--------|--------|
 | 2.1 | Install Slither | `slither --version` | ✅ |
-| 2.2 | Jalankan Slither pada semua kontrak | `slither_results.json` + `SECURITY_AUDIT.md` | ✅ |
+| 2.2 | Jalankan Slither pada semua kontrak | `docs/bukti/slither_results.json` + `SECURITY_AUDIT.md` | ✅ |
 | 2.3 | Install Mythril | `myth version` | ❌ BLOCKED (coincurve build failure Windows) |
 | 2.4 | Jalankan Mythril analysis | Laporan security | ❌ BLOCKED |
-| 2.5 | Buat invariant tests (forge) | `InvariantTest.t.sol` (4 tests) | ✅ |
-| 2.6 | Bandingkan dengan OpenZeppelin ReentrancyGuard | `OZGuardComparison.t.sol` | ✅ |
-| 2.7 | Buat fuzz tests | `FuzzTest.t.sol` (8 tests, 256 runs) | ✅ |
-| 2.8 | Generate gas report | `.gas-snapshot` + `GasStatsTest.t.sol` | ✅ |
+| 2.5 | Buat invariant tests (forge) | `code/test/InvariantTest.t.sol` (4 tests) | ✅ |
+| 2.6 | Bandingkan dengan OpenZeppelin ReentrancyGuard | `code/test/OZGuardComparison.t.sol` | ✅ |
+| 2.7 | Buat fuzz tests | `code/test/FuzzTest.t.sol` (8 tests, 256 runs) | ✅ |
+| 2.8 | Generate gas report | `code/.gas-snapshot` + `code/test/GasStatsTest.t.sol` | ✅ |
 | 2.9 | Deploy ke Sepolia testnet | Verified contract | ⏸️ DITUNDA (wallet 0 ETH) |
 | 2.10 | Deploy ke Arbitrum Sepolia | Verified contract | ⏸️ DITUNDA |
 | 2.11 | Dokumentasi deployment | Tx hash + address | ⏸️ DITUNDA |
@@ -56,9 +56,9 @@
 | 3.4 | Hitung mean, std dev, confidence interval | Welch's t-test, Cohen's d = 220.64 | ✅ |
 | 3.5 | Analisis inclusion delay | Formula + grafik | ✅ |
 | 3.6 | Hitung MEV profit sebelum/sesudah EWS | `deteksi_dan_ekonomi.py` | ✅ |
-| 3.7 | Update dashboard dengan real data | `index.html` | ✅ |
+| 3.7 | Update dashboard dengan real data | `code/frontend/index.html` | ✅ |
 | 3.8 | Tambahkan statistical overlay | Mean + CI band | ✅ |
-| 3.9 | Tambahkan export to PNG | `logs/*.png` | ✅ |
+| 3.9 | Tambahkan export to PNG | `code/logs/*.png` | ✅ |
 | 3.10 | Validasi hasil simulasi | Cross-check Python vs Dashboard | ✅ |
 
 ---
@@ -67,10 +67,10 @@
 
 | # | Task | Output | Status |
 |---|------|--------|--------|
-| 4.1 | Buat bridge comparison dashboard | `index.html` (2 tabs) | ✅ |
+| 4.1 | Buat bridge comparison dashboard | `code/frontend/index.html` (2 tabs) | ✅ |
 | 4.2 | Tambahkan export to PDF | Fitur download | ⬜ |
 | 4.3 | Tambahkan real-time cost tracking | Live simulation | ✅ |
-| 4.4 | Screenshot untuk laporan | `logs/*.png` | ✅ |
+| 4.4 | Screenshot untuk laporan | `code/logs/*.png` | ✅ |
 | 4.5 | Buat flow diagram | `docs/ARCHITECTURE.md` | ✅ |
 | 4.6 | Buat UML diagram | `docs/ARCHITECTURE.md` (Mermaid) | ✅ |
 

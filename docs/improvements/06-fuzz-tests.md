@@ -8,7 +8,7 @@
 
 | Item | Nilai |
 |------|-------|
-| File baru | `test/FuzzTest.t.sol` |
+| File baru | `code/test/FuzzTest.t.sol` |
 | Prioritas | KRITIS |
 | Estimasi waktu | 1-2 jam |
 | Difficulty | Sedang |
@@ -39,7 +39,7 @@ Foundry akan otomatis generate ratusan angka random dan cek semua.
 
 ---
 
-## Kode: `test/FuzzTest.t.sol`
+## Kode: `code/test/FuzzTest.t.sol`
 
 ```solidity
 // SPDX-License-Identifier: MIT
@@ -254,7 +254,7 @@ forge test --match-contract FuzzTest --fuzz-runs 1000 -vvv
 
 ## Checklist
 
-- [x] Buat file `test/FuzzTest.t.sol`
+- [x] Buat file `code/test/FuzzTest.t.sol`
 - [x] Implementasi semua fuzz test di atas
 - [ ] Jalankan `forge test --match-contract FuzzTest -vvv` — perlu Foundry
 - [ ] Pastikan semua test PASS (256 runs) — perlu Foundry

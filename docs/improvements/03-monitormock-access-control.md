@@ -8,7 +8,7 @@
 
 | Item | Nilai |
 |------|-------|
-| File yang diubah | `src/MonitorMock.sol` |
+| File yang diubah | `code/src/MonitorMock.sol` |
 | Prioritas | KRITIS |
 | Estimasi waktu | 15-20 menit |
 | Difficulty | Mudah |

@@ -14,7 +14,7 @@ dipertanggungjawabkan lewat file log yang bisa diperiksa ulang oleh penguji.
 | Solidity (solc) | 0.8.28 |
 | Optimizer | aktif, 200 runs |
 | EVM Target | Cancun (mendukung EIP-1153: TSTORE/TLOAD) |
-| Sumber konfigurasi | `foundry.toml` |
+| Sumber konfigurasi | `code/foundry.toml` |
 | Platform | Windows, PowerShell |
 
 > Catatan: binary Foundry berada di `C:\Users\<user>\.foundry\bin\forge.exe`.
@@ -27,13 +27,13 @@ dipertanggungjawabkan lewat file log yang bisa diperiksa ulang oleh penguji.
 
 | No | Perintah | File Bukti |
 |----|----------|------------|
-| 1 | `forge test -vvv` | `test/logs/full_test_vvv.log` |
-| 2 | `forge test --gas-report` | `test/logs/gas_report.log` |
-| 3 | `forge coverage` | `test/logs/coverage.log` |
-| 4 | `forge snapshot` | `.gas-snapshot` (216 entri) |
+| 1 | `forge test -vvv` | `docs/bukti/full_test_vvv.log` |
+| 2 | `forge test --gas-report` | `docs/bukti/gas_report.log` |
+| 3 | `forge coverage` | `docs/bukti/coverage.log` |
+| 4 | `forge snapshot` | `code/.gas-snapshot` (216 entri) |
 
 Semua file log berada di dalam repositori dan dapat diulang kapan saja dengan perintah
-yang sama. Log lama (`test/logs/full_test.log`, versi ter-commit) juga menunjukkan hasil
+yang sama. Log lama (`docs/bukti/full_test.log`, versi ter-commit) juga menunjukkan hasil
 yang sama — tidak ada perubahan perilaku antar-waktu.
 
 ---
@@ -84,7 +84,7 @@ Ran 13 test suites in ~10s: 216 tests passed, 0 failed, 0 skipped (216 total tes
 | src/Attacker.sol | 97.96% (48/49) | 95.92% (47/49) | 57.89% (11/19) | 100.00% (8/8) |
 | **Total (semua src)** | **88.86% (295/332)** | **84.62% (297/351)** | **66.67% (58/87)** | **98.04% (50/51)** |
 
-File `script/DeploySepolia.s.sol` (0%) tidak dijalankan dalam pengujian lokal karena
+File `code/script/DeploySepolia.s.sol` (0%) tidak dijalankan dalam pengujian lokal karena
 memerlukan RPC jaringan — bukan bagian dari klaim pengujian BAB 4.
 
 ---
@@ -110,7 +110,7 @@ Penguji yang memverifikasi harus memakai `forge test -vv` (atau `full_test_vvv.l
 
 ---
 
-## 6. Benchmark Gas Kunci (Mode `-vv`, dari `test/logs/full_test_vvv.log`)
+## 6. Benchmark Gas Kunci (Mode `-vv`, dari `docs/bukti/full_test_vvv.log`)
 
 ### 6.1 Deposit — 100 Sampel per Tier (`CostAnalysisTest`)
 

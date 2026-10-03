@@ -8,7 +8,7 @@
 
 | Item | Nilai |
 |------|-------|
-| File yang diubah | `src/VictimBridge.sol` |
+| File yang diubah | `code/src/VictimBridge.sol` |
 | Prioritas | KRITIS |
 | Estimasi waktu | 15-30 menit |
 | Difficulty | Mudah |

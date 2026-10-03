@@ -8,7 +8,7 @@
 
 | Item | Nilai |
 |------|-------|
-| File yang diubah | `src/VictimBridge.sol` |
+| File yang diubah | `code/src/VictimBridge.sol` |
 | Prioritas | KRITIS |
 | Estimasi waktu | 20-30 menit |
 | Difficulty | Mudah |
@@ -22,7 +22,7 @@
 Sekarang `recordTransaction()` hanya dipanggil dari **test**:
 
 ```solidity
-// test/MultiContractTest.t.sol line 316:
+// code/test/MultiContractTest.t.sol line 316:
 monitor.recordTransaction(alice, 5 ether, 0);  // ← manual, dari test
 ```
 

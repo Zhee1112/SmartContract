@@ -8,7 +8,7 @@
 
 | Item | Nilai |
 |------|-------|
-| File yang diubah | `test/MultiContractTest.t.sol` (tambah test baru) |
+| File yang diubah | `code/test/MultiContractTest.t.sol` (tambah test baru) |
 | Prioritas | KRITIS |
 | Estimasi waktu | 30-45 menit |
 | Difficulty | Sedang |
@@ -46,7 +46,7 @@ Expected Utility < 0
 
 ## Yang Harus Dilakukan
 
-### Tambah Test di `test/MultiContractTest.t.sol`
+### Tambah Test di `code/test/MultiContractTest.t.sol`
 
 ```solidity
 // =========================================================

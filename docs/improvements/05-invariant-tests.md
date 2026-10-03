@@ -8,7 +8,7 @@
 
 | Item | Nilai |
 |------|-------|
-| File baru | `test/InvariantTest.t.sol` |
+| File baru | `code/test/InvariantTest.t.sol` |
 | Prioritas | KRITIS |
 | Estimasi waktu | 1-2 jam |
 | Difficulty | Sedang |
@@ -40,7 +40,7 @@ Foundry akan:
 
 ---
 
-## Kode: `test/InvariantTest.t.sol`
+## Kode: `code/test/InvariantTest.t.sol`
 
 ```solidity
 // SPDX-License-Identifier: MIT
@@ -194,7 +194,7 @@ forge test --match-contract InvariantTest --gas-report
 
 ## Checklist
 
-- [x] Buat file `test/InvariantTest.t.sol`
+- [x] Buat file `code/test/InvariantTest.t.sol`
 - [x] Implementasi 4 invariant di atas
 - [ ] Jalankan `forge test --match-contract InvariantTest -vvv` — perlu Foundry
 - [ ] Pastikan semua test PASS — perlu Foundry

@@ -58,9 +58,9 @@ Semua tier memodelkan bridge dengan fungsi yang sama (`deposit`, `withdraw`, `sw
 | Kode | Variabel | Cara diukur | Sumber bukti |
 |------|----------|-------------|--------------|
 | **VD1** | **Gas cost** | Rata-rata 100 sampel `gasleft()` per operasi + gas deploy + benchmark | `PRIMARY_DATA.md`, `docs/revisi_skripsi/03_BAB4_BUKTI_FOUNDRY.md` (mode `-vv`) |
-| **VD2** | **Status keamanan reentrancy** | BERHASIL/DIBLOKIR per kelas serangan + profit penyerang (ETH) | Test suite (khususnya `CaseStudyRealWorld.t.sol`), tabel BAB4 §4.3.1 |
-| **VD3** | **Dampak ekonomi serangan** | Penalty (ETH), skor anomali, ROI penyerang (untung/rugi %) | `EconomicDeterrenceTest.t.sol`, BAB4 §4.3.2–§4.3.3 |
-| **VD4** | **Efektivitas verifikasi** | Jumlah test (225), cakupan kode (coverage 88,86% baris), konsistensi angka antar-dokumen | `test/logs/coverage.log`, laporan Langkah 6 |
+| **VD2** | **Status keamanan reentrancy** | BERHASIL/DIBLOKIR per kelas serangan + profit penyerang (ETH) | Test suite (khususnya `code/test/CaseStudyRealWorld.t.sol`), tabel BAB4 §4.3.1 |
+| **VD3** | **Dampak ekonomi serangan** | Penalty (ETH), skor anomali, ROI penyerang (untung/rugi %) | `code/test/EconomicDeterrenceTest.t.sol`, BAB4 §4.3.2–§4.3.3 |
+| **VD4** | **Efektivitas verifikasi** | Jumlah test (225), cakupan kode (coverage 88,86% baris), konsistensi angka antar-dokumen | `docs/bukti/coverage.log`, laporan Langkah 6 |
 
 ### 3.3 Variabel Terkontrol (ringkas)
 
