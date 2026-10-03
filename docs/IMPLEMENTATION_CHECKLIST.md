@@ -86,7 +86,7 @@
 | 5.4 | Video dokumentasi testnet | Video MP4 | ⏸️ DITUNDA |
 | 5.5 | Attack simulation: reentrancy | 5 tests (VictimBridgeSecurityTest) | ✅ |
 | 5.6 | Attack simulation: MEV sandwich | `testMEV_SandwichDetectedVictim` | ✅ |
-| 5.7 | Dokumentasi serangan | 86 tests documented | ✅ |
+| 5.7 | Dokumentasi serangan | 225 tests documented | ✅ |
 | 5.8 | Paired t-test (n>=30) | t = 1680.67, p = 2.25e-222 | ✅ |
 | 5.9 | Confidence interval 95% | [98.18%, 98.23%] | ✅ |
 | 5.10 | Effect size (Cohen's d) | d = 220.64 (LARGE) | ✅ |

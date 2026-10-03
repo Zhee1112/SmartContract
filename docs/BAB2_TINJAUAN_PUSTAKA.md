@@ -23,7 +23,7 @@ Arsitektur *storage* EVM merupakan aspek kritis dalam optimasi gas. EVM mengguna
 | SLOAD *cold read* | 2.100 | Pembacaan awal dari *slot* baru |
 | SLOAD *warm read* | 100 | Pembacaan dari *slot* yang sudah diakses |
 
-Di Sorbo et al. (2022) mengidentifikasi 19 jenis *code smells* pada Solidity yang berkontribusi terhadap pemborosan gas, termasuk penggunaan *storage* yang tidak efisien. Temuan mereka konsisten dengan analisis gas cost pada pola *proxy* dan *diamond* yang dilakukan oleh Benedetti et al., yang membuktikan bahwa pemilihan pola arsitektural berdampak besar terhadap biaya *deployment* dan eksekusi.
+Di Sorbo et al. (2022) mengidentifikasi 19 jenis *code smells* pada Solidity yang berkontribusi terhadap pemborosan gas, termasuk penggunaan *storage* yang tidak efisien. Temuan mereka konsisten dengan analisis gas cost pada pola *proxy* dan *diamond* yang dilakukan oleh Benedetti et al. (2023), yang membuktikan bahwa pemilihan pola arsitektural berdampak besar terhadap biaya *deployment* dan eksekusi.
 
 Biaya besar ini menjadi motivasi utama bagi optimasi gas, khususnya melalui teknik *variable packing* yang akan dibahas pada Bagian 2.3.
 
@@ -74,7 +74,7 @@ Analisis terhadap eksploitasi *bridge* dalam tiga tahun terakhir mengungkapkan p
 
 **Ronin Bridge (Maret 2022)**: Eksploitasi ini melibatkan kompromi terhadap *private key validator*, namun juga mengungkapkan kelemahan fundamental dalam mekanisme validasi transaksi *bridge*. Kerugian mencapai $620 juta dalam bentuk ETH dan USDC (Zheng et al., 2023).
 
-**Wormhole Bridge (Februari 2022)**: Serangan ini memanfaatkan celah dalam verifikasi *signature*, memungkinkan penyerang mencetak 120.000 wETH tanpa jaminan yang memadai. Kerugian mencapai $320 juta (Trail of Bits, 2022).
+**Wormhole Bridge (Februari 2022)**: Serangan ini memanfaatkan celah dalam verifikasi *signature*, memungkinkan penyerang mencetak 120.000 wETH tanpa jaminan yang memadai. Kerugian mencapai $320 juta (Trail of Bits, 2023).
 
 **Nomad Bridge (Agustus 2022)**: Eksploitasi ini terjadi akibat kesalahan konfigurasi pembaruan kontrak, yang memungkinkan siapa saja memverifikasi transaksi palsu. Kerugian mencapai $190 juta (Shou et al., 2023).
 
@@ -93,18 +93,18 @@ Di Sorbo et al. (2022) mengidentifikasi 19 jenis *code smells* pada Solidity yan
 Dengan *variable packing*, dua variabel dapat digabungkan ke dalam satu *slot* jika total ukurannya tidak melebihi 32 *byte*. Pada penelitian ini, struct `UserBalance` memaketkan `address` (20 *byte*) dan `uint96` (12 *byte*) ke dalam satu *slot* 32-*byte*, mengurangi jumlah *slot* dari 2 menjadi 1. Penghematan gas yang dihasilkan adalah:
 
 ```
-Î”G_packing = (N_before - N_after) Ã, SSTORE_cold
-            = (2 - 1) Ã, 20.000
+Î”G_packing = (N_before - N_after) ï¿½, SSTORE_cold
+            = (2 - 1) ï¿½, 20.000
             = 20.000 gas per transaksi deposit pertama
 ```
 
-Benedetti et al. dalam analisis biaya gas pada pola *proxy* dan *diamond* merekomendasikan penggunaan *storage packing* sebagai salah satu strategi optimasi utama, terutama untuk kontrak yang berinteraksi dengan banyak *slot* secara intensif.
+Benedetti et al. (2023) dalam analisis biaya gas pada pola *proxy* dan *diamond* merekomendasikan penggunaan *storage packing* sebagai salah satu strategi optimasi utama, terutama untuk kontrak yang berinteraksi dengan banyak *slot* secara intensif.
 
 ### 2.3.2 Unchecked Arithmetic
 
 Solidity 0.8.x secara default menerapkan pemeriksaan *overflow/underflow* pada setiap operasi aritmatika. Meskipun ini meningkatkan keamanan, pemeriksaan tersebut menambah biaya gas sekitar 20-50 gas per operasi. Pada situasi di mana *overflow* dapat dipastikan tidak terjadi â€” misalnya setelah validasi input yang memastikan nilai positif â€” blok `unchecked` dapat digunakan untuk menghilangkan pemeriksaan ini (Solidity Documentation, 2023).
 
-Benedetti et al. juga memperingatkan bahwa optimasi gas yang agresif tanpa pertimbangan batas *gas limit* justru dapat menciptakan kerentanan baru. Oleh karena itu, penggunaan blok `unchecked` harus dibatasi pada konteks di mana keamanan aritmatika sudah dijamin melalui mekanisme lain.
+Optimasi gas yang agresif tanpa pertimbangan batas *gas limit* juga berpotensi menciptakan kerentanan baru. Oleh karena itu, penggunaan blok `unchecked` harus dibatasi pada konteks di mana keamanan aritmatika sudah dijamin melalui mekanisme lain.
 
 Pada penelitian ini, blok `unchecked` diterapkan pada *increment balance* dalam fungsi `deposit` dan *decrement balance* dalam fungsi `withdraw`. Penghematan gas yang dihasilkan sekitar 20 gas per operasi, yang secara kumulatif menjadi signifikan untuk *bridge* dengan volume transaksi tinggi.
 
@@ -120,15 +120,15 @@ Parameter fungsi yang hanya dibaca (tidak dimodifikasi) dapat dideklarasikan seb
 
 ### 2.3.5 Immutable Variables
 
-Variabel `immutable` dideklasikan pada *constructor* dan nilainya ditulis langsung ke *bytecode* kontrak, bukan ke *storage*. Akibatnya, pembacaan variabel `immutable` tidak memerlukan operasi SLOAD, sehingga menghemat gas pada setiap akses (EIP-1967, 2020). Pada penelitian ini, variabel `admin` dideklarasikan sebagai `immutable` pada ketiga kontrak *bridge*, yang menghasilkan penghematan sekitar 2.100 gas per pembacaan dibandingkan *storage* biasa.
+Variabel `immutable` dideklasikan pada *constructor* dan nilainya ditulis langsung ke *bytecode* kontrak, bukan ke *storage*. Akibatnya, pembacaan variabel `immutable` tidak memerlukan operasi SLOAD, sehingga menghemat gas pada setiap akses (EIP-1967, 2019). Pada penelitian ini, variabel `admin` dideklarasikan sebagai `immutable` pada ketiga kontrak *bridge*, yang menghasilkan penghematan sekitar 2.100 gas per pembacaan dibandingkan *storage* biasa.
 
-Zheng et al. (jurnal_18) mengembangkan GasAgent, sebuah *multi-agent framework* untuk optimasi gas otomatis menggunakan LLM. Mereka membuktikan bahwa kombinasi teknik optimasi statis seperti *variable packing*, *immutable variables*, dan *custom errors* menghasilkan penghematan gas kumulatif yang besar tanpa mengorbankan keamanan atau fungsionalitas kontrak.
+Zheng et al. (2025) mengembangkan GasAgent, sebuah *multi-agent framework* untuk optimasi gas otomatis menggunakan LLM. Mereka membuktikan bahwa kombinasi teknik optimasi statis seperti *variable packing*, *immutable variables*, dan *custom errors* menghasilkan penghematan gas kumulatif yang besar tanpa mengorbankan keamanan atau fungsionalitas kontrak.
 
 ## 2.4 EIP-1153: Transient Storage
 
 ### 2.4.1 Spesifikasi dan Latar Belakang
 
-EIP-1153 (*Transient Storage Opcodes*) memperkenalkan dua *opcode* baru: TSTORE (*Transient Store*) dan TLOAD (*Transient Load*). Proposal ini diaktifkan melalui *fork Cancun* pada Maret 2024, bersamaan dengan EIP-4844 dan beberapa peningkatan lainnya (EIP-1153, 2021). Solidity Blog (2024) menjelaskan bahwa desain *transient storage* terinspirasi dari kebutuhan akan mekanisme penyimpanan sementara yang efisien gas untuk kasus penggunaan seperti *reentrancy guard* dan *cross-function state tracking*.
+EIP-1153 (*Transient Storage Opcodes*) memperkenalkan dua *opcode* baru: TSTORE (*Transient Store*) dan TLOAD (*Transient Load*). Proposal ini diaktifkan melalui *fork Cancun* pada Maret 2024, bersamaan dengan EIP-4844 dan beberapa peningkatan lainnya (EIP-1153, 2018). Solidity Blog (2024) menjelaskan bahwa desain *transient storage* terinspirasi dari kebutuhan akan mekanisme penyimpanan sementara yang efisien gas untuk kasus penggunaan seperti *reentrancy guard* dan *cross-function state tracking*.
 
 *Transient storage* merupakan mekanisme penyimpanan sementara yang berbeda dari *storage* permanen (SSTORE/SLOAD) dalam tiga aspek kritis:
 
@@ -163,7 +163,7 @@ G_tstore = TSTORE(enter) + TSTORE(exit)
           = 22.700 gas (99.1% savings)
 ```
 
-Penghematan ini menjadi sangat berarti untuk *bridge* dengan volume transaksi tinggi. Pada 1.000 transaksi per hari, penghematan kumulatif mencapai 22,7 juta gasâ€”setara sekitar 0,0227 ETH pada harga gas 10 Gwei (Paradigm, 2023). Untuk *upgradeable smart contracts* yang memiliki interaksi *storage* intensif, angka ini tentu tidak bisa diabaikan.
+Penghematan ini menjadi sangat berarti untuk *bridge* dengan volume transaksi tinggi. Pada 1.000 transaksi per hari, penghematan kumulatif mencapai 22,7 juta gasâ€”setara sekitar 0,0227 ETH pada harga gas 10 Gwei (Zhang & Debono, 2024). Untuk *upgradeable smart contracts* yang memiliki interaksi *storage* intensif, angka ini tentu tidak bisa diabaikan.
 
 ### 2.4.3 Aplikasi dalam Smart Contract Security
 
@@ -173,7 +173,7 @@ Solady, *library* Solidity yang dikembangkan oleh Vector Finance, juga menyediak
 
 ### 2.4.4 Keamanan Transient Storage
 
-Model keamanan *transient storage* dibangun di atas properti *auto-reset* yang memastikan data tidak persist lintas transaksi (OpenZeppelin, 2024). Trail of Bits (2024) menyimpulkan bahwa EIP-1153 memperkuat model keamanan *smart contract* dengan menyederhanakan manajemen *state* sementara.
+Model keamanan *transient storage* dibangun di atas properti *auto-reset* yang memastikan data tidak persist lintas transaksi (OpenZeppelin, 2024). ChainSecurity (2023) menyimpulkan bahwa EIP-1153 memperkuat model keamanan *smart contract* dengan menyederhanakan manajemen *state* sementara.
 
 Namun, terdapat pertimbangan keamanan yang perlu diperhatikan: *transient storage* berbagi ruang alamat dengan *storage* permanen, sehingga kontrak yang menggunakan SSTORE pada alamat yang sama dengan TSTORE pada transaksi sebelumnya dapat mengalami konflik. Dalam penelitian ini, konflik ini dihindari melalui penggunaan slot konstan (`REENTRANCY_SLOT = 1`) yang tidak digunakan untuk *storage* permanen.
 
@@ -208,7 +208,7 @@ Di mana:
 Untuk model *Constant Product* (x * y = k), keuntungan penyerang dapat disederhanakan menjadi:
 
 ```
-Profit_a â‰ˆ (Î”vÂ² Ã, x) / ((reserve_ETH + x)Â² Ã, reserve_ETH)
+Profit_a â‰ˆ (Î”vÂ² ï¿½, x) / ((reserve_ETH + x)Â² ï¿½, reserve_ETH)
 ```
 
 Di mana `Î”v` adalah jumlah transaksi korban dan `x` adalah jumlah *frontrun* penyerang.
@@ -229,7 +229,7 @@ Uniswap V3 memperkenalkan TWAP (*Time-Weighted Average Price*) *oracle* yang men
 
 ### 2.6.1 Latar Belakang dan Spesifikasi
 
-EIP-4844 (*Shard Blob Transactions*), yang diaktifkan melalui *fork Cancun* pada Maret 2024, memperkenalkan jenis transaksi baru yang membawa "*blob*"â€”data sementara yang dapat diakses oleh klien *light* tetapi tidak disimpan secara permanen dalam *state* Ethereum (EIP-4844, 2023). Park et al. menganalisis aspek keamanan konsensus, dinamika transaksi *rollup*, dan pasar biaya gas *blob*, memberikan pemahaman menyeluruh mengenai implikasi teknis dan ekonomis dari implementasi EIP-4844.
+EIP-4844 (*Shard Blob Transactions*), yang diaktifkan melalui *fork Cancun* pada Maret 2024, memperkenalkan jenis transaksi baru yang membawa "*blob*"â€”data sementara yang dapat diakses oleh klien *light* tetapi tidak disimpan secara permanen dalam *state* Ethereum (EIP-4844, 2022). Park et al. menganalisis aspek keamanan konsensus, dinamika transaksi *rollup*, dan pasar biaya gas *blob*, memberikan pemahaman menyeluruh mengenai implikasi teknis dan ekonomis dari implementasi EIP-4844.
 
 Spesifikasi teknis *blob* meliputi:
 - Ukuran maksimum per *blob*: 128 KB (131.072 *byte*)
@@ -273,7 +273,7 @@ Perbandingan antara Optimistic Rollups dan ZK-Rollups menunjukkan *tradeoff* ant
 
 ### 2.8.1 Konsep EWS
 
-*Early Warning System* (EWS) *on-chain* merupakan mekanisme deteksi anomali transaksi yang berjalan sebagai komponen *smart contract*. Berbeda dari monitoring *off-chain* yang bergantung pada infrastruktur server terpusat, EWS *on-chain* memproses dan mengevaluasi transaksi secara langsung dalam lingkungan EVMâ€”tanpa *single point of failure* (Trail of Bits, 2024).
+*Early Warning System* (EWS) *on-chain* merupakan mekanisme deteksi anomali transaksi yang berjalan sebagai komponen *smart contract*. Berbeda dari monitoring *off-chain* yang bergantung pada infrastruktur server terpusat, EWS *on-chain* memproses dan mengevaluasi transaksi secara langsung dalam lingkungan EVMâ€”tanpa *single point of failure*.
 
 Pada penelitian ini, EWS diimplementasikan melalui kontrak `MonitorMock` yang menggunakan EIP-1153 *transient storage* untuk melacak status transaksi, mendeteksi pola *sandwich attack*, dan menerapkan penalti ekonomi secara otomatis. Casale-Brunet dan Mattavelli meyakini bahwa mekanisme deteksi yang terintegrasi langsung dalam kontrak memiliki keunggulan dalam hal keandalan dan ketahanan terhadap kegagalan infrastruktur eksternal.
 
@@ -294,7 +294,7 @@ Deteksi MEV *sandwich* pada EWS didasarkan pada analisis pola transaksi beruruta
 Model penalti ekonomi pada EWS dibangun di atas prinsip *incentive compatibility*â€”membuat serangan menjadi tidak menguntungkan secara ekonomi. Formula penalti didefinisikan sebagai:
 
 ```
-Penalty = amount Ã, (Î» Ã, P_detect / 100.000.000)
+Penalty = amount ï¿½, (Î» ï¿½, P_detect / 100.000.000)
 ```
 
 Di Mana:
@@ -305,14 +305,14 @@ Di Mana:
 Analisis *expected value* menunjukkan bahwa untuk membuat serangan menjadi tidak menguntungkan:
 
 ```
-E[Profit_a] = P(not detected) Ã, Profit - P(detected) Ã, Penalty
-            = 0,04 Ã, Profit - 0,96 Ã, Penalty
+E[Profit_a] = P(not detected) ï¿½, Profit - P(detected) ï¿½, Penalty
+            = 0,04 ï¿½, Profit - 0,96 ï¿½, Penalty
 ```
 
 Kondisi agar serangan tidak menguntungkan:
 ```
 U(a) > 0
-Profit > 24 Ã, Penalty (untuk P_detect = 96%)
+Profit > 24 ï¿½, Penalty (untuk P_detect = 96%)
 ```
 
 Model ini membuktikan bahwa dengan probabilitas deteksi 96%, penalti hanya perlu menjadi 1/24 dari keuntungan serangan untuk membuat serangan menjadi tidak menguntungkan secara harapan (*expected value*).
@@ -340,10 +340,10 @@ Model biaya *dynamic batching* didefinisikan sebagai:
 ```
 C_dynamic = min(C_calldata, C_blob)
 
-C_calldata = beff_bytes Ã, 16 Ã, L1_fee
-C_blob = BLOB_GAS_SIZE Ã, blob_fee
+C_calldata = beff_bytes ï¿½, 16 ï¿½, L1_fee
+C_blob = BLOB_GAS_SIZE ï¿½, blob_fee
 
-beff_bytes = tx_count Ã, tx_size Ã, Î± (compression factor)
+beff_bytes = tx_count ï¿½, tx_size ï¿½, Î± (compression factor)
 BLOB_GAS_SIZE = 131.072 gas (128 KB)
 ```
 
@@ -399,9 +399,9 @@ Perbandingan ini memperlihatkan bahwa penelitian ini menawarkan pendekatan yang 
 
 Berdasarkan tinjauan pustaka yang telah diuraikan, kerangka konseptual penelitian ini mengintegrasikan lima pilar utama:
 
-1. **Optimasi Gas Statis** (Bagian 2.3): *Variable packing*, CEI pattern, *unchecked arithmetic*, *custom errors*, *calldata parameter*, dan *immutable variables* (Di Sorbo et al., 2022; Benedetti et al.; Zheng et al., jurnal_18).
+1. **Optimasi Gas Statis** (Bagian 2.3): *Variable packing*, CEI pattern, *unchecked arithmetic*, *custom errors*, *calldata parameter*, dan *immutable variables* (Di Sorbo et al., 2022; Benedetti et al., 2023; Zheng et al., 2025).
 
-2. **EIP-1153 Transient Storage** (Bagian 2.4): Mekanisme TSTORE/TLOAD untuk *reentrancy guard* yang efisien dan pelacakan status transaksi (Paradigm, 2023; OpenZeppelin, 2024).
+2. **EIP-1153 Transient Storage** (Bagian 2.4): Mekanisme TSTORE/TLOAD untuk *reentrancy guard* yang efisien dan pelacakan status transaksi (Zhang & Debono, 2024; OpenZeppelin, 2024).
 
 3. **MEV Protection On-Chain** (Bagian 2.5): Deteksi pola *sandwich attack* dan penerapan penalti ekonomi melalui EWS (Daian et al., 2020; Qin et al., 2021).
 
@@ -417,90 +417,100 @@ Integrasi kelima pilar ini menghasilkan arsitektur *bridge* yang tidak hanya ama
 
 [1] Adams, H. et al. (2021). "Uniswap V3 Core." Uniswap Foundation.
 
-[2] Albert, E. et al. "Running on Fumes: Preventing Out-of-Gas Vulnerabilities in Ethereum Smart Contracts using Static Resource Analysis." *Proceedings of the ACM on Programming Languages*.
+[2] Albert, E. et al. (2021). "Running on Fumes: Preventing Out-of-Gas Vulnerabilities in Ethereum Smart Contracts using Static Resource Analysis." *Proceedings of the ACM on Programming Languages*.
 
-[3] Benedetti, M. et al. (2024). "Gas Cost Analysis of EIP-1153 Transient Storage." arXiv preprint.
+[3] Antonopoulos, A. & Wood, G. (2018). "Mastering Ethereum." O'Reilly Media.
 
-[4] Samreen, N.F. & Alalfi, M.H. (2020). "Reentrancy Vulnerability Identification in Ethereum Smart Contracts." *IEEE International Conference on Software Maintenance and Evolution*.
+[4] Arbitrum. (2024). "Blob Transactions on Arbitrum." docs.arbitrum.io.
 
-[5] Qin, K. et al. (2021). "Quantifying Blockchain Extractable Value: How dark is the forest?" *arXiv preprint*.
+[5] Benedetti, A., Henry, T., & Tucci-Piergiovanni, S. (2023). "A Comparative Gas Cost Analysis of Proxy and Diamond Patterns in EVM Blockchains for Trusted Smart Contract Engineering." arXiv:2312.08945.
 
-[6] Benedetti, A., Henry, T., & Tucci-Piergiovanni, S. "A Comparative Gas Cost Analysis of Proxy and Diamond Patterns in EVM Blockchains for Trusted Smart Contract Engineering."
+[6] Buterin, V. (2014). "Ethereum Whitepaper." Ethereum Foundation.
 
-[7] Buterin, V. (2014). "Ethereum Whitepaper." Ethereum Foundation.
+[7] Buterin, V. (2021). "An Incomplete Guide to Rollups." Vitalik.ca.
 
-[8] Buterin, V. (2021). "An Incomplete Guide to Rollups." Vitalik.ca.
+[8] Casale-Brunet, S. & Mattavelli, M. (2023). "Secure-by-Design Smart Contract Based on Dataflow Implementations." arXiv:2309.17200.
 
-[9] Casale-Brunet, S. & Mattavelli, M. "Secure-by-design smart contract based on dataflow implementations." *Blockchain Research Lab*.
+[9] ChainSecurity. (2023). "TSTORE Low Gas Reentrancy." ChainSecurity Blog.
 
-[10] Shou, C., Tan, S., & Sen, K. (2023). "ItyFuzz: On-chain Auditing of DeFi Projects." *ACM SIGSOFT International Symposium on Software Testing and Analysis*.
+[10] CoW Protocol. (2024). "Batch Auctions for MEV Protection." CoW Protocol Documentation.
 
-[11] CoW Protocol. "Batch Auctions for MEV Protection." CoW Protocol Documentation.
+[11] ConsenSys. (2023). "Ethereum Smart Contract Security Best Practices." consensys.github.io.
 
 [12] Daian, P. et al. (2020). "Flash Boys 2.0: Frontrunning in Decentralized Exchanges, Miner Extractable Value, and Consensus Instability." *IEEE Symposium on Security and Privacy*.
 
-[13] Di Sorbo, A., Laudanna, S., Vacca, A., Visaggio, C.A., & Canfora, G. (2022). "Profiling Gas Consumption in Solidity Smart Contracts." *University of Sannio*.
+[13] Di Sorbo, A., Laudanna, S., Vacca, A., Visaggio, C.A., & Canfora, G. (2022). "Profiling Gas Consumption in Solidity Smart Contracts." *Journal of Systems and Software*, 186.
 
-[14] Ethereum Foundation. (2022). "Ethereum Documentation: Rollups." ethereum.org.
+[14] Dune Analytics. (2024). "Blob Gas Fees Dashboard." dune.com.
 
-[15] Ethereum Foundation. (2024). "Blob Fee Market Documentation." ethereum.org.
+[15] Ethereum Foundation. (2022). "Ethereum Documentation: Rollups." ethereum.org.
 
-[16] EIP-1153. (2021). "Transient Storage Opcodes." Ethereum Improvement Proposals. https://eips.ethereum.org/EIPS/eip-1153.
+[16] Ethereum Foundation. (2024). "Ethereum Evolved: Dencun Upgrade Part 4." ethereum.org.
 
-[17] Solidity Blog. (2024). "Transient Storage in Solidity." Solidity Programming Language. https://soliditylang.org/blog/2024/01/26/transient-storage/.
+[17] Ethereum Foundation. (2024). "Blob Fee Market Documentation." ethereum.org.
 
-[18] Ethereum Magicians. (2018). "EIP-1153: Transient Storage Opcodes." Fellowship of Ethereum Magicians. https://ethereum-magicians.org/t/eip-1153-transient-storage-opcodes/553.
+[18] EIP-1153. (2018). "Transient Storage Opcodes." Ethereum Improvement Proposals. https://eips.ethereum.org/EIPS/eip-1153.
 
-[19] Zhang, A. & Debono, M. (2024). "Transient Storage in the wild: An impact study on EIP-1153." Dedaub. https://dedaub.com/blog/transient-storage-in-the-wild-an-impact-study-on-eip-1153/.
+[19] EIP-1967. (2019). "Standard Proxy Storage Slots." Ethereum Improvement Proposals.
 
-[17] EIP-1967. (2020). "Standard Proxy Storage Slots." Ethereum Improvement Proposals.
+[20] EIP-4844. (2022). "Shard Blob Transactions." Ethereum Improvement Proposals.
 
-[18] EIP-4844. (2023). "Shard Blob Transactions." Ethereum Improvement Proposals.
+[21] Ethereum Magicians. (2018). "EIP-1153: Transient Storage Opcodes." Fellowship of Ethereum Magicians. https://ethereum-magicians.org/t/eip-1153-transient-storage-opcodes/553.
 
-[19] Ethereum StackExchange. (2023). "Storage Layout in Solidity." Stack Exchange.
+[22] Ethereum StackExchange. (2023). "Storage Layout in Solidity." Stack Exchange.
 
-[20] Zheng, Z. et al. (2023). "Turn the Rudder: A Beacon of Reentrancy Detection for Smart Contracts on Ethereum." *IEEE Transactions on Software Engineering*.
+[23] Flashbots. (2021). "MEV Research." flashbots.net.
 
-[21] Flashbots. (2021). "MEV Research." flashbots.net.
+[24] Hop Protocol. (2024). "Hop Protocol Documentation." hop.exchange.
 
-[22] Lagouvardos, S., Grech, N., Tsatiris, I., & Smaragdakis, Y. (2020). "Precise Static Modeling of Ethereum 'Memory'." *Proceedings of the ACM on Programming Languages*, Volume 4, Issue OOPSLA.
+[25] Lagouvardos, S., Grech, N., Tsatiris, I., & Smaragdakis, Y. (2020). "Precise Static Modeling of Ethereum 'Memory'." *Proceedings of the ACM on Programming Languages*, Volume 4, Issue OOPSLA.
 
-[23] LayerZero. "Stargate Finance Documentation." layerzero.network.
+[26] LayerZero. (2024). "Stargate Finance Documentation." layerzero.network.
 
-[24] OpenZeppelin. (2024). "Transient Storage Security Model." OpenZeppelin Documentation.
+[27] OpenZeppelin. (2024). "ReentrancyGuardTransient." OpenZeppelin Documentation.
 
-[25] Optimism. (2024). "Blob Integration Guide." optimism.io.
+[28] Optimism. (2024). "Blob Integration Guide." optimism.io.
 
-[26] Paradigm. (2023). "EIP-1153: Transient Storage Deep Dive." Paradigm Research.
+[29] Park, S., Mun, B., Lee, S., Jeong, W., Lee, J., Eom, H., & Jang, H. (2024). "Impact of EIP-4844 on Ethereum: Consensus Security, Ethereum Usage, Rollup Transaction Dynamics, and Blob Gas Fee Markets." arXiv:2405.03183.
 
-[27] Park, S., Mun, B., Lee, S., Jeong, W., Lee, J., Eom, H., & Jang, H. "Impact of EIP-4844 on Ethereum: Consensus Security, Ethereum Usage, Rollup Transaction Dynamics, and Blob Gas Fee Markets." *Seoul National University*.
+[30] Qin, K. et al. (2021). "Quantifying Blockchain Extractable Value: How dark is the forest?" *arXiv preprint*.
 
-[28] Qin, K. et al. (2021). "Quantifying Blockchain Extractable Value." *arXiv preprint*.
+[31] Rekt.news. (2024). "Top DeFi Hacks 2020-2024." rekt.news.
 
-[29] Rekt.news. (2024). "Top DeFi Hacks 2020-2024." rekt.news.
+[32] Salzano, F., Marchesi, L., Antenucci, C.K., Scalabrino, S., Tonelli, R., Oliveto, R., & Pareschi, R. (2026). "Bridging the gap: a comparative study of academic and developer approaches to smart contract vulnerabilities." *Empirical Software Engineering*, 31:37.
 
-[30] Salzano, F., Marchesi, L., Antenucci, C.K., Scalabrino, S., Tonelli, R., Oliveto, R., & Pareschi, R. (2026). "Bridging the gap: a comparative study of academic and developer approaches to smart contract vulnerabilities." *Empirical Software Engineering*, 31:37.
+[33] Samreen, N.F. & Alalfi, M.H. (2020). "Reentrancy Vulnerability Identification in Ethereum Smart Contracts." *IEEE International Workshop on Software Security and Assurance (IWBOSE)*.
 
-[31] Samreen, N.F. & Alalfi, M.H. "Reentrancy Vulnerability Identification in Ethereum Smart Contracts." *Ryerson University*.
+[34] Shou, C., Tan, S., & Sen, K. (2023). "ItyFuzz: Snapshot-Based Fuzzer for Smart Contract." *ACM SIGSOFT International Symposium on Software Testing and Analysis*.
 
-[32] Solady. (2023). "TransientStorageLock." Vector Finance.
+[35] Solady. (2023). "TransientStorageLock." Vector Finance.
 
-[33] Solidity Documentation. (2023). "Unchecked Blocks." docs.soliditylang.org.
+[36] Solidity Blog. (2024). "Transient Storage in Solidity." Solidity Programming Language. https://soliditylang.org/blog/2024/01/26/transient-storage/.
 
-[34] Solidity 0.8.4 Release Notes. (2021). "Custom Errors Feature." soliditylang.org.
+[37] Solidity Documentation. (2023). "Unchecked Blocks." docs.soliditylang.org.
 
-[35] StarkWare. (2023). "StarkNet Documentation." starkware.co.
+[38] Solidity 0.8.4 Release Notes. (2021). "Custom Errors Feature." soliditylang.org.
 
-[36] Trail of Bits. (2022). "Wormhole Bridge Security Report." trailofbits.com.
+[39] Spearbit. (2023). "Hop Protocol Audit." spearbit.io.
 
-[37] Trail of Bits. (2024). "EIP-1153 Security Assessment." trailofbits.com.
+[40] StarkWare. (2023). "StarkNet Documentation." starkware.co.
 
-[38] Uniswap V3. (2021). "TWAP Oracle." uniswap.org.
+[41] Trail of Bits. (2023). "Wormhole Governors and Watchers." trailofbits.com.
 
-[39] Wang, Z., Chen, J., Zheng, Z., Zheng, P., Zhang, Y., & Zhang, W. (2024a). "Unity is Strength: Enhancing Precision in Reentrancy Vulnerability Detection of Smart Contract Analysis Tools." *Sun Yat-sen University*.
+[42] Uniswap V3. (2021). "TWAP Oracle." uniswap.org.
 
-[40] Wang, Z., Chen, J., Wang, Y., Zhang, Y., Zhang, W., & Zheng, Z. (2024b). "Efficiently Detecting Reentrancy Vulnerabilities in Complex Smart Contracts." *Sun Yat-sen University*.
+[43] Verichains. (2024). "Transient Storage Saves Gas." verichains.io.
 
-[41] Zheng, J., Peng, Z., Liu, Y., Wang, J., Liao, Y., Dong, W., & He, X. "GasAgent: A Multi-Agent Framework for Automated Gas Optimization in Smart Contracts." *Hong Kong University of Science and Technology (Guangzhou)*.
+[44] Wang, Z., Chen, J., Zheng, Z., Zheng, P., Zhang, Y., & Zhang, W. (2024a). "Unity is Strength: Enhancing Precision in Reentrancy Vulnerability Detection of Smart Contract Analysis Tools." *Sun Yat-sen University*.
 
-[42] zkSync. (2024). "zkSync Era Architecture." matterlabs.dev.
+[45] Wang, Z., Chen, J., Wang, Y., Zhang, Y., Zhang, W., & Zheng, Z. (2024b). "Efficiently Detecting Reentrancy Vulnerabilities in Complex Smart Contracts." *Sun Yat-sen University*.
+
+[46] Zhang, A. & Debono, M. (2024). "Transient Storage in the Wild: An Impact Study on EIP-1153." Dedaub. https://dedaub.com/blog/transient-storage-in-the-wild-an-impact-study-on-eip-1153/.
+
+[47] Zheng, J., Peng, Z., Liu, Y., Wang, J., Liao, Y., Dong, W., & He, X. (2025). "GasAgent: A Multi-Agent Framework for Automated Gas Optimization in Smart Contracts." arXiv:2507.15761.
+
+[48] Zheng, Z. et al. (2023). "Turn the Rudder: A Beacon of Reentrancy Detection for Smart Contracts on Ethereum." *IEEE Transactions on Software Engineering*.
+
+[49] Wood, G. (2014). "Ethereum Yellow Paper." Ethereum Foundation.
+
+[50] zkSync. (2024). "zkSync Era Architecture." matterlabs.dev.

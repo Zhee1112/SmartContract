@@ -26,7 +26,7 @@
 ### 2.3 Case Studies (Real-World Attacks)
 - **[10]** Zheng et al. (2023). "Turn the Rudder: A Beacon of Reentrancy Detection for Smart Contracts on Ethereum." - Statistik serangan reentrancy real-world.
 - **[11]** Shou et al. (2023). "ItyFuzz: On-chain Auditing of DeFi Projects." - Analisis eksploitasi Nomad Bridge ($190M).
-- **[12]** Trail of Bits (2022). "Wormhole Bridge Security Report." - Analisis eksploitasi $320M.
+- **[12]** Trail of Bits (2023). "Wormhole Governors and Watchers." - Analisis eksploitasi $320M.
 
 ---
 
@@ -59,16 +59,16 @@
 - **[22]** EIP-1153 Rationale. "Design Rationale for Transient Storage." - Alasan desain.
 
 ### 4.2 Applications
-- **[23]** OpenZeppelin. "TransientStorageGuard." - Implementasi reentrancy guard dengan EIP-1153.
+- **[23]** OpenZeppelin (2024). "ReentrancyGuardTransient." - Implementasi reentrancy guard dengan EIP-1153.
 - **[24]** Solady. "TransientStorageLock." - Library EIP-1153 untuk Solidity.
 
 ### 4.3 Performance Analysis
-- **[25]** Paradigm (2023). "EIP-1153: Transient Storage Deep Dive." - Analisis gas savings.
+- **[25]** Ethereum Foundation (2024). "Ethereum Evolved: Dencun Upgrade Part 4." - Aktivasi resmi EIP-1153 (Dencun).
 - **[26]** Ethereum Research. "Transient Storage Gas Benchmarks." - Benchmark TSTORE vs SSTORE.
 
 ### 4.4 Security Properties
-- **[27]** OpenZeppelin (2024). "Transient Storage Security Model." - Model keamanan.
-- **[28]** Trail of Bits (2024). "EIP-1153 Security Assessment." - Audit keamanan.
+- **[27]** Zhang & Debono (2024). "Transient Storage in the Wild: An Impact Study on EIP-1153." - Studi penerapan & properti keamanan EIP-1153 di produksi.
+- **[28]** ChainSecurity (2023). "TSTORE Low Gas Reentrancy." - Penemuan reentrancy bergas rendah via TSTORE.
 
 ---
 
@@ -209,10 +209,10 @@
 5. [29] Daian et al. — MEV fundamentals
 6. [30] Flashbots — MEV research
 7. [36] Ethereum Rollups — L2 context
-8. [10] Ronin Bridge — Case study
-9. [11] Wormhole — Case study
-10. [25] Paradigm — EIP-1153 deep dive
-11. [27] OpenZeppelin — Transient storage security
+8. [11] Shou et al. — Nomad Bridge case study
+9. [12] Trail of Bits — Wormhole case study
+10. [25] Ethereum Foundation — Dencun Pt. 4 (EIP-1153)
+11. [27] Zhang & Debono — Transient storage impact study
 12. [50] Foundry — Testing methodology
 13. [58] Chen et al. — Gas optimization survey
 14. [60] Schwartz et al. — MEV survey

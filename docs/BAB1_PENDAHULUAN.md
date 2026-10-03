@@ -8,57 +8,57 @@ Namun pertumbuhan pesat ini membawa masalah baru yang tidak kalah serius. Jumlah
 
 Yang lebih mengkhawatirkan, beberapa insiden bridge berakhir dengan kerugian dalam skala masif: Ronin Bridge kehilangan $620 juta, Wormhole Bridge $320 juta, dan Nomad Bridge $190 juta (Shou et al., 2023). Angka-angka ini bukan sekadar statistik—mereka mencerminkan kelemahan fundamental dalam desain bridge yang selama ini diandalkan.
 
-Di sini letak dilema utamanya: bagaimana menciptakan bridge yang sekaligus hemat gas dan tangguh secara keamanan? Mekanisme pertahanan konvensional seperti reentrancy guard dari OpenZeppelin memang efektif, tapi harganya mahal—setiap transaksi membutuhkan sekitar 22.900 gas hanya untuk operasi SSTORE cold dan warm (OpenZeppelin, 2023). Bagi bridge dengan volume transaksi tinggi, beban ini bisa membunuh profitabilitas (Benedetti et al., 2024; Di Sorbo et al., 2021).
+Di sini letak dilema utamanya: bagaimana menciptakan bridge yang sekaligus hemat gas dan tangguh secara keamanan? Mekanisme pertahanan konvensional seperti reentrancy guard dari OpenZeppelin memang efektif, tapi harganya mahal—setiap transaksi membutuhkan sekitar 22.900 gas hanya untuk operasi SSTORE cold dan warm (OpenZeppelin, 2023). Bagi bridge dengan volume transaksi tinggi, beban ini bisa membunuh profitabilitas (Zhang & Debono, 2024; Di Sorbo et al., 2022).
 
-Beruntung, Ethereum punya jawaban. Fork Cancun pada April 2024 mengaktifkan EIP-1153: Transient Storage Opcodes, yang memperkenalkan TSTORE dan TLOAD—dua opcode baru yang menyimpan data sementara dengan biaya hanya 100 gas per operasi (EIP-1153, 2021). Bandingkan dengan SSTORE cold yang membutuhkan 20.000 gas atau SSTORE warm sebesar 2.900 gas. Selisihnya luar biasa. Yang membuat EIP-1153 makin menarik adalah mekanisme auto-reset: transient storage secara otomatis kembali ke nol di setiap akhir transaksi, sehingga tidak perlu ada biaya reset manual (Benedetti et al., 2024). Fitur ini tampaknya memang dirancang khusus untuk reentrancy guard yang efisien gas (Casale-Brunet, 2024).
+Beruntung, Ethereum punya jawaban. Fork Cancun pada April 2024 mengaktifkan EIP-1153: Transient Storage Opcodes, yang memperkenalkan TSTORE dan TLOAD—dua opcode baru yang menyimpan data sementara dengan biaya hanya 100 gas per operasi (EIP-1153, 2018). Bandingkan dengan SSTORE cold yang membutuhkan 20.000 gas atau SSTORE warm sebesar 2.900 gas. Selisihnya luar biasa. Yang membuat EIP-1153 makin menarik adalah mekanisme auto-reset: transient storage secara otomatis kembali ke nol di setiap akhir transaksi, sehingga tidak perlu ada biaya reset manual (Zhang & Debono, 2024). Fitur ini tampaknya memang dirancang khusus untuk reentrancy guard yang efisien gas (Casale-Brunet, 2023).
 
-Seiring waktu, EIP-4844: Proto-Danksharding juga membawa perubahan besar melalui Blob transactions—mekanisme baru pengiriman data rollup ke Ethereum L1 (Park et al., 2025). Blob menawarkan biaya yang jauh lebih rendah dibandingkan calldata konvensional, membuka peluang optimasi yang selama ini belum sepenuhnya dimanfaatkan (Wang et al., 2026).
+Seiring waktu, EIP-4844: Proto-Danksharding juga membawa perubahan besar melalui Blob transactions—mekanisme baru pengiriman data rollup ke Ethereum L1 (Park et al., 2024). Blob menawarkan biaya yang jauh lebih rendah dibandingkan calldata konvensional, membuka peluang optimasi yang selama ini belum sepenuhnya dimanfaatkan (Park et al., 2024).
 
-Meskipun demikian, tinjauan pustaka mengungkapkan celah yang cukup mencolok: belum ada penelitian yang secara spesifik mengkombinasikan EIP-1153 transient storage untuk reentrancy guard pada smart contract bridge, Early Warning System (EWS) untuk deteksi MEV sandwich attack on-chain, dan Dynamic Rollup Submission Engine yang mengoptimalkan arbitrase harga Blob vs Calldata (Pofcher & Ellul, 2025; Wang et al., 2026; Zheng et al., 2025). Penelitian ini hadir untuk mengisi kekosongan tersebut.
+Meskipun demikian, tinjauan pustaka mengungkapkan celah yang cukup mencolok: belum ada penelitian yang secara spesifik mengkombinasikan EIP-1153 transient storage untuk reentrancy guard pada smart contract bridge, Early Warning System (EWS) untuk deteksi MEV sandwich attack on-chain, dan Dynamic Rollup Submission Engine yang mengoptimalkan arbitrase harga Blob vs Calldata (Pofcher & Ellul, 2025; Park et al., 2024; Zheng et al., 2025). Penelitian ini hadir untuk mengisi kekosongan tersebut.
 
 ## 1.2 Rumusan Masalah
 
 Permasalahan yang menjadi fokus penelitian ini dapat dirumuskan sebagai berikut:
 
-1. Bagaimana mengoptimalkan biaya gas smart contract bridge menggunakan EIP-1153 transient storage (TSTORE/TLOAD) sebagai reentrancy guard yang efisien dibandingkan mekanisme SSTORE konvensional (Benedetti et al., 2024; Casale-Brunet, 2024)?
+1. Bagaimana mengoptimalkan biaya gas smart contract bridge menggunakan EIP-1153 transient storage (TSTORE/TLOAD) sebagai reentrancy guard yang efisien dibandingkan mekanisme SSTORE konvensional (Zhang & Debono, 2024; Casale-Brunet, 2023)?
 
-2. Bagaimana mendesain Early Warning System (EWS) on-chain yang mampu mendeteksi pola serangan MEV sandwich attack dan menerapkan penalti ekonomi secara otomatis kepada penyerang (Rodler et al., 2021; Shou et al., 2023)?
+2. Bagaimana mendesain Early Warning System (EWS) on-chain yang mampu mendeteksi pola serangan MEV sandwich attack dan menerapkan penalti ekonomi secara otomatis kepada penyerang (Rodler et al., 2019; Shou et al., 2023)?
 
-3. Seberapa efektif Dynamic Rollup Submission Engine dalam mengurangi biaya pengiriman data rollup dibandingkan static engine melalui optimasi batching Blob (EIP-4844) vs Calldata berdasarkan fluktuasi harga gas real-time (Park et al., 2025; Wang et al., 2026)?
+3. Seberapa efektif Dynamic Rollup Submission Engine dalam mengurangi biaya pengiriman data rollup dibandingkan static engine melalui optimasi batching Blob (EIP-4844) vs Calldata berdasarkan fluktuasi harga gas real-time (Park et al., 2024)?
 
-4. Bagaimana pengaruh implementasi optimasi statis (variable packing, CEI, unchecked arithmetic) dan dinamis (EIP-1153, EWS) terhadap tingkat keamanan smart contract bridge terhadap serangan reentrancy dan MEV sandwich (Zhang et al., 2022; Zheng et al., 2023)?
+4. Bagaimana pengaruh implementasi optimasi statis (variable packing, CEI, unchecked arithmetic) dan dinamis (EIP-1153, EWS) terhadap tingkat keamanan smart contract bridge terhadap serangan reentrancy dan MEV sandwich (Samreen & Alalfi, 2020; Zheng et al., 2023)?
 
 ## 1.3 Tujuan Penelitian
 
 Berdasarkan rumusan masalah di atas, penelitian ini memiliki empat tujuan utama:
 
-1. Mengimplementasikan optimasi gas statis (variable packing, CEI pattern, unchecked arithmetic, custom errors) dan dinamis (EIP-1153 TSTORE/TLOAD) pada smart contract bridge (Benedetti et al., 2024; Di Sorbo et al., 2021), lalu mengukur penghematan gas yang dicapai dibandingkan baseline tanpa optimasi (Wang et al., 2024).
+1. Mengimplementasikan optimasi gas statis (variable packing, CEI pattern, unchecked arithmetic, custom errors) dan dinamis (EIP-1153 TSTORE/TLOAD) pada smart contract bridge (Zhang & Debono, 2024; Di Sorbo et al., 2022), lalu mengukur penghematan gas yang dicapai dibandingkan baseline tanpa optimasi (Wang et al., 2024).
 
-2. Mendesain dan mengimplementasikan Early Warning System (EWS) yang memanfaatkan transient storage untuk melacak call depth, mendeteksi pola MEV sandwich attack (Ta1 → Tv), dan menerapkan penalti ekonomi dinamis berdasarkan formula λ �, P_detect �, amount (Nassirzadeh et al., 2023; Li, 2025).
+2. Mendesain dan mengimplementasikan Early Warning System (EWS) yang memanfaatkan transient storage untuk melacak call depth, mendeteksi pola MEV sandwich attack (Ta1 → Tv), dan menerapkan penalti ekonomi dinamis berdasarkan formula λ �, P_detect �, amount (Daian et al., 2020).
 
-3. Mengembangkan Dynamic Rollup Submission Engine yang melakukan optimasi batching secara dinamis, memilih rute termurah antara Blob (EIP-4844) atau Calldata berdasarkan harga gas L1 fee vs Blob fee (Park et al., 2025; Zhou et al., 2026), serta mengukur penghematan biaya dibandingkan static engine.
+3. Mengembangkan Dynamic Rollup Submission Engine yang melakukan optimasi batching secara dinamis, memilih rute termurah antara Blob (EIP-4844) atau Calldata berdasarkan harga gas L1 fee vs Blob fee (Park et al., 2024), serta mengukur penghematan biaya dibandingkan static engine.
 
-4. Mengevaluasi efektivitas pendekatan yang diusulkan melalui 215 test cases yang mencakup fuzz testing, invariant testing, edge case analysis, dan benchmark gas (Shou et al., 2023), serta memvalidasi hasilnya menggunakan Welch's t-test, Confidence Interval 95%, dan Cohen's d effect size.
+4. Mengevaluasi efektivitas pendekatan yang diusulkan melalui 225 test cases yang mencakup fuzz testing, invariant testing, edge case analysis, dan benchmark gas (Shou et al., 2023), serta memvalidasi hasilnya menggunakan Welch's t-test, Confidence Interval 95%, dan Cohen's d effect size.
 
 ## 1.4 Manfaat Penelitian
 
 ### 1.4.1 Manfaat Teoritis
 
-1. **Kontribusi ilmu pengetahuan** dalam bidang optimasi gas smart contract menggunakan EIP-1153 transient storage (Benedetti et al., 2024), khususnya untuk arsitektur bridge yang memerlukan tingkat keamanan tinggi (Casale-Brunet, 2024).
+1. **Kontribusi ilmu pengetahuan** dalam bidang optimasi gas smart contract menggunakan EIP-1153 transient storage (Zhang & Debono, 2024), khususnya untuk arsitektur bridge yang memerlukan tingkat keamanan tinggi (Casale-Brunet, 2023).
 
-2. **Bukti empiris** tentang tradeoff antara biaya gas dan tingkat keamanan pada arsitektur bridge 4-tier (Benedetti et al., 2024; Di Sorbo et al., 2021), memberikan landasan empiris bagi pengambil keputusan dalam desain bridge.
+2. **Bukti empiris** tentang tradeoff antara biaya gas dan tingkat keamanan pada arsitektur bridge 4-tier (Zhang & Debono, 2024; Di Sorbo et al., 2022), memberikan landasan empiris bagi pengambil keputusan dalam desain bridge.
 
-3. **Framework analisis statistik** untuk perbandingan kinerja bridge yang dapat diadopsi oleh peneliti lain (Lagouvardos et al., 2024), termasuk metodologi pengukuran gas menggunakan 100 sampel per operasi dan analisis significance testing.
+3. **Framework analisis statistik** untuk perbandingan kinerja bridge yang dapat diadopsi oleh peneliti lain (Lagouvardos et al., 2020), termasuk metodologi pengukuran gas menggunakan 100 sampel per operasi dan analisis significance testing.
 
 ### 1.4.2 Manfaat Praktis
 
-1. **Template arsitektur bridge** yang aman dan efisien gas bagi pengembang DeFi (Li, 2025), dengan referensi implementasi EIP-1153 reentrancy guard yang terbukti mengurangi biaya dari 22.900 gas menjadi 200 gas (penghematan 100x lipat).
+1. **Template arsitektur bridge** yang aman dan efisien gas bagi pengembang DeFi (Casale-Brunet, 2023), dengan referensi implementasi EIP-1153 reentrancy guard yang terbukti mengurangi biaya dari 22.900 gas menjadi 200 gas (penghematan 100x lipat).
 
-2. **Implementasi referensi Early Warning System** untuk proteksi MEV sandwich attack on-chain (Rodler et al., 2021; Shou et al., 2023), yang dapat diintegrasikan ke bridge production sebagai lapisan keamanan tambahan.
+2. **Implementasi referensi Early Warning System** untuk proteksi MEV sandwich attack on-chain (Rodler et al., 2019; Shou et al., 2023), yang dapat diintegrasikan ke bridge production sebagai lapisan keamanan tambahan.
 
-3. **Dashboard interaktif** untuk monitoring bridge performance dan visualisasi hasil simulasi dynamic rollup engine (Wang et al., 2026; Zheng et al., 2025), yang dapat digunakan oleh operator bridge untuk pengambilan keputusan real-time.
+3. **Dashboard interaktif** untuk monitoring bridge performance dan visualisasi hasil simulasi dynamic rollup engine (Park et al., 2024; Zheng et al., 2025), yang dapat digunakan oleh operator bridge untuk pengambilan keputusan real-time.
 
-4. **Studi kasus komprehensif** yang menggabungkan optimasi gas statis, pertahanan dinamis, dan optimasi rollup dalam satu framework terpadu (Zhou et al., 2026), menjadi referensi bagi penelitian serupa di masa depan.
+4. **Studi kasus komprehensif** yang menggabungkan optimasi gas statis, pertahanan dinamis, dan optimasi rollup dalam satu framework terpadu (Salzano et al., 2026), menjadi referensi bagi penelitian serupa di masa depan.
 
 ## 1.5 Sistematika Penelitian
 

@@ -2,7 +2,7 @@
 
 ## 4.1 Ikhtisar Hasil
 
-Penelitian ini mengembangkan empat tier arsitektur bridge untuk membuktikan bahwa modifikasi EIP-1153 (Cancun, 2024) dapat meningkatkan keamanan smart contract bridge dengan biaya gas yang terkendali (Benedetti et al., 2024; Casale-Brunet, 2024). Berikut adalah ringkasan hasil pengukuran dari 215 test cases (Shou et al., 2023; Lagouvardos et al., 2024).
+Penelitian ini mengembangkan empat tier arsitektur bridge untuk membuktikan bahwa modifikasi EIP-1153 (Cancun, 2024) dapat meningkatkan keamanan smart contract bridge dengan biaya gas yang terkendali (Zhang & Debono, 2024; Casale-Brunet, 2023). Berikut adalah ringkasan hasil pengukuran dari 225 test cases (Shou et al., 2023; Lagouvardos et al., 2020).
 
 ---
 
@@ -10,7 +10,7 @@ Penelitian ini mengembangkan empat tier arsitektur bridge untuk membuktikan bahw
 
 ### 4.2.1 Gas per Operasi Bridge
 
-Tabel berikut menyajikan data gas rata-rata dari 100 sampel untuk setiap operasi bridge pada keempat tier (Benedetti et al., 2024; Di Sorbo et al., 2021):
+Tabel berikut menyajikan data gas rata-rata dari 100 sampel untuk setiap operasi bridge pada keempat tier (Zhang & Debono, 2024; Di Sorbo et al., 2022):
 
 | Operasi | Tier A (Baseline) | Tier B (Static) | Tier C (Rollup Full) | Tier D (Rollup Ringan) |
 |---------|-------------------|-----------------|----------------------|----------------------|
@@ -56,15 +56,15 @@ Serangan reentrancy diuji menggunakan metodologi yang dikembangkan oleh Samreen 
 | Serangan | Tier A | Tier B | Tier C | Tier D |
 |----------|--------|--------|--------|--------|
 | Single-function | BERHASIL | DIBLOKIR | DIBLOKIR | DIBLOKIR |
-| Cross-function | BERHASIL | BERHASIL | DIBLOKIR | DIBLOKIR |
-| Consecutive (3x) | BERHASIL | BERHASIL | DIBLOKIR | DIBLOKIR |
+| Cross-function | BERHASIL | DIBLOKIR | DIBLOKIR | DIBLOKIR |
+| Consecutive (3x) | BERHASIL | DIBLOKIR | DIBLOKIR | DIBLOKIR |
 | Profit attacker | +5 ETH | 0 ETH | 0 ETH | 0 ETH |
 
-Tier B hanya melindungi dari reentrancy single-function melalui CEI (Zheng et al., 2023). Cross-function reentrancy masih bisa mengeksploitasi Tier B karena tidak ada runtime guard (Wang et al., 2024). Sementara itu, Tier C dan Tier D berhasil memblokir semua jenis reentrancy berkat EIP-1153 transient storage (Zheng et al., 2023; Wang et al., 2026).
+Pola CEI pada Tier B mengurangi saldo sebelum transfer ether, sehingga reentry withdraw — baik single-function, cross-function, maupun consecutive — selalu berakhir `InsufficientBalance` dan profit penyerang tetap 0 (terverifikasi pada test studi kasus `test_CrossFunction_Matrix_4Tiers` dan `test_SameAttack_Blocked_TierB_StaticCEI`). Namun, Tier B memang tidak memiliki guard lintas fungsi: pemanggilan `deposit()` dan `swapETHForTokens()` selama callback tetap berhasil dieksekusi, hanya saja keduanya tidak memberi keuntungan karena hanya memindahkan dana penyerang sendiri. Tier C memblokir reentry withdraw dengan pola CEI yang sama, sedangkan Tier D memblokir seluruh reentry berkat depth check EIP-1153 transient storage yang menghasilkan `ReentrancyDetected` — terbukti bahkan ketika saldo penyerang masih tersisa (`test_TierD_DepthGuard_PartialWithdrawReentry`). Keempat tier mengizinkan `deposit()` selama callback karena fungsi tersebut tidak membuka celah ekonomi. Hanya Tier A yang menghasilkan keuntungan: serangan gaya The DAO (2016) menguras total saldo bridge dengan modal kecil (`test_TheDAO2016_Drain_TierA_Succeeds`).
 
 ### 4.3.2 Deteksi MEV Sandwich
 
-Deteksi MEV sandwich attack diimplementasikan menggunakan pendekatan yang dikembangkan oleh Rodler et al. (2021) dan Nassirzadeh et al. (2023):
+Deteksi MEV sandwich attack diimplementasikan menggunakan pendekatan yang dikembangkan oleh Rodler et al. (2019) dan Daian et al. (2020):
 
 | Aspek | Tier A | Tier B | Tier C | Tier D |
 |-------|--------|--------|--------|--------|
@@ -73,7 +73,7 @@ Deteksi MEV sandwich attack diimplementasikan menggunakan pendekatan yang dikemb
 | Penalty diterapkan | Tidak ada | Tidak ada | Ya | Ya |
 | Cross-block false positive | N/A | N/A | Tidak (correct) | Tidak (correct) |
 
-Perbedaan mencolok terlihat pada mekanisme penyimpanan: Tier C menggunakan dynamic array `txRecords[]` yang memerlukan SSTORE sebesar 22,100 gas per push. Tier D menggantinya dengan single-slot `LastTx` struct yang hanya memerlukan 2,900 gas (warm write) (Li, 2025).
+Perbedaan mencolok terlihat pada mekanisme penyimpanan: Tier C menggunakan dynamic array `txRecords[]` yang memerlukan SSTORE sebesar 22,100 gas per push. Tier D menggantinya dengan single-slot `LastTx` struct yang hanya memerlukan 2,900 gas (warm write) (Di Sorbo et al., 2022).
 
 ### 4.3.3 Emergency Pause
 
@@ -94,16 +94,16 @@ Perbedaan mencolok terlihat pada mekanisme penyimpanan: Tier C menggunakan dynam
 
 ### 4.4.1 Security Points per Gas (SPG)
 
-Metrik SPG dikembangkan untuk mengukur cost-effectiveness keamanan (Rodler et al., 2023):
+Metrik SPG dikembangkan dalam penelitian ini untuk mengukur cost-effectiveness keamanan:
 
-| Tier | Skor Keamanan | Gas (Deposit) | SPG (�,1,000,000) | Ranking |
+| Tier | Skor Keamanan | Gas (Deposit) | SPG (�,1,000,000) | Ranking |
 |------|--------------|---------------|-------------------|---------|
 | A | 0/8 | 31,412 | 0 | 4 |
 | B | 4/8 | 31,427 | 127 | 2 |
 | C | 8/8 | 122,769 | 65 | 3 |
 | **D** | **7/8** | **34,156** | **205** | **1** |
 
-**Temuan 9**: Tier D memiliki cost-effectiveness terbaik (205 SPG), 3.15x lebih efisien dari Tier C (65 SPG) (Zhou et al., 2026).
+**Temuan 9**: Tier D memiliki cost-effectiveness terbaik (205 SPG), 3.15x lebih efisien dari Tier C (65 SPG).
 
 ### 4.4.2 Biaya per Fitur Keamanan Tambahan
 
@@ -134,7 +134,7 @@ Metrik SPG dikembangkan untuk mengukur cost-effectiveness keamanan (Rodler et al
 | TSTORE/TLOAD Reentrancy Guard | Proteksi reentrancy | 200 | _enterCall() + _callDepth() + _exitCall() |
 | Single-slot MEV Detection | Deteksi sandwich | 4,400 | lastTx.sender + lastTx.txType di 1 slot |
 | Block Number Tracking | Batas waktu deteksi | 2,100 | lastTxBlock SLOAD + comparison |
-| Inline Penalty Calculation | Deterrence ekonomi | 300 | Pure math: (amount �, lambda �, score) / 1e8 |
+| Inline Penalty Calculation | Deterrence ekonomi | 300 | Pure math: (amount �, lambda �, score) / 1e8 |
 | Emergency Pause | Emergency stop | 2,900 | SSTORE paused flag |
 
 Modifikasi EIP-1153 pada Tier D menambah 4 fungsi keamanan tambahan dengan biaya tambahan hanya 9,700 gas—48.5x lebih murah dari Tier C.
@@ -145,12 +145,12 @@ Modifikasi EIP-1153 pada Tier D menambah 4 fungsi keamanan tambahan dengan biaya
 
 ### 4.6.1 Welch's t-test (Tier C vs Tier D)
 
-Uji statistik dilakukan menggunakan Welch's t-test (Welch, 1947) dengan ukuran sampel 100 per tier (Lagouvardos et al., 2024):
+Uji statistik dilakukan menggunakan Welch's t-test (Welch, 1947) dengan ukuran sampel 100 per tier (Lagouvardos et al., 2020):
 
 | Metric | Nilai | Interpretasi |
 |--------|-------|-------------|
 | t-statistic | 1680.67 | Perbedaan sangat besar |
-| p-value | 2.25 �, 10⁻²²² | Sangat signifikan (p << 0.05) |
+| p-value | 2.25 �, 10⁻²²² | Sangat signifikan (p << 0.05) |
 | Cohen's d | 220.64 | Effect size LARGE (Cohen, 1988) |
 | 95% CI | [98.18%, 98.23%] | Sangat sempit → konsisten |
 | Cost Ratio | 55.7x | Tier C 55.7x lebih mahal |
@@ -163,7 +163,7 @@ Perbedaan gas antara Tier C dan Tier D sangat mencolok secara statistik, dengan 
 
 ### 4.7.1 Biaya USD per Transaksi (ETH = $3,000)
 
-Estimasi biaya real-world menggunakan data gas price dari Etherscan (Park et al., 2025):
+Estimasi biaya real-world menggunakan data gas price dari Etherscan (Park et al., 2024):
 
 | Gas Price | Tier A | Tier B | Tier C | Tier D |
 |-----------|--------|--------|--------|--------|
@@ -187,42 +187,42 @@ Untuk bridge dengan 100,000 transaksi per bulan, Tier D menghemat $79,000 sampai
 
 ### 4.8.1 Temuan Utama
 
-1. **Modifikasi EIP-1153 efektif** (Benedetti et al., 2024; Casale-Brunet, 2024): Tier D berhasil mengimplementasikan 5 fungsi keamanan (reentrancy guard, MEV detection, economic penalty, emergency pause, block tracking) dengan biaya hanya 9,900 gas — 48.5x lebih murah dari Tier C.
+1. **Modifikasi EIP-1153 efektif** (Zhang & Debono, 2024; Casale-Brunet, 2023): Tier D berhasil mengimplementasikan 5 fungsi keamanan (reentrancy guard, MEV detection, economic penalty, emergency pause, block tracking) dengan biaya hanya 9,900 gas — 48.5x lebih murah dari Tier C.
 
-2. **Inline vs External Calls**: Mengganti external calls ke MonitorMock dengan inline assembly menghemat 52.9% sampai 88.4% gas per transaksi (Benedetti et al., 2024; Di Sorbo et al., 2021).
+2. **Inline vs External Calls**: Mengganti external calls ke MonitorMock dengan inline assembly menghemat 52.9% sampai 88.4% gas per transaksi (Zhang & Debono, 2024; Di Sorbo et al., 2022).
 
-3. **Single-slot MEV Detection**: Mengganti dynamic array `txRecords[]` (22,100 gas per push) dengan single-slot `LastTx` struct (2,900 gas per write) menghemat 86.9% biaya storage (Li, 2025).
+3. **Single-slot MEV Detection**: Mengganti dynamic array `txRecords[]` (22,100 gas per push) dengan single-slot `LastTx` struct (2,900 gas per write) menghemat 86.9% biaya storage (Di Sorbo et al., 2022).
 
-4. **Cost-effectiveness terbaik** (Rodler et al., 2023): Tier D memiliki 205 Security Points per Gas — 3.15x lebih efisien dari Tier C.
+4. **Cost-effectiveness terbaik**: Tier D memiliki 205 Security Points per Gas — 3.15x lebih efisien dari Tier C.
 
-5. **Peningkatan keamanan signifikan** (Zheng et al., 2023; Wang et al., 2026): Tier D meningkatkan keamanan 75% dari Tier B (4/8 → 7/8) dengan biaya hanya 8.7% lebih tinggi.
+5. **Peningkatan keamanan signifikan** (Zheng et al., 2023; Wang et al., 2024): Tier D meningkatkan keamanan 75% dari Tier B (4/8 → 7/8) dengan biaya hanya 8.7% lebih tinggi.
 
 ### 4.8.2 Kontribusi Penelitian
 
 | Kontribusi | Bukti Empiris | Referensi |
 |-----------|---------------|-----------|
-| Modifikasi EIP-1153 menjadi multiguna | 5 fungsi keamanan dalam 1 kontrak (9,900 gas) | Benedetti et al., 2024 |
-| Inline vs External calls | Tier D 11x lebih murah dari Tier C | Benedetti et al., 2024; Di Sorbo et al., 2021 |
-| Single-slot MEV detection | 1 slot vs dynamic array = hemat 17,700 gas | Li, 2025; Nassirzadeh et al., 2023 |
-| Cost-effectiveness terbaik | 205 SPG (ranking 1 dari 4 tier) | Rodler et al., 2023; Zhou et al., 2026 |
-| Peningkatan keamanan | +75% dari Tier B, +87.5% dari Tier A | Zheng et al., 2023; Wang et al., 2026 |
+| Modifikasi EIP-1153 menjadi multiguna | 5 fungsi keamanan dalam 1 kontrak (9,900 gas) | Zhang & Debono, 2024 |
+| Inline vs External calls | Tier D 11x lebih murah dari Tier C | Zhang & Debono, 2024; Di Sorbo et al., 2022 |
+| Single-slot MEV detection | 1 slot vs dynamic array = hemat 17,700 gas | Di Sorbo et al., 2022 |
+| Cost-effectiveness terbaik | 205 SPG (ranking 1 dari 4 tier) | BAB 3, Bagian 3.5.4 |
+| Peningkatan keamanan | +75% dari Tier B, +87.5% dari Tier A | Zheng et al., 2023; Wang et al., 2024 |
 
 ---
 
 ## 4.9 Keterbatasan Hasil
 
 1. **Belum teruji di production** (Pofcher & Ellul, 2025): Semua hasil masih berupa pengukuran di environment test (Foundry)
-2. **Pattern detection sederhana** (Rodler et al., 2021; Shou et al., 2023): Deteksi MEV hanya untuk pola Ta1→Tv, belum Ta1→Tv→Ta2
-3. **Tidak ada flash loan protection** (Wang et al., 2026): Penelitian tidak menguji serangan flash loan sandwich
-4. **Parameter statis** (Zhou et al., 2026): P_DETECT (9600) dan LAMBDA (15000) tidak di-tune secara dinamis
-5. **Single chain testing** (Park et al., 2025): Belum diuji di multiple EVM-compatible chains
+2. **Pattern detection sederhana** (Rodler et al., 2019; Shou et al., 2023): Deteksi MEV hanya untuk pola Ta1→Tv, belum Ta1→Tv→Ta2
+3. **Tidak ada flash loan protection** (Wang et al., 2024): Penelitian tidak menguji serangan flash loan sandwich
+4. **Parameter statis**: P_DETECT (9600) dan LAMBDA (15000) tidak di-tune secara dinamis
+5. **Single chain testing** (Park et al., 2024): Belum diuji di multiple EVM-compatible chains
 
 ---
 
 ## Referensi
 
-1. Ethereum Foundation. (2023). "EIP-1153: Transient Storage Opcodes." https://eips.ethereum.org/EIPS/eip-1153
-2. Ethereum Foundation. (2023). "EIP-4844: Proto-Danksharding." https://eips.ethereum.org/EIPS/eip-4844
+1. Ethereum Foundation. (2018). "EIP-1153: Transient Storage Opcodes." https://eips.ethereum.org/EIPS/eip-1153
+2. Ethereum Foundation. (2022). "EIP-4844: Proto-Danksharding." https://eips.ethereum.org/EIPS/eip-4844
 3. OpenZeppelin. (2024). "ReentrancyGuard." https://docs.openzeppelin.com/contracts/5.x/api/security#ReentrancyGuard
 4. Flashbots. (2023). "MEV and Sandwich Attacks." https://docs.flashbots.net/
 5. Trail of Bits. (2023). "Smart Contract Security Best Practices." https://trailofbits.github.io/

@@ -17,7 +17,7 @@ Dokumen ini mendefinisikan batasan-batasan penelitian yang harus diakui dan diba
 
 **Dampak:**
 - Tidak dapat menjamin 100% absence of bugs untuk semua kemungkinan input
-- Namun, 86 tests dengan 256 fuzz runs per test memberikan keyakinan tinggi untuk skenario yang diuji
+- Namun, 225 tests dengan 256 fuzz runs per test memberikan keyakinan tinggi untuk skenario yang diuji
 
 **Mitigasi:**
 - Slither static analysis (80 findings, 0 kritis)
@@ -102,10 +102,10 @@ Dokumen ini mendefinisikan batasan-batasan penelitian yang harus diakui dan diba
 
 ### 2.2 Model Ekonomi Penalti Sederhana
 
-**Status:** linear scaling (Î» Ã, P_detect Ã, amount)
+**Status:** linear scaling (Î» ï¿½, P_detect ï¿½, amount)
 
 **Penjelasan:**
-- Formula penalti: `Penalty = amount Ã, (Î» Ã, P_detect / 100,000,000)`
+- Formula penalti: `Penalty = amount ï¿½, (Î» ï¿½, P_detect / 100,000,000)`
 - Model linear tidak mempertimbangkan:
   - Volume transaksi historical
   - Frequency of suspicious activity
@@ -146,7 +146,7 @@ Dokumen ini mendefinisikan batasan-batasan penelitian yang harus diakui dan diba
 
 **Penjelasan:**
 - Gas benchmark: 100 sampel per operasi (memenuhi Central Limit Theorem)
-- Monte Carlo: 100 runs Ã, 1000 blocks
+- Monte Carlo: 100 runs ï¿½, 1000 blocks
 - Lebih banyak sampel memberikan keyakinan lebih tinggi
 
 **Dampak:**
@@ -234,7 +234,7 @@ Dokumen ini mendefinisikan batasan-batasan penelitian yang harus diakui dan diba
 
 | Kategori | Keterbatasan | Dampak | Mitigasi |
 |----------|-------------|--------|----------|
-| Teknis | Tidak ada formal verification | Tidak 100% proof | 86 tests + Slither |
+| Teknis | Tidak ada formal verification | Tidak 100% proof | 225 tests + Slither |
 | Teknis | MonitorMock = prototype | Performance mungkin berbeda | Parameter tunable |
 | Teknis | Tidak ada testnet | Gas nyata belum terukur | Foundry akurat |
 | Teknis | Single-chain only | Tidak langsung cross-chain | Modular architecture |

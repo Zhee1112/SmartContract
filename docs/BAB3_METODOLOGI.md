@@ -6,13 +6,13 @@ Bab ini menjelaskan desain penelitian, model matematika yang digunakan, model an
 
 ### 3.1.1 Pendekatan Penelitian
 
-Penelitian ini menggunakan pendekatan kuantitatif eksperimental dengan desain comparative study (Benedetti et al., 2024; Di Sorbo et al., 2021). Pendekatan ini dipilih karena penelitian bertujuan mengukur dan membandingkan kinerja gas serta tingkat keamanan pada empat arsitektur bridge yang berbeda secara sistematis dan terkontrol (Wang et al., 2024).
+Penelitian ini menggunakan pendekatan kuantitatif eksperimental dengan desain comparative study (Zhang & Debono, 2024; Di Sorbo et al., 2022). Pendekatan ini dipilih karena penelitian bertujuan mengukur dan membandingkan kinerja gas serta tingkat keamanan pada empat arsitektur bridge yang berbeda secara sistematis dan terkontrol (Wang et al., 2024).
 
 Desain penelitian terdiri dari tiga tahap utama:
 
-1. **Implementasi**: Pengembangan empat kontrak bridge (Tier A sampai Tier D) dengan tingkat optimasi dan keamanan yang berbeda (Zhang et al., 2022).
+1. **Implementasi**: Pengembangan empat kontrak bridge (Tier A sampai Tier D) dengan tingkat optimasi dan keamanan yang berbeda (Di Sorbo et al., 2022).
 
-2. **Pengukuran**: Pengumpulan data gas menggunakan 100 sampel per operasi (deposit, withdraw, swap) pada lingkungan EVM simulasi, serta pengukuran gas deployment (Lagouvardos et al., 2024).
+2. **Pengukuran**: Pengumpulan data gas menggunakan 100 sampel per operasi (deposit, withdraw, swap) pada lingkungan EVM simulasi, serta pengukuran gas deployment (Lagouvardos et al., 2020).
 
 3. **Analisis**: Perbandingan gas cost, evaluasi keamanan terhadap delapan fitur keamanan, perhitungan cost-effectiveness (SPG), dan validasi statistik menggunakan Welch's t-test (Shou et al., 2023).
 
@@ -74,15 +74,15 @@ Komponen storage merupakan biaya terbesar dalam bridge contract. Model biaya sto
 | SSTORE warm write | 2.900 | Penulisan ke slot yang sudah diakses |
 | SLOAD cold read | 2.100 | Pembacaan awal dari slot baru |
 | SLOAD warm read | 100 | Pembacaan dari slot yang sudah diakses |
-| TSTORE (EIP-1153) | 100 | Penulisan transient storage (Benedetti et al., 2024) |
-| TLOAD (EIP-1153) | 100 | Pembacaan transient storage (Casale-Brunet, 2024) |
+| TSTORE (EIP-1153) | 100 | Penulisan transient storage (Zhang & Debono, 2024) |
+| TLOAD (EIP-1153) | 100 | Pembacaan transient storage (Casale-Brunet, 2023) |
 
 ### 3.2.2 Model Penghematan Variable Packing
 
 Variable packing mengurangi jumlah slot storage yang digunakan. Penghematan gas dihitung sebagai:
 
 ```
-ΔG_packing = (N_before - N_after) �, SSTORE_cold
+ΔG_packing = (N_before - N_after) �, SSTORE_cold
 ```
 
 Di mana `N_before` dan `N_after` masing-masing adalah jumlah slot sebelum dan sesudah packing.
@@ -141,7 +141,7 @@ Profit_a = Ta2.output - Ta1.input
 Untuk model Constant Product (x * y = k), keuntungan dapat disederhanakan:
 
 ```
-Profit_a ≈ (Δv² �, x) / ((reserve_ETH + x)² �, reserve_ETH)
+Profit_a ≈ (Δv² �, x) / ((reserve_ETH + x)² �, reserve_ETH)
 ```
 
 Di mana:
@@ -154,7 +154,7 @@ Dengan EWS + Penalty:
 ```
 Profit_a' = Ta2.output - Ta1.input - Penalty
 
-Penalty = amount �, (λ �, P_detect / 100.000.000)
+Penalty = amount �, (λ �, P_detect / 100.000.000)
 ```
 
 ### 3.2.5 Model Biaya Dynamic Rollup Submission
@@ -164,10 +164,10 @@ Dynamic engine memilih rute termurah antara blob dan calldata:
 ```
 C_dynamic = min(C_calldata, C_blob)
 
-C_calldata = beff_bytes �, 16 �, L1_fee
-C_blob = BLOB_GAS_SIZE �, blob_fee
+C_calldata = beff_bytes �, 16 �, L1_fee
+C_blob = BLOB_GAS_SIZE �, blob_fee
 
-beff_bytes = tx_count �, tx_size �, α
+beff_bytes = tx_count �, tx_size �, α
 BLOB_GAS_SIZE = 131.072 gas
 ```
 
@@ -182,7 +182,7 @@ Penalti ekonomi didefinisikan sebagai:
 
 ```
 Penalty(amount, anomalyScore) = min(
-  amount �, λ �, anomalyScore / 100.000.000,
+  amount �, λ �, anomalyScore / 100.000.000,
   amount
 )
 ```
@@ -194,13 +194,13 @@ Di mana:
 Analisis Incentive Compatibility:
 
 ```
-U(a) = P(undetected) �, Profit - P(detected) �, Penalty
-     = 0,04 �, Profit - 0,96 �, Penalty
+U(a) = P(undetected) �, Profit - P(detected) �, Penalty
+     = 0,04 �, Profit - 0,96 �, Penalty
 ```
 
 Kondisi agar serangan tidak menguntungkan:
 ```
-Profit > 24 �, Penalty (untuk P_detect = 96%)
+Profit > 24 �, Penalty (untuk P_detect = 96%)
 ```
 
 ## 3.3 Model Ancaman Formal
@@ -220,7 +220,7 @@ Penelitian ini mendefinisikan lima tipe aktor dalam model ancaman:
 ### 3.3.2 Vektor Serangan
 
 **Reentrancy Attack** (Samreen & Alalfi, 2020; Zheng et al., 2023):
-Attacker melakukan panggilan rekursif ke fungsi withdraw sebelum state balance diperbarui (Feng et al., 2023).
+Attacker melakukan panggilan rekursif ke fungsi withdraw sebelum state balance diperbarui (Samreen & Alalfi, 2020).
 
 ```
 Attacker.call(withdraw(amount)) → Bridge.transfer(attacker, amount) → attacker.receive() → Attacker.call(withdraw(amount)) [RECURSIVE]
@@ -232,8 +232,8 @@ Status keamanan:
 - Tier C: MITIGATED (CEI + EIP-1153 callDepth guard)
 - Tier D: MITIGATED (CEI + inline EIP-1153)
 
-**MEV Sandwich Attack** (Daian et al., 2020; Rodler et al., 2021):
-Attacker membungkus transaksi korban dengan frontrun dan backrun (Nassirzadeh et al., 2023).
+**MEV Sandwich Attack** (Daian et al., 2020; Rodler et al., 2019):
+Attacker membungkus transaksi korban dengan frontrun dan backrun (Qin et al., 2021).
 
 ```
 Ta1: Attacker.swap(ETH → Token) di harga rendah
@@ -297,10 +297,10 @@ Kondisi yang dikontrol selama pengujian:
 
 ### 3.4.3 Replikasi
 
-Setiap pengukuran gas dilakukan dengan 100 sampel per operasi (Lagouvardos et al., 2024). Jumlah sampel ini dipilih berdasarkan Central Limit Theorem (CLT) yang menyatakan bahwa distribusi mean akan mendekati normal untuk n ≥ 30 (Cochran, 1977), dan diperkuat hingga 100 untuk menghasilkan confidence interval yang lebih sempit dan statistik yang lebih robust (Li, 2025).
+Setiap pengukuran gas dilakukan dengan 100 sampel per operasi (Lagouvardos et al., 2020). Jumlah sampel ini dipilih berdasarkan Central Limit Theorem (CLT) yang menyatakan bahwa distribusi mean akan mendekati normal untuk n ≥ 30 (Cochran, 1977), dan diperkuat hingga 100 untuk menghasilkan confidence interval yang lebih sempit dan statistik yang lebih robust.
 
 Protokol replikasi:
-1. Untuk setiap kombinasi (tier �, tipe transaksi), generate 100 alamat unik menggunakan `keccak256(abi.encode(i))`.
+1. Untuk setiap kombinasi (tier �, tipe transaksi), generate 100 alamat unik menggunakan `keccak256(abi.encode(i))`.
 2. Setiap alamat melakukan satu transaksi dengan jumlah yang sama (1 ether untuk deposit, 0.1 ether untuk swap).
 3. Gas usage dicatat menggunakan `gasleft()` sebelum dan sesudah transaksi.
 4. Statistik deskriptif (mean, min, max, std dev, 95% CI) dihitung dari 100 sampel.
@@ -335,7 +335,7 @@ Untuk pengukuran deployment, gas dihitung dari perbedaan `gasleft()` sebelum dan
 
 **Uji statistik:** Welch's t-test (tidak memerlukan asumsi variansi sama)
 
-Welch's t-test dipilih alih-alih Student's t-test karena tidak memerlukan asumsi homogenitas variansi (Welch, 1947; Lagouvardos et al., 2024). Asumsi ini sering tidak terpenuhi dalam pengukuran gas yang memiliki variance berbeda antar tier (Benedetti et al., 2024).
+Welch's t-test dipilih alih-alih Student's t-test karena tidak memerlukan asumsi homogenitas variansi (Welch, 1947; Lagouvardos et al., 2020). Asumsi ini sering tidak terpenuhi dalam pengukuran gas yang memiliki variance berbeda antar tier (Zhang & Debono, 2024).
 
 Rumus Welch's t-test:
 
@@ -359,7 +359,7 @@ df = (s₁²/n₁ + s₂²/n₂)² / [(s₁²/n₁)²/(n₁-1) + (s₂²/n₂)²
 Interval kepercayaan 95% untuk perbedaan mean:
 
 ```
-CI_95% = (x̄₁ - x̄₂) ± t_α/2 �, √(s₁²/n₁ + s₂²/n₂)
+CI_95% = (x̄₁ - x̄₂) ± t_α/2 �, √(s₁²/n₁ + s₂²/n₂)
 ```
 
 Di mana `t_α/2` adalah nilai kritis t-tabel untuk α = 0,05 (two-tailed) dengan df yang sesuai.
@@ -391,7 +391,7 @@ Interpretasi Cohen's d:
 SPG (Security Points per Gas) mengukur efisiensi bridge dalam mengubah biaya gas menjadi keamanan:
 
 ```
-SPG = (Skor Keamanan / Gas Deposit) �, 1.000.000
+SPG = (Skor Keamanan / Gas Deposit) �, 1.000.000
 ```
 
 Di mana:
@@ -402,18 +402,18 @@ Di mana:
 
 ### 3.6.1 Skor Keamanan
 
-Keamanan dinilai berdasarkan delapan fitur keamanan (Zheng et al., 2023; Wang et al., 2026):
+Keamanan dinilai berdasarkan delapan fitur keamanan (Zheng et al., 2023; Wang et al., 2024):
 
 | No | Fitur | A | B | C | D |
 |----|-------|---|---|---|---|
-| 1 | Reentrancy Single-function | �, | ✓ | ✓ | ✓ |
-| 2 | Reentrancy Cross-function | �, | �, | ✓ | ✓ |
-| 3 | Reentrancy Consecutive | �, | �, | ✓ | ✓ |
-| 4 | MEV Sandwich Detection | �, | �, | ✓ | ✓ |
-| 5 | Economic Penalty | �, | �, | ✓ | ✓ |
-| 6 | Emergency Pause | �, | �, | ✓ | ✓ |
-| 7 | Block Tracking | �, | �, | ✓ | ✓ |
-| 8 | Custom Errors | �, | ✓ | ✓ | ✓ |
+| 1 | Reentrancy Single-function | ✗ | ✓ | ✓ | ✓ |
+| 2 | Reentrancy Cross-function | ✗ | ✗ | ✓ | ✓ |
+| 3 | Reentrancy Consecutive | ✗ | ✗ | ✓ | ✓ |
+| 4 | MEV Sandwich Detection | ✗ | ✗ | ✓ | ✓ |
+| 5 | Economic Penalty | ✗ | ✗ | ✓ | ✓ |
+| 6 | Emergency Pause | ✗ | ✗ | ✓ | ✓ |
+| 7 | Block Tracking | ✗ | ✗ | ✓ | ✓ |
+| 8 | Custom Errors | ✗ | ✓ | ✓ | ✓ |
 | **Total** | | **0/8** | **2/8** | **8/8** | **8/8** |
 
 ### 3.6.2 Reentrancy Resistance Score (RRS)
@@ -455,11 +455,11 @@ GER > 1: Optimized lebih efisien.
 
 ### 3.7.2 Framework Pengujian
 
-Foundry dipilih sebagai framework pengujian karena mendukung (Shou et al., 2023; Casale-Brunet, 2024):
+Foundry dipilih sebagai framework pengujian karena mendukung (Shou et al., 2023; Casale-Brunet, 2023):
 - EVM version Cancun (EIP-1153 TSTORE/TLOAD)
 - Gas reporting bawaan
-- Fuzz testing (property-based testing) (Rodler et al., 2021)
-- Invariant testing (Zhang et al., 2022)
+- Fuzz testing (property-based testing) (Shou et al., 2023)
+- Invariant testing (Chen et al., 2024)
 - Cheat codes untuk manipulasi state (`vm.deal`, `vm.prank`, `vm.warp`, `vm.roll`)
 
 ### 3.7.3 Spesifikasi foundry.toml
@@ -517,7 +517,7 @@ test/
 ├── TierComparisonTest.t.sol       ← 50 tes: transisi state, event, akses
 ├── MEVSimulationTest.t.sol        ← 25 tes: sandwich attack
 ├── EconomicDeterrenceTest.t.sol   ← 25 tes: ROI, boundary, consecutive
-├── CostAnalysisTest.t.sol         ← 8 tes: gas per feature
+├── CostAnalysisTest.t.sol         ← 9 tes: gas per feature
 ├── SecurityComparisonTest.t.sol   ← 6 tes: verifikasi keamanan
 ├── MultiContractTest.t.sol        ← 14 tes: benchmark 4-tier
 ├── EdgeCaseTest.t.sol             ← 41 tes: edge cases Tier D
@@ -529,7 +529,7 @@ test/
 └── OZGuardComparison.t.sol        ← 1 tes: SSTORE vs EIP-1153
 ```
 
-Total: 215 tes di 13 test suites.
+Total: 225 tes di 14 test suites.
 
 ### 3.8.3 Hierarki Skrip
 
@@ -544,21 +544,21 @@ scripts/
 
 ### 3.9.1 Validitas Internal
 
-- **Kontrol variabel**: Semua parameter EVM (solc, optimizer, evm_version) dikontrol ketat (Benedetti et al., 2024; Di Sorbo et al., 2021).
+- **Kontrol variabel**: Semua parameter EVM (solc, optimizer, evm_version) dikontrol ketat (Zhang & Debono, 2024; Di Sorbo et al., 2022).
 - **Isolasi pengukuran**: Setiap pengukuran gas menggunakan alamat unik dan transaksi terisolasi.
-- **Replikasi**: 100 sampel per kondisi memastikan kecenderungan sentral yang stabil (Lagouvardos et al., 2024).
+- **Replikasi**: 100 sampel per kondisi memastikan kecenderungan sentral yang stabil (Lagouvardos et al., 2020).
 - **Fuzz testing**: Property-based testing memvalidasi kebenaran formulasi untuk input arbitrary (Shou et al., 2023).
 
 ### 3.9.2 Validitas Eksternal
 
 - **Etherscan data**: Gas price real-time dari Etherscan V2 API memastikan relevansi kondisi pasar aktual.
-- **EVM Cancun**: Penggunaan EVM version terbaru memastikan kompatibilitas dengan fitur terkini (Park et al., 2025).
-- **EIP-1153**: Implementasi mengikuti spesifikasi resmi dan telah diterapkan oleh OpenZeppelin (Benedetti et al., 2024).
+- **EVM Cancun**: Penggunaan EVM version terbaru memastikan kompatibilitas dengan fitur terkini (Park et al., 2024).
+- **EIP-1153**: Implementasi mengikuti spesifikasi resmi dan telah diterapkan oleh OpenZeppelin (Zhang & Debono, 2024).
 
 ### 3.9.3 Reliabilitas
 
-- **Deterministic**: Semua pengukuran bersifat deterministic (sama untuk input yang sama) (Li, 2025).
-- **Automated**: Pengukuran dilakukan secara otomatis melalui Foundry, mengurangi human error (Casale-Brunet, 2024).
+- **Deterministic**: Semua pengukuran bersifat deterministic (sama untuk input yang sama).
+- **Automated**: Pengukuran dilakukan secara otomatis melalui Foundry, mengurangi human error (Casale-Brunet, 2023).
 - **Versioned**: Semua dependency dikunci versinya (solc 0.8.28, forge v1.7.1).
 
 ---
@@ -579,8 +579,8 @@ scripts/
 
 [7] EIP-1153. "Transient Storage Opcodes." Ethereum Improvement Proposals.
 
-[8] OpenZeppelin. "TransientStorageGuard Implementation."
+[8] OpenZeppelin. "ReentrancyGuardTransient (EIP-1153) Implementation."
 
 [9] Trail of Bits. "Smart Contract Security Assessment Methodology."
 
-[10] Samreen, N.F. & Alalfi, M.H. (2020). "Reentrancy Vulnerability Identification in Ethereum Smart Contracts." IEEE International Conference on Software Maintenance and Evolution.
+[10] Samreen, N.F. & Alalfi, M.H. (2020). "Reentrancy Vulnerability Identification in Ethereum Smart Contracts." IEEE International Workshop on Business Applications of Social Network Analysis (IWBOSE).

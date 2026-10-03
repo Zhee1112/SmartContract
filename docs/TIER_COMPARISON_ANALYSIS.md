@@ -53,7 +53,7 @@ Penelitian ini membandingkan 4 tier arsitektur bridge secara berjenjang untuk me
 
 ---
 
-## 2. Data Gas Aktual (Primary Data dari 215 Tests)
+## 2. Data Gas Aktual (Primary Data dari 225 Tests)
 
 ### 2.1 Gas per Operasi (30 Sampel Rata-rata)
 
@@ -97,12 +97,12 @@ Penelitian ini membandingkan 4 tier arsitektur bridge secara berjenjang untuk me
 | Variable Packing | ✅ UserBalance: 20B + 12B = 1 slot | ❌ Tidak ada SSTORE/TLOAD dinamis |
 | Custom Errors | ✅ Hemat ~50 gas/revert | N/A |
 | Unchecked Math | ✅ Validated safe increment/decrement | N/A |
-| Reentrancy Guard | ⚠️ CEI statis (bisa gagal di cross-function) | ❌ Tidak ada TSTORE guard |
+| Reentrancy Guard | ⚠️ CEI statis (blokir reentry withdraw; tanpa guard lintas fungsi khusus) | ❌ Tidak ada TSTORE guard |
 | MEV Protection | ❌ Tidak ada deteksi | ❌ Tidak ada |
 | Emergency Pause | ❌ Tidak ada | ❌ Tidak ada |
 | **Karakter** | **Optimasi compile-time** | **Tidak ada** |
 
-**Kesimpulan Tier B**: Optimasi statis memberikan efisiensi gas (hemat 14% deploy) tapi **tidak menambah keamanan dinamis**. CEI hanya melindungi dari single-function reentrancy, bukan cross-function atau MEV.
+**Kesimpulan Tier B**: Optimasi statis memberikan efisiensi gas (hemat 14% deploy) tapi **tidak menambah keamanan dinamis**. CEI memblokir reentry withdraw (single maupun lintas fungsi, profit penyerang 0 — BAB4 §4.3.1), tetapi tidak memiliki guard khusus untuk panggilan lain selama callback dan tidak ada proteksi MEV.
 
 ### 3.3 Tier C: Rollup Dynamic (Cara Konvensional)
 
@@ -166,10 +166,10 @@ Penelitian ini membandingkan 4 tier arsitektur bridge secara berjenjang untuk me
 | **Inline Security (Tier D)** | | | | |
 | ├ _callDepth() (TLOAD) | - | - | - | **100** |
 | ├ _enterCall() (TSTORE) | - | - | - | **100** |
-| ├ _checkAnomaly() (SLOAD�,2) | - | - | - | **4,400** |
+| ├ _checkAnomaly() (SLOAD�,2) | - | - | - | **4,400** |
 | ├ _calculatePenalty() (pure) | - | - | - | **300** |
 | ├ _exitCall() (TSTORE) | - | - | - | **100** |
-| ├ _recordTransaction() (SSTORE�,2) | - | - | - | **5,800** |
+| ├ _recordTransaction() (SSTORE�,2) | - | - | - | **5,800** |
 | **Interactions** | | | | |
 | ├ msg.sender.call{value} | 2,300 | 2,300 | 2,300 | 2,300 |
 | ├ require(success) | 200 | - | - | - |
@@ -240,7 +240,7 @@ assembly {
 | Serangan | Tier A | Tier B | Tier C | Tier D |
 |----------|--------|--------|--------|--------|
 | Single-function reentrancy | ❌ BERHASIL | ✅ CEI | ✅ EIP-1153 | ✅ EIP-1153 inline |
-| Cross-function reentrancy | ❌ BERHASIL | ⚠️ Partial | ✅ EIP-1153 | ✅ EIP-1153 inline |
+| Cross-function reentrancy | ❌ BERHASIL | ✅ CEI | ✅ EIP-1153 | ✅ EIP-1153 inline |
 | MEV sandwich attack | ❌ BERHASIL | ❌ BERHASIL | ✅ EWS detection | ✅ Single-slot detection |
 | Flash loan sandwich | ❌ BERHASIL | ❌ BERHASIL | ✅ On-chain detection | ✅ On-chain detection |
 | Emergency response | ❌ Tidak ada | ❌ Tidak ada | ✅ Pause instant | ✅ Pause instant |
@@ -258,7 +258,7 @@ assembly {
 
 ### 6.3 Cost-Effectiveness (Biaya per Unit Keamanan)
 
-| Tier | Skor Keamanan | Gas (Deposit) | SPG (�,1,000,000) | Ranking |
+| Tier | Skor Keamanan | Gas (Deposit) | SPG (�,1,000,000) | Ranking |
 |------|--------------|---------------|-------------------|---------|
 | A | 0/8 | 31,412 | 0 | 4 (Terburuk) |
 | B | 4/8 | 31,427 | 127 | 2 |
@@ -309,11 +309,29 @@ assembly {
 
 ## Referensi
 
-1. Ethereum Foundation. (2023). "EIP-1153: Transient Storage Opcodes." https://eips.ethereum.org/EIPS/eip-1153
-2. Ethereum Foundation. (2023). "EIP-4844: Proto-Danksharding." https://eips.ethereum.org/EIPS/eip-4844
-3. OpenZeppelin. (2024). "ReentrancyGuard." https://docs.openzeppelin.com/contracts/5.x/api/security#ReentrancyGuard
-4. EVM Codes. (2024). "EVM Opcode Reference — TSTORE, TLOAD." https://www.evm.codes/
-5. Ethereum Yellow Paper. (2014). "Ethereum: A Next-Generation Smart Contract and Decentralized Application Platform."
-6. Solidity Documentation. (2024). "Layout of Variable Storage." https://docs.soliditylang.org/
-7. Flashbots. (2023). "MEV and Sandwich Attacks." https://docs.flashbots.net/
-8. Immunefi. (2023). "Blockchain Security Best Practices." https://immunefi.com/
+### Jurnal Rujukan per Tier
+
+| Tier | Nama | Sumber Jurnal | Kutipan |
+|------|------|---------------|---------|
+| **A** | Baseline | Tidak ada (kontrol eksperimen) | Baseline murni tanpa optimasi |
+| **B** | Statis | Di Sorbo et al. (2022) | "Profiling Gas Consumption in Solidity Smart Contracts" |
+| **C** | Dinamis (konvensional) | Zhang & Debono (2024) | "Transient Storage in the wild: An impact study on EIP-1153" |
+| **D** | Dinamis (inline) | Original (kontribusi penelitian) | Modifikasi EIP-1153 menjadi inline |
+
+### Daftar Pustaka
+
+1. Di Sorbo, A., Laudanna, S., Vacca, A., Visaggio, C.A., & Canfora, G. (2022). "Profiling Gas Consumption in Solidity Smart Contracts." *University of Sannio*.
+2. Zhang, A. & Debono, M. (2024). "Transient Storage in the wild: An impact study on EIP-1153." *Dedaub*.
+3. ChainSecurity. (2023). "TSTORE Low Gas Reentrancy." *ChainSecurity Blog*.
+4. Benedetti, A., Henry, T., & Tucci-Piergiovanni, S. (2023). "A Comparative Gas Cost Analysis of Proxy and Diamond Patterns in EVM Blockchains for Trusted Smart Contract Engineering." *arXiv:2312.08945v2 [cs.SE]*.
+5. Albert, E. et al. (2021). "Running on Fumes: Preventing Out-of-Gas Vulnerabilities in Ethereum Smart Contracts using Static Resource Analysis." *Proceedings of the ACM on Programming Languages*.
+6. Qin, K. et al. (2021). "Quantifying Blockchain Extractable Value: How dark is the forest?" *arXiv preprint*.
+7. Daian, P. et al. (2020). "Flash Boys 2.0: Frontrunning in Decentralized Exchanges, Miner Extractable Value, and Consensus Instability." *IEEE Symposium on Security and Privacy*.
+8. Ethereum Foundation. (2018). "EIP-1153: Transient Storage Opcodes." https://eips.ethereum.org/EIPS/eip-1153
+9. Ethereum Foundation. (2022). "EIP-4844: Proto-Danksharding." https://eips.ethereum.org/EIPS/eip-4844
+10. OpenZeppelin. (2024). "ReentrancyGuard." https://docs.openzeppelin.com/contracts/5.x/api/security#ReentrancyGuard
+11. EVM Codes. (2024). "EVM Opcode Reference — TSTORE, TLOAD." https://www.evm.codes/
+12. Ethereum Yellow Paper. (2014). "Ethereum: A Next-Generation Smart Contract and Decentralized Application Platform."
+13. Solidity Documentation. (2024). "Layout of Variable Storage." https://docs.soliditylang.org/
+14. Flashbots. (2023). "MEV and Sandwich Attacks." https://docs.flashbots.net/
+15. Immunefi. (2023). "Blockchain Security Best Practices." https://immunefi.com/

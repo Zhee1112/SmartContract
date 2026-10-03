@@ -36,6 +36,8 @@ Skor keamanan dihitung berdasarkan **8 fitur keamanan** yang relevan untuk bridg
 | 8. Custom Errors | ❌ 0 | ✅ 1 | ✅ 1 | ✅ 1 |
 | **TOTAL** | **0/8** | **4/8** | **8/8** | **7/8** |
 
+> **Catatan semantik:** kolom ✓ pada baris 2 mencerminkan kehadiran mekanisme guard khusus (BAB3 §3.6.1). Tier B tidak memiliki guard lintas fungsi tersendiri (skor 0), namun reentry withdraw lintas fungsi tetap diblokir pola CEI dengan profit penyerang 0 (BAB4 §4.3.1). Skor tetap 4/8 dan persentase pada §3–§4 tidak berubah.
+
 ---
 
 ## 3. Persentase Peningkatan
@@ -43,7 +45,7 @@ Skor keamanan dihitung berdasarkan **8 fitur keamanan** yang relevan untuk bridg
 ### 3.1 Tier D vs Tier A (Baseline)
 
 ```
-Peningkatan = (7 - 0) / 8 �, 100% = 87.5%
+Peningkatan = (7 - 0) / 8 �, 100% = 87.5%
 ```
 
 **Tier D meningkatkan keamanan 87.5% dari baseline.**
@@ -51,12 +53,12 @@ Peningkatan = (7 - 0) / 8 �, 100% = 87.5%
 ### 3.2 Tier D vs Tier B (Static Only)
 
 ```
-Peningkatan = (7 - 4) / 8 �, 100% = 37.5% (dari total 8 fitur)
+Peningkatan = (7 - 4) / 8 �, 100% = 37.5% (dari total 8 fitur)
 ```
 
 **Atau dari skor Tier B:**
 ```
-Peningkatan relatif = (7 - 4) / 4 �, 100% = 75%
+Peningkatan relatif = (7 - 4) / 4 �, 100% = 75%
 ```
 
 **Tier D meningkatkan keamanan 75% dari Tier B.**
@@ -64,7 +66,7 @@ Peningkatan relatif = (7 - 4) / 4 �, 100% = 75%
 ### 3.3 Tier C vs Tier D
 
 ```
-Selisih = (8 - 7) / 8 �, 100% = 12.5% (Tier C lebih lengkap)
+Selisih = (8 - 7) / 8 �, 100% = 12.5% (Tier C lebih lengkap)
 ```
 
 **Tier D kehilangan 12.5% keamanan dari Tier C** (fitur yang hilang: `monitor.checkAnomaly` returning `mustRevert` untuk reentrancy — pada Tier D hanya cek `depth > 0`).
@@ -85,7 +87,7 @@ Selisih = (8 - 7) / 8 �, 100% = 12.5% (Tier C lebih lengkap)
 ### 4.1 Security Points per Gas Unit (SPG)
 
 ```
-SPG = (Skor Keamanan �, 1,000,000) / Gas per Deposit
+SPG = (Skor Keamanan �, 1,000,000) / Gas per Deposit
 ```
 
 | Tier | Skor | Gas | SPG | Ranking |
@@ -115,25 +117,26 @@ SPG = (Skor Keamanan �, 1,000,000) / Gas per Deposit
 |-----------|------------|------------------|
 | TierComparisonTest | 50 | State transitions, events, access control, lifecycle |
 | EdgeCaseTest | 41 | Zero amount, overflow, reentrancy, multi-user |
-| VictimBridgeSecurityTest | 23 | Reentrancy, pause, unpause untuk Tier C dan D |
 | MEVSimulationTest | 25 | Sandwich attack, detection, penalty per tier |
 | EconomicDeterrenceTest | 25 | ROI analysis, penalty boundary, realistic scenarios |
+| VictimBridgeSecurityTest | 23 | Reentrancy, pause, unpause untuk Tier C dan D |
 | MultiContractTest | 14 | 4-tier gas benchmark, reentrancy, MEV |
-| CostAnalysisTest | 8 | Gas cost per feature, deployment cost |
+| CostAnalysisTest | 9 | Gas cost per feature, deployment cost |
+| CaseStudyRealWorld | 9 | Replikasi studi kasus nyata (The DAO, cross-function, call-spray) |
 | SecurityComparisonTest | 6 | Security matrix, gas vs security ranking |
-| EIP1153Benchmark | 8 | TSTORE vs SSTORE comparison |
+| EIP1153Benchmark | 7 | TSTORE vs SSTORE comparison |
 | GasStatsTest | 3 | 30-sample statistics |
 | FuzzTest | 8 | Property-based testing (256 runs) |
 | InvariantTest | 4 | Invariant testing (128K calls) |
-| EIP1153Test | 7 | Transient storage mechanics |
-| **TOTAL** | **215** | |
+| OZGuardComparison | 1 | OZ ReentrancyGuard vs TSTORE |
+| **TOTAL** | **225** | |
 
 ### 5.2 Hasil Test Kritis
 
 | Test | Tier A | Tier B | Tier C | Tier D |
 |------|--------|--------|--------|--------|
 | Reentrancy single-function | ❌ Exploitable | ✅ Blocked | ✅ Blocked | ✅ Blocked |
-| Reentrancy cross-function | ❌ Exploitable | ❌ Exploitable | ✅ Blocked | ✅ Blocked |
+| Reentrancy cross-function | ❌ Exploitable | ✅ Blocked | ✅ Blocked | ✅ Blocked |
 | MEV sandwich detection | ❌ Not detected | ❌ Not detected | ✅ Detected | ✅ Detected |
 | Emergency pause | ❌ N/A | ❌ N/A | ✅ Works | ✅ Works |
 | Economic penalty | ❌ N/A | ❌ N/A | ✅ Applied | ✅ Applied |
@@ -157,15 +160,15 @@ SPG = (Skor Keamanan �, 1,000,000) / Gas per Deposit
 ### Formula Peningkatan
 
 ```
-Peningkatan Keamanan EIP-1153 = ((Skor Tier D - Skor Tier B) / Total Fitur) �, 100%
-                              = ((7 - 4) / 8) �, 100%
+Peningkatan Keamanan EIP-1153 = ((Skor Tier D - Skor Tier B) / Total Fitur) �, 100%
+                              = ((7 - 4) / 8) �, 100%
                               = 37.5% (dari total 8 fitur)
 
 Atau relatif terhadap Tier B:
-Peningkatan Relatif = ((7 - 4) / 4) �, 100% = 75%
+Peningkatan Relatif = ((7 - 4) / 4) �, 100% = 75%
 
-Biaya Peningkatan = ((Gas Tier D - Gas Tier B) / Gas Tier B) �, 100%
-                  = ((34,156 - 31,427) / 31,427) �, 100%
+Biaya Peningkatan = ((Gas Tier D - Gas Tier B) / Gas Tier B) �, 100%
+                  = ((34,156 - 31,427) / 31,427) �, 100%
                   = 8.7%
 
 Cost-Effectiveness = Peningkatan Relatif / Biaya Peningkatan
@@ -177,7 +180,7 @@ Cost-Effectiveness = Peningkatan Relatif / Biaya Peningkatan
 
 ## Referensi
 
-1. Ethereum Foundation. (2023). "EIP-1153: Transient Storage Opcodes." https://eips.ethereum.org/EIPS/eip-1153
+1. EIP-1153. (2018). "Transient Storage Opcodes." https://eips.ethereum.org/EIPS/eip-1153
 2. OpenZeppelin. (2024). "ReentrancyGuard." https://docs.openzeppelin.com/contracts/5.x/api/security#ReentrancyGuard
 3. Flashbots. (2023). "MEV and Sandwich Attacks." https://docs.flashbots.net/
 4. Trail of Bits. (2023). "Smart Contract Security Best Practices." https://trailofbits.github.io/

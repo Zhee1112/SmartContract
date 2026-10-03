@@ -6,10 +6,10 @@ Seluruh evidence dalam dokumen ini dihasilkan dari tools testing dan analisis ot
 
 ## EVIDENCE 1: FOUNDRY TEST LOGS
 
-### Total Test: 216 Tests, SEMUA PASS
+### Total Test: 225 Tests, SEMUA PASS
 
 ```
-Ran 216 tests in 13 test suites (80.70s)
+Ran 225 tests in 14 test suites (9.85s)
 [PASS] All tests passed
 ```
 
@@ -223,7 +223,7 @@ Forge coverage mengukur seberapa menyeluruh test yang ditulis terhadap kode.
 ==================================================
  FORGE COVERAGE REPORT: TEST COMPLETENESS         
 ==================================================
-Ran 216 tests in 13 test suites (80.70s)
+Ran 225 tests in 14 test suites (9.85s)
 
 | Contract                  | % Lines  | % Stmts  | % Branch | % Funcs  |
 |---------------------------|----------|----------|----------|----------|
@@ -379,7 +379,7 @@ BREAKDOWN BY CATEGORY:
 ==================================================
 | Metric              | Tool          | Result                    |
 |---------------------|---------------|---------------------------|
-| Total Tests         | Foundry       | 216 tests, 0 failed       |
+| Total Tests         | Foundry       | 225 tests, 0 failed       |
 | Test Coverage       | forge coverage| 88.86% lines, 98.04% funcs|
 | Security (Static)   | Slither       | 0 critical vulnerabilities|
 | Code Quality        | Solhint       | 0 errors, 260 warnings    |
@@ -391,7 +391,7 @@ BREAKDOWN BY CATEGORY:
 ==================================================
   TOOLS YANG DIGUNAKAN (dari Consensys List):
 ==================================================
-  1. Foundry (Testing Framework) - 216 tests PASS
+  1. Foundry (Testing Framework) - 225 tests PASS
   2. Slither (Static Analysis) - 0 critical vulns
   3. Solhint (Linting) - 0 errors
   4. forge coverage (Code Coverage) - 88.86%
@@ -433,7 +433,7 @@ INTERPRETASI:
 ==================================================
 ```
 
-### Apa yang Foundry Tests Verifikasi (216 tests):
+### Apa yang Foundry Tests Verifikasi (225 tests):
 
 ```
 ==================================================

@@ -56,7 +56,7 @@
 
 ### 3. Apa bedanya Tier C dan Tier D?
 
-**Jawaban:** Tier C menggunakan external calls ke kontrak terpisah (MonitorMock) untuk fitur keamanan. Tier D memindahkan semua fitur keamanan ke dalam kontrak utama secara inline, sehingga tidak ada external calls.
+**Jawaban:** Tier C menggunakan external calls ke kontrak terpisah (MonitorMock) untuk fitur keamanan (sumber: Zhang & Debono, 2024). Tier D memindahkan semua fitur keamanan ke dalam kontrak utama secara inline menggunakan assembly, sehingga tidak ada external calls (kontribusi penelitian).
 
 ### 4. Bagaimana MEV sandwich dideteksi?
 
@@ -90,37 +90,61 @@
 
 ## Kategori C: Pertanyaan Metodologi
 
-### 1. Mengapa menggunakan 100 sampel?
+### 1. Metode penelitian apa yang digunakan?
 
-**Jawaban:** Berdasarkan Central Limit Theorem, distribusi mean akan mendekati normal untuk n >= 30. Jumlah 100 sampel memberikan akurasi yang lebih tinggi dan confidence interval yang lebih sempit.
+**Jawaban:** Penelitian empiris-kuantitatif. Pengukuran fakta objektif melalui eksperimen terkontrol pada lingkungan EVM simulasi.
 
-### 2. Bagaimana gas diukur?
+### 2. Mengapa menggunakan metode empiris?
+
+**Jawaban:** Karena penelitian berfokus pada pengukuran gas dan keamanan secara objektif, bukan opini atau interpretasi subjektif. Semua data diperoleh dari pengukuran langsung.
+
+### 3. Data apa saja yang dikumpulkan?
+
+**Jawaban:**
+- **Data Primer**: Pengukuran gas dan pengujian keamanan pada 4 kontrak bridge
+- **Data Sekunder**: Studi literatur dari 20 penelitian terdahulu
+
+### 4. Berapa jumlah test yang dilakukan?
+
+**Jawaban:** 13 file test dengan total 216 test cases:
+| Metode Pengujian | Jumlah | Keterangan |
+|------------------|--------|------------|
+| Unit Test | ~100 | Fungsi individual |
+| Integration Test | ~50 | Interaksi antar komponen |
+| Fuzz Testing | 8 | Input acak untuk edge case |
+| Invariant Testing | 3 | Properti yang harus selalu benar |
+| Gas Benchmark | ~25 | Pengukuran gas detail |
+| Attack Simulation | ~30 | Simulasi serangan nyata |
+| Economic Simulation | ~8 | Analisis profitabilitas serangan |
+| Edge Case Testing | 28 | Kondisi batas dan error handling |
+
+### 5. Bagaimana gas diukur?
 
 **Jawaban:** Gas diukur menggunakan forge test --gas-report pada environment EVM simulasi dengan Foundry. Setiap operasi diukur 100 kali untuk mendapatkan statistik yang akurat.
 
-### 3. Apakah simulasi sama dengan production?
-
-**Jawaban:** Tidak sama persis, tapi cukup representatif untuk perbandingan relatif antar tier. Yang penting adalah konsistensi pengukuran dalam environment yang sama.
-
-### 4. Mengapa hanya 3 operasi yang diuji?
-
-**Jawaban:** Deposit, withdraw, dan swap adalah operasi utama bridge yang paling representatif untuk mengukur kinerja dan keamanan smart contract bridge.
-
-### 5. Mengapa menggunakan Foundry?
+### 6. Mengapa menggunakan Foundry?
 
 **Jawaban:** Foundry memiliki keunggulan dalam kecepatan eksekusi dan fitur fuzz testing bawaan. Selain itu, Foundry lebih cocok untuk pengukuran gas yang akurat.
 
-### 6. Bagaimana dengan deployment cost?
+### 7. Apakah simulasi sama dengan production?
 
-**Jawaban:** Deployment cost akan diukur untuk setiap tier. Tier D diperkirakan lebih ringan karena tidak ada kontrak terpisah seperti Tier C.
+**Jawaban:** Tidak sama persis, tapi cukup representatif untuk perbandingan relatif antar tier. Yang penting adalah konsistensi pengukuran dalam environment yang sama.
 
-### 7. Berapa jumlah test yang direncanakan?
+### 8. Mengapa hanya 3 operasi yang diuji?
 
-**Jawaban:** Rencananya lebih dari 200 test cases yang mencakup berbagai metode pengujian: unit test, integration test, fuzz testing, invariant testing, dan attack simulation.
+**Jawaban:** Deposit, withdraw, dan swap adalah operasi utama bridge yang paling representatif untuk mengukur kinerja dan keamanan smart contract bridge.
 
-### 8. Apakah sudah ada prototipe?
+### 9. Bagaimana cara menghitung Welch's t-test?
 
-**Jawaban:** Ya, prototipe 4 kontrak bridge sudah diimplementasikan. Pengujian dan pengukuran akan dilakukan setelah proposal ini disetujui.
+**Jawaban:** Rumusnya: t = (x̄₁ - x̄₂) / √(s₁²/n₁ + s₂²/n₂). Welch's t-test dipilih karena tidak memerlukan asumsi homogenitas variansi. Jika p-value < 0,05, maka H0 ditolak dan perbedaan gas antar tier signifikan secara statistik.
+
+### 10. Apa itu Cohen's d?
+
+**Jawaban:** Cohen's d adalah ukuran effect size untuk mengukur besarnya perbedaan secara praktis. Rumusnya: d = (x̄₁ - x̄₂) / s_pooled. Interpretasi: d < 0,2 (negligible), 0,2-0,5 (small), 0,5-0,8 (medium), d ≥ 0,8 (large).
+
+### 11. Apa itu SPG?
+
+**Jawaban:** SPG (Security Points per Gas) adalah metrik cost-effectiveness untuk mengukur efisiensi bridge dalam mengubah biaya gas menjadi keamanan. Rumusnya: SPG = (Skor Keamanan / Gas Deposit) × 1.000.000. Semakin tinggi SPG, semakin efisien bridge.
 
 ---
 
@@ -144,13 +168,65 @@
 
 ### 5. Referensi utama yang digunakan?
 
-**Jawaban:** Zhang & Debono (2024) untuk adopsi EIP-1153, Chainsecurity (2023) untuk keamanan, Di Sorbo et al. (2022) untuk optimasi gas, dan Benedetti et al. (2024) untuk framework komparatif.
+**Jawaban:** Zhang & Debono (2024) untuk adopsi EIP-1153, Di Sorbo et al. (2022) untuk optimasi gas (code smells), dan Benedetti et al. (2024) untuk framework komparatif.
+
+### 6. Jelaskan tentang 4 tier dan jurnal rujukannya
+
+**Jawaban:**
+- **Tier A (Baseline)** — Tanpa optimasi, baseline murni sebagai kontrol eksperimen
+- **Tier B (Static Only)** — Optimasi statis: CEI + variable packing + custom errors. Sumber: Di Sorbo et al. (2022)
+- **Tier C (Dynamic Full)** — EIP-1153 via external call ke MonitorMock. Sumber: Zhang & Debono (2024)
+- **Tier D (Dynamic Inline)** — EIP-1153 via inline assembly. Kontribusi penelitian
 
 ---
 
 ## Kategori E: Pertanyaan Kritis/Trik
 
-### 1. Apakah penelitian ini hanya mengulang penelitian lain?
+### 1. Kenapa mengambil penelitian ini?
+
+**Jawaban:** Karena bridge blockchain merupakan komponen kritis dalam ekosistem DeFi yang telah menyebabkan kerugian lebih dari $1 miliar akibat serangan. Selain itu, EIP-1153 transient storage yang baru diaktifkan di Fork Cancun (Maret 2024) memiliki potensi besar untuk mengoptimalkan biaya gas keamanan, namun belum dimanfaatkan secara optimal oleh pengembang.
+
+### 2. Apakah penelitian ini masih relevan?
+
+**Jawaban:** Sangat relevan. EIP-1153 baru diaktifkan pada Maret 2024, dan berdasarkan Zhang & Debono (2024), lebih dari 50% kontrak yang sudah mengadopsi EIP-1153 hanya menggunakannya untuk reentrancy guard saja. Potensi pemanfaatan EIP-1153 untuk mekanisme keamanan lain masih sangat besar.
+
+### 3. Kenapa menggunakan metode empiris-kuantitatif?
+
+**Jawaban:** Karena penelitian ini berfokus pada pengukuran gas dan keamanan secara objektif. Metode empiris memungkinkan pengukuran langsung terhadap implementasi kontrak bridge pada lingkungan EVM simulasi, sehingga data yang diperoleh dapat diverifikasi dan direplikasi oleh pihak lain.
+
+### 4. Kenapa tidak menggunakan metode lain (kualitatif, formal verification)?
+
+**Jawaban:** Metode kualitatif tidak cocok karena penelitian ini membutuhkan data numerik yang objektif. Formal verification memang penting, namun membutuhkan waktu dan sumber daya yang sangat besar. Pendekatan empiris dipilih karena lebih praktis dan tetap memberikan data yang valid untuk perbandingan komparatif.
+
+### 5. Variabel apa yang diuji dalam penelitian ini?
+
+**Jawaban:**
+- **Variabel Bebas (Independent)**: 4 tier arsitektur bridge (A, B, C, D) dengan tingkat optimasi berbeda
+- **Variabel Terikat (Dependent)**: Gas consumption dan Skor Keamanan
+- **Variabel Kontrol**: Solidity 0.8.28, EVM Cancun, optimizer 200 runs, 100 sampel per operasi
+
+### 6. Kenapa memilih gap penelitian ini?
+
+**Jawaban:** Berdasarkan kajian literatur, belum ada penelitian yang menggabungkan optimasi gas statis dan dinamis secara inline dalam satu arsitektur bridge dengan pengukuran cost-effectiveness menggunakan metrik SPG. Penelitian sebelumnya masih terpisah-pisah antara optimasi gas dan keamanan.
+
+### 7. Apakah ada novelty dari penelitian ini?
+
+**Jawaban:** Ya, ada 3 novelty utama:
+1. **Modifikasi EIP-1153** dari sekadar reentrancy guard menjadi 5 mekanisme keamanan (reentrancy, MEV detection, penalty, pause, block tracking)
+2. **Inline assembly** untuk semua mekanisme keamanan tanpa external calls
+3. **Metrik SPG** untuk mengukur cost-effectiveness antara gas dan keamanan
+
+### 8. Bagaimana penelitian ini berbeda dari penelitian sebelumnya?
+
+**Jawaban:**
+| Aspek | Penelitian Sebelumnya | Penelitian Ini |
+|-------|----------------------|----------------|
+| Fokus | Optimasi gas ATAU keamanan | Menggabungkan keduanya |
+| Implementasi EIP-1153 | External calls ke kontrak terpisah | Inline assembly (0 external calls) |
+| Mekanisme keamanan | 1 fungsi (reentrancy guard) | 5 fungsi sekaligus |
+| Metrik evaluasi | Gas cost saja | Gas + Keamanan + SPG |
+
+### 9. Apakah penelitian ini hanya mengulang penelitian lain?
 
 **Jawaban:** Tidak. Penelitian ini memiliki novelty dalam pendekatan inline untuk multi-mechanism defense, yang belum ada di penelitian sebelumnya.
 
@@ -182,17 +258,30 @@
 
 **Jawaban:** Belum, ini menjadi rencana pengembangan selanjutnya setelah proposal disetujui. Pengujian akan dilakukan di Sepolia atau Arbitrum testnet.
 
-### 3. "Bagaimana dengan validitas pengukuran?"
+### 3. "Apa saja batasan penelitian ini?"
 
-**Jawaban:** Pengukuran menggunakan 100 sampel per operasi berdasarkan Central Limit Theorem. Environment simulasi menggunakan Foundry dengan EVM Cancun yang standar.
+**Jawaban:** Batasan penelitian meliputi:
+- **Lingkungan simulasi**: Pengujian dilakukan di Foundry (EVM simulasi), bukan di jaringan Ethereum mainnet yang sesungguhnya
+- **Belum formal verification**: Belum dilakukan verifikasi formal menggunakan alat seperti Halmos atau Certora
+- **Belum testnet**: Belum diuji di testnet seperti Sepolia atau Arbitrum
+- **Biaya gas aktual**: Gas cost yang diukur adalah estimasi, biaya aktual di mainnet bisa berbeda karena faktor congestion
+- **Skor keamanan**: Skor keamanan berdasarkan fitur yang diimplementasikan, bukan berdasarkan audit keamanan pihak ketiga
 
-### 4. "Apakah ada bias dalam penelitian?"
+### 4. "Mengapa hanya menguji 3 operasi (deposit, withdraw, swap)?"
 
-**Jawaban:** Penelitian menggunakan pendekatan komparatif yang mengontrol variabel luar. Semua tier diukur dalam environment yang sama untuk memastikan validitas perbandingan.
+**Jawaban:** Karena ketiga operasi tersebut merupakan operasi utama bridge yang paling representatif. Operasi lain seperti approve dan claim bisa diturunkan dari pola yang sama. Pengujian terlalu banyak operasi akan memperpanjang waktu penelitian tanpa menambah signifikan terhadap temuan.
 
-### 5. "Mengapa tidak menggunakan Hardhat?"
+### 5. "Apakah hasil simulasi bisa diandalkan untuk production?"
 
-**Jawaban:** Foundry dipilih karena memiliki keunggulan dalam kecepatan dan fitur fuzz testing bawaan. Selain itu, Foundry lebih cocok untuk pengukuran gas yang akurat.
+**Jawaban:** Hasil simulasi cukup representatif untuk perbandingan relatif antar tier. Namun, biaya gas aktual di mainnet bisa berbeda karena faktor network congestion dan gas price yang fluktuatif. Yang penting adalah konsistensi pengukuran dalam environment yang sama.
+
+### 6. "Mengapa tidak menguji di blockchain lain (Polygon, BSC)?"
+
+**Jawaban:** Penelitian ini berfokus pada EVM-compatible blockchain dengan EIP-1153 (Cancun fork). Polygon dan BSC memiliki karakteristik gas yang berbeda. Ekspansi ke blockchain lain menjadi rencana pengembangan selanjutnya.
+
+### 7. "Bagaimana dengan reproducibility penelitian ini?"
+
+**Jawaban:** Seluruh kode sumber dan test tersedia di repository. Pengujian dapat direplikasi menggunakan Foundry dengan perintah `forge test --gas-report`. Environment pengujian menggunakan spesifikasi yang tetap: Solidity 0.8.28, EVM Cancun, optimizer 200 runs.
 
 ---
 

@@ -69,7 +69,7 @@ Tier A (Baseline) → Tier B (Static) → Tier C (External Dynamic) → Tier D (
 - Solidity 0.8.28, EVM target: Cancun (support EIP-1153)
 - Optimizer: 200 runs
 - Foundry v1.7.1
-- 215 test cases, 100 sampel per operasi
+- 225 test cases, 100 sampel per operasi
 
 ### 4.2 Statistik Pengukuran Gas
 
@@ -94,7 +94,7 @@ Tier A (Baseline) → Tier B (Static) → Tier C (External Dynamic) → Tier D (
 | Metrik | Nilai | Interpretasi |
 |--------|:-----:|-------------|
 | t-statistic (Welch's) | 1.680,67 | Perbedaan sangat besar |
-| p-value | 2,25 �, 10⁻²²² | Sangat signifikan (p << 0,05) |
+| p-value | 2,25 �, 10⁻²²² | Sangat signifikan (p << 0,05) |
 | Cohen's d | 220,64 | Effect size LARGE (threshold: 0,8) |
 | 95% CI | [98,18%, 98,23%] | Confidence interval sangat sempit |
 | Cost Ratio | 55,7x | Tier C 55,7x lebih mahal dari Tier D |
@@ -163,8 +163,8 @@ Tier A (Baseline) → Tier B (Static) → Tier C (External Dynamic) → Tier D (
 - Custom errors menghemat ~50 gas/revert vs require string
 
 **Kelemahan:**
-- Hanya melindungi dari reentrancy single-function (via CEI)
-- Cross-function reentrancy masih bisa mengeksploitasi
+- Melindungi reentrancy (single, cross-function, consecutive) via CEI — profit penyerang 0 (BAB4 §4.3.1)
+- Tidak ada guard runtime lintas fungsi khusus: `deposit`/`swap` masih bisa dipanggil selama callback (tanpa profit), berbeda dengan Tier D yang memblokirnya via depth check
 - Tidak ada deteksi MEV sandwich
 - Tidak ada emergency pause
 - Skor keamanan 25% — **tidak memadai untuk production**
@@ -252,7 +252,7 @@ LightweightBridge (satu kontrak, 226 baris)
 | TSTORE/TLOAD Reentrancy Guard | Proteksi reentrancy | 200 | `_enterCall()` + `_callDepth()` + `_exitCall()` |
 | Single-slot MEV Detection | Deteksi sandwich | 4.400 | `lastTx.sender` + `lastTx.txType` dalam 1 slot |
 | Block Number Tracking | Batas waktu deteksi | 2.100 | `lastTxBlock` SLOAD + perbandingan |
-| Inline Penalty Calculation | Penalti ekonomis | 300 | Pure math: `(amount �, λ �, score) / 10⁸` |
+| Inline Penalty Calculation | Penalti ekonomis | 300 | Pure math: `(amount �, λ �, score) / 10⁸` |
 | Emergency Pause | Jeda darurat | 2.900 | SSTORE flag `paused` |
 | **Total overhead keamanan** | | **~9.900** | |
 
@@ -291,16 +291,18 @@ LightweightBridge (satu kontrak, 226 baris)
 | 8 | Custom Errors | ❌ | ✅ | ✅ | ✅ |
 | | **Total** | **0/8** | **2/8** | **8/8** | **8/8** |
 
+> Catatan: ✓ = tier memiliki mekanisme guard khusus untuk baris tersebut. Tier B memblokir reentry withdraw (termasuk lintas fungsi) via CEI dengan profit 0 (BAB4 §4.3.1) tanpa guard tersendiri, sehingga baris 2–3 skornya 0.
+
 ### 6.2 Efektivitas Biaya (SPG)
 
-| Tier | Skor Keamanan | Gas (Deposit) | SPG (�,1.000.000) | Peringkat |
+| Tier | Skor Keamanan | Gas (Deposit) | SPG (�,1.000.000) | Peringkat |
 |------|:------------:|:-------------:|:-----------------:|:---------:|
 | A | 0/8 | 31.412 | 0 | 4 |
 | B | 2/8 | 31.427 | 63,6 | 3 |
 | C | 8/8 | 122.769 | 65,2 | 2 |
 | **D** | **8/8** | **34.156** | **220,1** | **1** |
 
-> SPG = (Skor Keamanan ÷ Gas Deposit) �, 1.000.000
+> SPG = (Skor Keamanan ÷ Gas Deposit) �, 1.000.000
 
 ### 6.3 Biaya per Fitur Keamanan Tambahan
 

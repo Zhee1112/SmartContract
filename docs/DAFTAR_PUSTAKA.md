@@ -6,7 +6,7 @@
 
 [2] Albert, E. et al. "Running on Fumes: Preventing Out-of-Gas Vulnerabilities in Ethereum Smart Contracts using Static Resource Analysis." *Proceedings of the ACM on Programming Languages*.
 
-[3] Benedetti, M. et al. (2024). "Gas Cost Analysis of EIP-1153 Transient Storage." arXiv preprint.
+[3] Verichains. (2024). "Outsmarting Reentrancy: How Transient Storage Saves Gas in Smart Contracts." Verichains Blog. https://blog.verichains.io/p/transient-storage-saves-gas-in-smart-contracts.
 
 [4] Benedetti, A., Henry, T., & Tucci-Piergiovanni, S. "A Comparative Gas Cost Analysis of Proxy and Diamond Patterns in EVM Blockchains for Trusted Smart Contract Engineering."
 
@@ -26,7 +26,7 @@
 
 [12] Lagouvardos, S., Grech, N., Tsatiris, I., & Smaragdakis, Y. (2020). "Precise Static Modeling of Ethereum 'Memory'." *Proceedings of the ACM on Programming Languages*, Volume 4, Issue OOPSLA.
 
-[13] OpenZeppelin. (2024). "Transient Storage Security Model." OpenZeppelin Documentation.
+[13] OpenZeppelin. (2025). "Web3 Security Auditor's 2024 Rewind." OpenZeppelin Blog. https://blog.openzeppelin.com/web3-security-auditors-2024-rewind (termasuk bagian EIP-1153); lihat juga OpenZeppelin Contracts v5.1, `ReentrancyGuardTransient`.
 
 [14] Park, S., Mun, B., Lee, S., Jeong, W., Lee, J., Eom, H., & Jang, H. "Impact of EIP-4844 on Ethereum: Consensus Security, Ethereum Usage, Rollup Transaction Dynamics, and Blob Gas Fee Markets." *Seoul National University*.
 
@@ -46,13 +46,19 @@
 
 [22] Zheng, J., Peng, Z., Liu, Y., Wang, J., Liao, Y., Dong, W., & He, X. "GasAgent: A Multi-Agent Framework for Automated Gas Optimization in Smart Contracts." *Hong Kong University of Science and Technology (Guangzhou)*.
 
+[46] Rodler, M., Li, W., Karame, G.O., & Davi, L. (2019). "Sereum: Protecting Existing Smart Contracts Against Re-Entrancy Attacks." *Network and Distributed System Security Symposium (NDSS)*.
+
+[47] Chen, Z., Liu, Y., Beillahi, S.M., Li, Y., & Long, F. (2024). "Demystifying Invariant Effectiveness for Securing Smart Contracts." *Proceedings of the ACM on Software Engineering*, 1(FSE), Article 79. https://doi.org/10.1145/3660786.
+
+[48] Pofcher, I.M.A. & Ellul, J. (2025). "An Initial Exploration of Fine-tuning Small Language Models for Smart Contract Reentrancy Vulnerability Detection." *arXiv preprint*, arXiv:2505.19059.
+
 ## Dokumentasi Resmi dan Standar
 
-[23] EIP-1153. (2021). "Transient Storage Opcodes." Ethereum Improvement Proposals. https://eips.ethereum.org/EIPS/eip-1153.
+[23] EIP-1153. (2018). "Transient Storage Opcodes." Ethereum Improvement Proposals. https://eips.ethereum.org/EIPS/eip-1153.
 
-[24] EIP-1967. (2020). "Standard Proxy Storage Slots." Ethereum Improvement Proposals.
+[24] EIP-1967. (2019). "Standard Proxy Storage Slots." Ethereum Improvement Proposals.
 
-[25] EIP-4844. (2023). "Shard Blob Transactions." Ethereum Improvement Proposals.
+[25] EIP-4844. (2022). "Shard Blob Transactions." Ethereum Improvement Proposals.
 
 [26] Ethereum StackExchange. (2023). "Storage Layout in Solidity." Stack Exchange.
 
@@ -68,7 +74,7 @@
 
 [31] Zhang, A. & Debono, M. (2024). "Transient Storage in the wild: An impact study on EIP-1153." Dedaub. https://dedaub.com/blog/transient-storage-in-the-wild-an-impact-study-on-eip-1153/.
 
-[32] Paradigm. (2023). "EIP-1153: Transient Storage Deep Dive." Paradigm Research.
+[32] Ethereum Foundation. (2024). "Ethereum Evolved: Dencun Upgrade Part 4." blog.ethereum.org. https://blog.ethereum.org/ (seri Ethereum Evolved, mencakup EIP-1153).
 
 ## Dokumentasi Protokol
 
@@ -82,9 +88,9 @@
 
 [37] StarkWare. (2023). "StarkNet Documentation." starkware.co.
 
-[38] Trail of Bits. (2022). "Wormhole Bridge Security Report." trailofbits.com.
+[38] Trail of Bits. (2023). "Wormhole Governors and Watchers." trailofbits.com.
 
-[39] Trail of Bits. (2024). "EIP-1153 Security Assessment." trailofbits.com.
+[39] ChainSecurity. (2023). "TSTORE Low Gas Reentrancy." ChainSecurity Blog. https://www.chainsecurity.com/blog/tstore-low-gas-reentrancy.
 
 [40] Uniswap V3. (2021). "TWAP Oracle." uniswap.org.
 

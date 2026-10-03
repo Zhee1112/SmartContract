@@ -1,6 +1,6 @@
 # Primary Data: Hasil Pengukuran Gas dan Keamanan
 
-> Data primer dari 215 test cases yang dijalankan menggunakan Foundry (forge test) pada Solidity 0.8.28, EVM Cancun, optimizer 200 runs.
+> Data primer dari 225 test cases yang dijalankan menggunakan Foundry (forge test) pada Solidity 0.8.28, EVM Cancun, optimizer 200 runs.
 
 ---
 
@@ -12,9 +12,9 @@
 | EVM Target | Cancun (support EIP-1153) |
 | Optimizer | 200 runs |
 | Foundry Version | 1.7.1 |
-| Jumlah Test Suites | 13 |
-| Jumlah Total Tests | 215 |
-| Test Pass Rate | 100% (215/215) |
+| Jumlah Test Suites | 14 |
+| Jumlah Total Tests | 225 |
+| Test Pass Rate | 100% (225/225) |
 | Fuzz Runs | 256 per test |
 | Invariant Calls | 128,000 per test |
 | Statistic Samples | 100 per operasi |
@@ -59,7 +59,7 @@
 | A (Unoptimized) | 9,735 | ~9,600 | ~9,900 |
 | B (Static Only) | 9,727 | ~9,600 | ~9,900 |
 | C (Full Dynamic) | 104,806 | ~103,000 | ~106,000 |
-| D (Lightweight) | 12,119 | ~12,000 | ~12,1000 |
+| D (Lightweight) | 12,119 | ~12,000 | ~12,100 |
 
 ### 3.2 Rasio dari Tier B
 
@@ -100,7 +100,7 @@
 |------|-----------|-------------|
 | A (Unoptimized) | 413,860 | 1.17x |
 | B (Static Only) | 352,921 | 1.00x (baseline) |
-| C (Full Dynamic) | 886,1001 | 2.51x |
+| C (Full Dynamic) | 886,301 | 2.51x |
 | D (Lightweight) | 736,064 | 2.09x |
 
 ---
@@ -112,8 +112,8 @@
 | Test | Tier A | Tier B | Tier C | Tier D |
 |------|--------|--------|--------|--------|
 | Single-function reentrancy | ✅ Exploitable | ✅ Blocked | ✅ Blocked | ✅ Blocked |
-| Cross-function reentrancy | ✅ Exploitable | ❌ Exploitable | ✅ Blocked | ✅ Blocked |
-| Consecutive attacks (3x) | ✅ All succeed | ❌ | ✅ All blocked | ✅ All blocked |
+| Cross-function reentrancy | ✅ Exploitable | ✅ Blocked | ✅ Blocked | ✅ Blocked |
+| Consecutive attacks (3x) | ✅ All succeed | ✅ All blocked | ✅ All blocked | ✅ All blocked |
 | Attacker profit | +5 ETH | 0 ETH | 0 ETH | 0 ETH |
 | Bridge balance unchanged | ❌ | ✅ | ✅ | ✅ |
 
@@ -141,7 +141,7 @@
 
 | Test | Tier C | Tier D | Hasil |
 |------|--------|--------|-------|
-| Penalty formula | (amount �, lambda �, score) / 1e8 | Same | ✅ Identik |
+| Penalty formula | (amount �, lambda �, score) / 1e8 | Same | ✅ Identik |
 | Penalty capped at amount | ✅ | ✅ | ✅ |
 | Zero score = zero penalty | ✅ | ✅ | ✅ |
 | Penalty decreases ROI | ✅ | ✅ | ✅ |
@@ -155,7 +155,7 @@
 | Metric | Nilai |
 |--------|-------|
 | t-statistic | 1680.67 |
-| p-value | 2.25 �, 10⁻²²² |
+| p-value | 2.25 �, 10⁻²²² |
 | Significance | p << 0.05 (Sangat signifikan) |
 | Cohen's d | 220.64 (LARGE) |
 | 95% Confidence Interval | [98.18%, 98.23%] |
@@ -164,7 +164,7 @@
 ### 7.2 Interpretasi Statistik
 
 - **t = 1680.67**: Perbedaan antara Tier C dan Tier D sangat besar secara statistik
-- **p = 2.25 �, 10⁻²²²**: Kemungkinan perbedaan ini terjadi secara kebetulan hampir nol
+- **p = 2.25 �, 10⁻²²²**: Kemungkinan perbedaan ini terjadi secara kebetulan hampir nol
 - **Cohen's d = 220.64**: Effect size jauh di atas threshold "large" (0.8)
 - **Cost Ratio = 55.7x**: Tier C 55.7x lebih mahal dari Tier D untuk fitur keamanan serupa
 
@@ -217,11 +217,11 @@
 
 | Metrik | Nilai |
 |--------|-------|
-| Total test functions | 215 |
+| Total test functions | 225 |
 | Total assertions | ~800+ |
 | Fuzz test runs | 256 per function (8 functions) |
 | Invariant test calls | 128,000 per function (4 functions) |
-| Gas measurements | 100 samples �, 4 tiers �, 3 operasi = 360 measurements |
+| Gas measurements | 100 samples �, 4 tiers �, 3 operasi = 360 measurements |
 | Security scenarios tested | 50+ unique attack vectors |
 | Test pass rate | 100% |
 

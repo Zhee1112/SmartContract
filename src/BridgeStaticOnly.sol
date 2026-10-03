@@ -11,19 +11,19 @@ pragma solidity ^0.8.28;
  *   [C] VictimBridge       -> Optimasi statis + pertahanan DINAMIS (EIP-1153 + EWS)
  *
  * FITUR YANG DIIMPLEMENTASIKAN (STATIS):
- *   ✅ Variable Packing    - Struct UserBalance memaketkan address(20B) + uint96(12B) = 1 slot 32B
- *   ✅ Pola CEI            - Checks-Effects-Interactions diterapkan pada withdraw
- *   ✅ Unchecked Arithmetic- Blok `unchecked` pada aritmatika yang sudah tervalidasi
- *   ✅ Custom Errors       - Mengganti require() string dengan custom error (hemat ~50 gas/revert)
- *   ✅ Calldata Parameter  - Parameter baca-saja menggunakan calldata
- *   ✅ Immutable Admin     - Admin disimpan sebagai immutable (tidak memakan slot storage)
+ *    Variable Packing    - Struct UserBalance memaketkan address(20B) + uint96(12B) = 1 slot 32B
+ *   Pola CEI            - Checks-Effects-Interactions diterapkan pada withdraw
+ *   Unchecked Arithmetic- Blok `unchecked` pada aritmatika yang sudah tervalidasi
+ *   Custom Errors       - Mengganti require() string dengan custom error (hemat ~50 gas/revert)
+ *   Calldata Parameter  - Parameter baca-saja menggunakan calldata
+ *   Immutable Admin     - Admin disimpan sebagai immutable (tidak memakan slot storage)
  *
  * FITUR YANG TIDAK ADA (Membedakan dari VictimBridge):
- *   ❌ Tidak ada EIP-1153 Transient Storage (TSTORE/TLOAD)
- *   ❌ Tidak ada Early Warning System (EWS) / MonitorMock
- *   ❌ Tidak ada deteksi MEV Sandwich Attack
- *   ❌ Tidak ada penalti ekonomi dinamis
- *   ❌ Tidak ada swap protection (minTokensOut bisa diabaikan)
+ *    Tidak ada EIP-1153 Transient Storage (TSTORE/TLOAD)
+ *    Tidak ada Early Warning System (EWS) / MonitorMock
+ *    Tidak ada deteksi MEV Sandwich Attack
+ *    Tidak ada penalti ekonomi dinamis
+ *    Tidak ada swap protection (minTokensOut bisa diabaikan)
  */
 contract BridgeStaticOnly {
 

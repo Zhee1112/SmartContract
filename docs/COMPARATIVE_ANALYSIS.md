@@ -107,8 +107,8 @@ Keamanan: 0/8             Keamanan: 4/8             Keamanan: 8/8             Ke
 | Serangan | Tier A | Tier B | Tier C | Tier D |
 |----------|--------|--------|--------|--------|
 | Single-function | ❌ BERHASIL | ✅ CEI | ✅ EIP-1153 | ✅ **EIP-1153 inline** |
-| Cross-function | ❌ BERHASIL | ❌ BERHASIL | ✅ EIP-1153 | ✅ **EIP-1153 inline** |
-| Consecutive (3x) | ❌ BERHASIL | ❌ BERHASIL | ✅ DIBLOKIR | ✅ **DIBLOKIR** |
+| Cross-function | ❌ BERHASIL | ✅ CEI | ✅ EIP-1153 | ✅ **EIP-1153 inline** |
+| Consecutive (3x) | ❌ BERHASIL | ✅ CEI | ✅ DIBLOKIR | ✅ **DIBLOKIR** |
 | Profit attacker | +5 ETH | 0 ETH | 0 ETH | **0 ETH** |
 
 ### 5.2 MEV Sandwich
@@ -133,11 +133,11 @@ Keamanan: 0/8             Keamanan: 4/8             Keamanan: 8/8             Ke
 
 | Metrik | Nilai | Interpretasi |
 |--------|-------|-------------|
-| Welch's t-test | t = 1680.67, p = 2.25�,10⁻²²² | Sangat signifikan |
+| Welch's t-test | t = 1680.67, p = 2.25�,10⁻²²² | Sangat signifikan |
 | Cohen's d | 220.64 | Effect size LARGE |
 | 95% CI | [98.18%, 98.23%] | Sangat sempit |
 | Cost Ratio | 55.7x | Tier C 55.7x lebih mahal |
-| Total Tests | 215/215 pass | 100% pass rate |
+| Total Tests | 225/225 pass | 100% pass rate |
 
 ---
 
@@ -149,7 +149,7 @@ Keamanan: 0/8             Keamanan: 4/8             Keamanan: 8/8             Ke
 | On-chain MEV Detection | Tidak ada | **Single-slot detection** |
 | Economic Penalty | Tidak ada | **Pure math inline** |
 | 4-Tier Comparison | Tidak ada | **Baseline → Static → Rollup → Ringan** |
-| Gas vs Security Tradeoff | Tidak diukur | **215 tests, statistik** |
+| Gas vs Security Tradeoff | Tidak diukur | **225 tests, statistik** |
 | Inline Dynamic Security | Tidak ada | **0 external calls** |
 
 ### Kontribusi Utama
@@ -181,7 +181,7 @@ Keamanan: 0/8             Keamanan: 4/8             Keamanan: 8/8             Ke
 2. Connext. (2023). "Connext Amarok Protocol Specification." https://docs.connext.network/
 3. Stargate Finance. (2023). "Stargate V1 Technical Paper." https://stargate.finance/
 4. Wormhole. (2023). "Wormhole Protocol Specification." https://docs.wormhole.com/
-5. EIP-1153. (2023). "Transient Storage Opcodes." https://eips.ethereum.org/EIPS/eip-1153
-6. EIP-4844. (2023). "Proto-Danksharding." https://eips.ethereum.org/EIPS/eip-4844
+5. EIP-1153. (2018). "Transient Storage Opcodes." https://eips.ethereum.org/EIPS/eip-1153
+6. EIP-4844. (2022). "Proto-Danksharding." https://eips.ethereum.org/EIPS/eip-4844
 7. Flashbots. (2023). "MEV and Sandwich Attacks." https://docs.flashbots.net/
 8. OpenZeppelin. (2024). "ReentrancyGuard." https://docs.openzeppelin.com/

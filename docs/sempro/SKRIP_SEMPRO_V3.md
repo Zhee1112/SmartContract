@@ -64,25 +64,84 @@ Berdasarkan kajian literatur, teridentifikasi celah penelitian yang belum tertut
 
 ## SLIDE 5: METODOLOGI (2 menit)
 
-Untuk mengatasi permasalahan di atas, penelitian ini menggunakan paradigma empiris-kuantitatif. Pendekatan empiris dipilih karena berfokus pada pengukuran fakta objektif melalui eksperimen terkontrol.
+Untuk mengatasi permasalahan di atas, penelitian ini menggunakan paradigma empiris-kuantitatif.
+
+**Metode Penelitian:**
+
+Penelitian empiris dipilih karena berfokus pada pengukuran fakta objektif melalui eksperimen terkontrol. Semua data diperoleh dari pengukuran langsung terhadap implementasi kontrak bridge pada lingkungan EVM simulasi.
+
+**Data yang Dikumpulkan:**
+- **Data Primer**: Pengukuran gas dan pengujian keamanan pada 4 kontrak bridge
+- **Data Sekunder**: Studi literatur dari 20 penelitian terdahulu
 
 **Mengapa 4-Tier?**
 
-4-Tier dirancang untuk merepresentasikan spektrum optimasi dari yang paling dasar hingga yang paling canggih. Setiap tier merepresentasikan kondisi nyata di lapangan dan memiliki paper yang mewakili.
+4-Tier dirancang untuk merepresentasikan spektrum optimasi dari yang paling dasar hingga yang paling canggih.
 
-Tier A (UnoptimizedBridge) representasi bridge tanpa optimasi, rentan reentrancy. Mewakili kondisi bridge yang belum dioptimasi seperti yang diidentifikasi oleh Trail of Bits (2022) pada Wormhole Bridge dan Samreen & Alalfi (2020) dalam identifikasi kerentanan reentrancy. Gas rendah, skor keamanan 0 dari 8 fitur.
+**Tier A (Baseline)** — Tanpa optimasi, baseline murni sebagai kontrol eksperimen.
 
-Tier B (BridgeStaticOnly) representasi bridge dengan optimasi statis saja: CEI Pattern, variable packing, custom errors. Mewakili pendekatan optimasi gas berbasis code smells yang diidentifikasi oleh Di Sorbo et al. (2022) dan analisis statis oleh Albert et al. (2021). Gas rendah, skor keamanan 2 dari 8 fitur.
+**Tier B (Static Only)** — Optimasi statis: CEI Pattern + variable packing + custom errors. Sumber: Di Sorbo et al. (2022).
 
-Tier C (VictimBridge) representasi bridge dengan dynamic protection via external calls ke kontrak terpisah (MonitorMock). Mewakili framework keamanan EIP-1153 dari OpenZeppelin (2024) dan studi empiris Zhang & Debono (2024) yang menunjukkan 50%+ kontrak hanya untuk reentrancy guard. Gas sangat tinggi karena banyak external calls, skor keamanan 8 dari 8 fitur.
+**Tier C (Dynamic Full)** — EIP-1153 via external call ke MonitorMock. Sumber: Zhang & Debono (2024).
 
-Tier D (LightweightBridge) kontribusi utama penelitian. Menggabungkan optimasi statis (Tier B) + dynamic protection secara inline tanpa external calls. Belum ada paper yang mewakili, ini adalah kontribusi baru. Gas rendah, skor keamanan 8 dari 8 fitur.
+**Tier D (Dynamic Inline)** — EIP-1153 via inline assembly. Kontribusi utama penelitian.
 
-Total pengujian yang dilakukan adalah 216 test cases dalam 13 file test menggunakan metode empiris-kuantitatif.
+**Pengujian yang Dilakukan:**
+
+Penelitian ini menggunakan **13 file test** dengan total **216 test cases**:
+
+| Metode Pengujian | Jumlah | Keterangan |
+|------------------|--------|------------|
+| Unit Test | ~100 | Fungsi individual (deposit, withdraw, swap) |
+| Integration Test | ~50 | Interaksi antar komponen |
+| Fuzz Testing | 8 | Input acak untuk edge case |
+| Invariant Testing | 3 | Properti yang harus selalu benar |
+| Gas Benchmark | ~25 | Pengukuran gas detail |
+| Attack Simulation | ~30 | Simulasi serangan nyata |
+| Economic Simulation | ~8 | Analisis profitabilitas serangan |
+| Edge Case Testing | 28 | Kondisi batas dan error handling |
+
+**Platform**: Foundry (Solidity 0.8.28, EVM Cancun)
+
+**Validasi Statistik:**
+
+| Metrik | Rumus | Kegunaan |
+|--------|-------|----------|
+| **Welch's t-test** | t = (x̄₁ - x̄₂) / √(s₁²/n₁ + s₂²/n₂) | Uji signifikansi perbedaan gas antar tier |
+| **Cohen's d** | d = (x̄₁ - x̄₂) / s_pooled | Ukur besar perbedaan (effect size) |
+| **SPG** | SPG = (Skor Keamanan / Gas) × 1.000.000 | Metrik cost-effectiveness |
+
+**Interpretasi:**
+- **Welch's t-test**: Jika p-value < 0,05 → perbedaan gas signifikan secara statistik
+- **Cohen's d**: d ≥ 0,8 → effect size large (perbedaan bermakna secara praktis)
+- **SPG**: Semakin tinggi → semakin efisien dalam mengubah gas menjadi keamanan
 
 ---
 
-## SLIDE 6: MANFAAT PENELITIAN (1 menit)
+## SLIDE 6: BATASAN MASALAH (1 menit)
+
+Untuk memastikan fokus penelitian tetap terjaga, berikut adalah batasan-batasan yang ditetapkan:
+
+**Metode:**
+- Optimasi statis: variable packing, CEI pattern, custom errors, unchecked arithmetic
+- Optimasi dinamis: EIP-1153 transient storage (TSTORE/TLOAD) dengan biaya 100 gas per operasi
+- Keamanan inline: reentrancy guard, MEV detection, economic penalty, emergency pause, block tracking
+- Pengukuran: 100 sampel per operasi, validasi menggunakan Welch's t-test dan Cohen's d
+
+**Tools:**
+- Solidity 0.8.28, Foundry v1.7.1, EVM Cancun
+- Static analysis: Slither v0.11.5
+- Linting: Solhint
+- Coverage: forge coverage
+
+**Proses:**
+- 4 kontrak bridge dengan tingkat optimasi berbeda (Tier A-D)
+- 3 operasi: deposit, withdraw, swap
+- 13 file test, 216 test cases
+
+---
+
+## SLIDE 7: MANFAAT PENELITIAN (0,5 menit)
 
 Penelitian ini diharapkan memberikan manfaat bagi beberapa pihak.
 
@@ -114,8 +173,9 @@ Wassalamualaikum warahmatullahi wabarakatuh.
 | 2 | Latar Belakang | 2 menit |
 | 3 | Identifikasi Masalah | 1,5 menit |
 | 4 | Penelitian Terdahulu | 1,5 menit |
-| 5 | Metodologi | 2 menit |
-| 6 | Manfaat Penelitian | 1 menit |
-| 7 | Penutup | 0,5 menit |
+| 5 | Metodologi | 1,5 menit |
+| 6 | Batasan Masalah | 1 menit |
+| 7 | Manfaat Penelitian | 0,5 menit |
+| 8 | Penutup | 0,5 menit |
 | **Total** | | **9 menit** |
 | **Sisa** | Q&A | **1 menit** |

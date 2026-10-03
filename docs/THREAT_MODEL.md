@@ -42,7 +42,7 @@ Attacker.call(withdraw(amount)) → Bridge.transfer(attacker, amount) → attack
 - [C] VictimBridge → **MITIGATED** (CEI + EIP-1153 callDepth guard)
 
 **Casus Studi**:
-- Ronin Bridge (2022): $620M — Reentrancy pada validator set withdrawal
+- Ronin Bridge (2022): $620M — Kompromi private key validator (bukan celah kontrak)
 - Wormhole (2022): $320M — Signature verification bypass
 
 ### 2.2 MEV Sandwich Attack
@@ -64,7 +64,7 @@ Profit = Ta2.output - Ta1.input
 
 **Formula Penalti**:
 ```
-Penalty = Amount �, (λ �, P_detect / 100,000,000)
+Penalty = Amount �, (λ �, P_detect / 100,000,000)
 
 λ = Faktor Penalti Risiko (default: 15000 = 1.5x)
 P_detect = Probabilitas Deteksi (default: 9600 = 96%)

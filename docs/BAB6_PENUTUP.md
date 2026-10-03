@@ -2,7 +2,7 @@
 
 ## 6.1 Kesimpulan
 
-Penelitian ini telah mengkaji optimasi gas smart contract bridge menggunakan modifikasi EIP-1153 transient storage pada jaringan Ethereum. Melalui implementasi empat tier arsitektur bridge (Tier A: baseline, Tier B: optimasi statis, Tier C: dynamic penuh, dan Tier D: dynamic ringan) serta pengujian terhadap 215 test cases yang terdistribusi dalam 13 test suites, berikut disajikan kesimpulan-kesimpulan yang diperoleh dari seluruh rangkaian penelitian.
+Penelitian ini telah mengkaji optimasi gas smart contract bridge menggunakan modifikasi EIP-1153 transient storage pada jaringan Ethereum. Melalui implementasi empat tier arsitektur bridge (Tier A: baseline, Tier B: optimasi statis, Tier C: dynamic penuh, dan Tier D: dynamic ringan) serta pengujian terhadap 225 test cases yang terdistribusi dalam 14 test suites, berikut disajikan kesimpulan-kesimpulan yang diperoleh dari seluruh rangkaian penelitian.
 
 ### 6.1.1 Optimasi Gas EIP-1153 Transient Storage
 
@@ -28,7 +28,7 @@ Peningkatan keamanan Tier D dibandingkan Tier B (optimasi statis) adalah sebesar
 
 Metrik Security Points per Gas (SPG) membuktikan bahwa Tier D mencapai efisiensi biaya-keamanan terbaik di antara seluruh tier yang dievaluasi. Dengan skor SPG sebesar 220,1, Tier D 3,4 kali lebih efisien dibandingkan Tier C yang memiliki SPG 65,2 (lihat BAB 4, Bagian 4.4.1).
 
-| Tier | Skor Keamanan | Gas (Deposit) | SPG (�, 1.000.000) | Ranking |
+| Tier | Skor Keamanan | Gas (Deposit) | SPG (�, 1.000.000) | Ranking |
 |------|--------------|---------------|---------------------|---------|
 | A | 0/8 | 31.412 | 0 | 4 |
 | B | 2/8 | 31.427 | 63,6 | 3 |
@@ -55,12 +55,12 @@ Sementara itu, overhead gas Tier D dibandingkan Tier B (baseline tanpa keamanan 
 Hasil pengukuran gas antara Tier C dan Tier D divalidasi secara statistik menggunakan Welch's t-test dengan 100 sampel per operasi. Hasil uji memperlihatkan:
 
 - t-statistic: 1.680,67
-- p-value: 2,25 �, 10⁻²²² (sangat mencolok, jauh di bawah α = 0,05)
+- p-value: 2,25 �, 10⁻²²² (sangat mencolok, jauh di bawah α = 0,05)
 - Cohen's d: 220,64 (effect size LARGE, melebihi ambang 0,8 secara drastis)
 - Confidence Interval 95%: [98,18%, 98,23%] (sangat sempit, menunjukkan konsistensi yang tinggi)
 - Cost Ratio: 55,7x (Tier C 55,7 kali lebih mahal dari Tier D)
 
-Seluruh 215 test cases yang terdiri dari 13 test suites berhasil dilalui tanpa kegagalan, mencakup fuzz testing (256 fuzz runs per test), invariant testing (128.000 calls per invariant), edge case analysis, dan security verification (lihat BAB 4, Bagian 4.6 dan SECURITY_IMPROVEMENT_PERCENTAGE.md, Bagian 5).
+Seluruh 225 test cases yang terdiri dari 14 test suites berhasil dilalui tanpa kegagalan, mencakup fuzz testing (256 fuzz runs per test), invariant testing (128.000 calls per invariant), edge case analysis, dan security verification (lihat BAB 4, Bagian 4.6 dan SECURITY_IMPROVEMENT_PERCENTAGE.md, Bagian 5).
 
 ### 6.1.6 Relevansi Biaya Real-World
 
@@ -84,7 +84,7 @@ Penelitian ini memberikan kontribusi terhadap pengembangan ilmu pengetahuan dan 
 
 ### 6.2.2 Kontribusi Praktis
 
-**Pertama**, penelitian ini menyediakan implementasi referensi modifikasi EIP-1153 secara inline yang telah teruji melalui 215 test cases. Implementasi ini dapat diadopsi oleh pengembang bridge production sebagai template untuk mengoptimalkan biaya gas tanpa mengorbankan keamanan.
+**Pertama**, penelitian ini menyediakan implementasi referensi modifikasi EIP-1153 secara inline yang telah teruji melalui 225 test cases. Implementasi ini dapat diadopsi oleh pengembang bridge production sebagai template untuk mengoptimalkan biaya gas tanpa mengorbankan keamanan.
 
 **Kedua**, arsitektur Tier D membuktikan bahwa pola inline assembly untuk keamanan on-chain (reentrancy guard + MEV detection + economic penalty) dapat menghemat 72-88% gas dibandingkan pola external calls konvensional, dengan overhead hanya 8,7% dari baseline tanpa keamanan dinamis.
 
@@ -96,7 +96,7 @@ Meskipun penelitian ini telah memberikan kontribusi yang bermakna, terdapat bebe
 
 ### 6.3.1 Keterbatasan Teknis
 
-Penelitian ini tidak mengimplementasikan formal verification menggunakan tools seperti Certora Prover, Halmos, atau SMTChecker. Validasi dilakukan seluruhnya melalui behavioral testing (fuzz testing, invariant testing, edge case analysis) yang bersifat skenarional. Meskipun 215 test cases memberikan keyakinan tinggi terhadap skenario yang diuji, tidak dapat ditjamin ketiadaan bug untuk seluruh kemungkinan input (lihat LIMITATIONS.md, Bagian 1.1).
+Penelitian ini tidak mengimplementasikan formal verification menggunakan tools seperti Certora Prover, Halmos, atau SMTChecker. Validasi dilakukan seluruhnya melalui behavioral testing (fuzz testing, invariant testing, edge case analysis) yang bersifat skenarional. Meskipun 225 test cases memberikan keyakinan tinggi terhadap skenario yang diuji, tidak dapat ditjamin ketiadaan bug untuk seluruh kemungkinan input (lihat LIMITATIONS.md, Bagian 1.1).
 
 Selain itu, seluruh pengujian dilakukan di lingkungan Foundry EVM local tanpa deployment ke testnet atau mainnet. Gas measurements menggunakan Foundry gas reporter yang akurat untuk local EVM, namun kondisi jaringan nyata (network congestion, base fee fluctuations) dapat menghasilkan sedikit perbedaan (lihat LIMITATIONS.md, Bagian 1.3).
 
@@ -106,7 +106,7 @@ Early Warning System (EWS) yang diimplementasikan dalam penelitian ini menggunak
 
 Pattern detection MEV pada EWS terbatas pada pola sandwich dasar Ta1→Tv (frontrun → victim) dalam satu blok. Pola serangan yang lebih kompleks — seperti Ta1→Tv→Ta2 (sandwich lengkap), cross-contract sandwich, flash loan sandwich, dan time-bandit attack — belum terdeteksi oleh mekanisme yang diusulkan (lihat LIMITATIONS.md, Bagian 2.1).
 
-Model penalti ekonomi menggunakan formula linear (λ �, P_detect �, amount) yang tidak mempertimbangkan faktor-faktor kontekstual seperti volume transaksi historis, kondisi pasar, atau sumber modal penyerang (flash loan vs modal sendiri). Hal ini mengakibatkan penalti mungkin kurang efektif bagi penyerang dengan modal besar atau terlalu besar untuk false positive (lihat LIMITATIONS.md, Bagian 2.2).
+Model penalti ekonomi menggunakan formula linear (λ �, P_detect �, amount) yang tidak mempertimbangkan faktor-faktor kontekstual seperti volume transaksi historis, kondisi pasar, atau sumber modal penyerang (flash loan vs modal sendiri). Hal ini mengakibatkan penalti mungkin kurang efektif bagi penyerang dengan modal besar atau terlalu besar untuk false positive (lihat LIMITATIONS.md, Bagian 2.2).
 
 ### 6.3.3 Keterbatasan Skala
 
@@ -158,8 +158,8 @@ Berdasarkan temuan dan keterbatasan penelitian ini, berikut disajikan beberapa a
 
 ## Referensi Bab 6
 
-1. Ethereum Foundation. (2023). "EIP-1153: Transient Storage Opcodes." https://eips.ethereum.org/EIPS/eip-1153
-2. OpenZeppelin. (2024). "TransientStorageGuard." https://docs.openzeppelin.com/contracts/5.x/api/security#ReentrancyGuard
+1. Ethereum Foundation. (2018). "EIP-1153: Transient Storage Opcodes." https://eips.ethereum.org/EIPS/eip-1153
+2. OpenZeppelin. (2024). "ReentrancyGuardTransient." https://docs.openzeppelin.com/contracts/5.x/api/security#ReentrancyGuardTransient
 3. Trail of Bits. (2023). "Smart Contract Security Best Practices." https://trailofbits.github.io/
 4. Consensys. (2024). "Ethereum Smart Contract Security Best Practices." https://consensys.github.io/
 5. Flashbots. (2023). "MEV and Sandwich Attacks." https://docs.flashbots.net/

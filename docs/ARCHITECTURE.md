@@ -328,7 +328,7 @@ flowchart TD
                       │
 ┌─────────────────────▼───────────────────────────────┐
 │                    TESTING                           │
-│  86 tests: Fuzz, Invariant, Edge Case, Security     │
+│  225 tests: Fuzz, Invariant, Edge Case, Security     │
 │  Statistical: t-test, CI 95%, Cohen's d             │
 │  Audit: Slither (80 findings, 0 critical)           │
 └─────────────────────────────────────────────────────┘
