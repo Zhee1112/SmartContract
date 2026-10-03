@@ -1,0 +1,40 @@
+﻿forge.exe : Warning: Found unknown `etherscan` config for profile `mainnet` defined in foundry.toml.
+At line:1 char:1
++ & "$env:USERPROFILE\.foundry\bin\forge.exe" test --match-path test/Ca ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Warning: Found ...n foundry.toml.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Warning: Found unknown `rpc_endpoints` config for profile `mainnet` defined in foundry.toml.
+Warning: Found unknown `etherscan` config for profile `sepolia` defined in foundry.toml.
+Warning: Found unknown `rpc_endpoints` config for profile `sepolia` defined in foundry.toml.
+No files changed, compilation skipped
+
+Ran 9 tests for test/CaseStudyRealWorld.t.sol:CaseStudyRealWorld
+[PASS] test_CrossFunction_Matrix_4Tiers() (gas: 1639115)
+Logs:
+  === CROSS-FUNCTION MATRIX (YES = panggilan reentry berhasil) ===
+  Action      | TierA | TierB | TierC | TierD
+  withdraw    |    YES |    NO |    NO |    NO
+  deposit     |    YES |    YES |    YES |    YES
+  swap        |    YES |    YES |    YES |    NO
+
+[PASS] test_CrossFunction_Profit_OnlyTierA() (gas: 677025)
+[PASS] test_LiFiStyle_CallSpray_TierC() (gas: 683025)
+Logs:
+  === LIFI-STYLE SPRAY TIER C ===
+  withdraw=NO deposit=YES swap=YES pause=NO monitor=NO
+
+[PASS] test_LiFiStyle_CallSpray_TierD() (gas: 223898)
+Logs:
+  === LIFI-STYLE SPRAY TIER D ===
+  withdraw=NO deposit=YES swap=NO pause=NO monitor=NO
+
+[PASS] test_SameAttack_Blocked_TierB_StaticCEI() (gas: 176475)
+[PASS] test_SameAttack_Blocked_TierC_VictimEWS() (gas: 462462)
+[PASS] test_SameAttack_Blocked_TierD_Lightweight() (gas: 189109)
+[PASS] test_TheDAO2016_Drain_TierA_Succeeds() (gas: 286727)
+[PASS] test_TierD_DepthGuard_PartialWithdrawReentry() (gas: 186772)
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 3.63ms (8.60ms CPU time)
+
+Ran 1 test suite in 11.77ms (3.63ms CPU time): 9 tests passed, 0 failed, 0 skipped (9 total tests)

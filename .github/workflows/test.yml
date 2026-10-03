@@ -11,6 +11,9 @@ jobs:
   foundry:
     name: Foundry Tests
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: code
     permissions:
       contents: read
     steps:
@@ -38,11 +41,14 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: gas-snapshot
-          path: .gas-snapshot
+          path: code/.gas-snapshot
 
   python:
     name: Python Simulation
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: code
     permissions:
       contents: read
     steps:
@@ -68,4 +74,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: simulation-results
-          path: logs/
+          path: code/logs/
