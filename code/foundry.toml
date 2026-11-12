@@ -8,10 +8,20 @@ optimizer_runs = 200
 evm_version = "cancun"
 gas_reports = ["*"]
 
-[profile.sepolia]
-rpc_endpoints = { sepolia = "${SEPOLIA_RPC_URL}" }
-etherscan = { sepolia = { key = "${ETHERSCAN_API_KEY}", url = "https://api-sepolia.etherscan.io/api" } }
+# CATATAN (revisi #2 - deploy Sepolia, Nov 2026):
+# 1. rpc_endpoints & etherscan HARUS memakai header tabel sendiri
+#    ([rpc_endpoints] / [etherscan]). Jangan diletakkan setelah
+#    [profile.default] tanpa header baru — menurut TOML, baris tsb akan
+#    "jatuh" ke dalam [profile.default] dan Foundry memberi warning:
+#    "Found unknown `rpc_endpoints` config for profile ..."
+# 2. Deploy ke Sepolia memakai script/script/deploy_sepolia_manual.ps1 karena
+#    biaya deposit kode kontrak di fork Sepolia (2026) jauh lebih mahal
+#    daripada aturan evm_version=cancun, sehingga gas limit hasil simulasi
+#    lokal Foundry terlalu kecil dan tx gagal dengan error Etherscan:
+#    "contract creation code storage out of gas".
 
-[profile.mainnet]
-rpc_endpoints = { mainnet = "${MAINNET_RPC_URL}" }
-etherscan = { mainnet = { key = "${ETHERSCAN_API_KEY}", url = "https://api.etherscan.io/api" } }
+[rpc_endpoints]
+sepolia = "${SEPOLIA_RPC_URL}"
+
+[etherscan]
+sepolia = { key = "${ETHERSCAN_API_KEY}", url = "https://api-sepolia.etherscan.io/api" }

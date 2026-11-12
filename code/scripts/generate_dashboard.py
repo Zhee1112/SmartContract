@@ -315,7 +315,7 @@ def build_dashboard_data(hypothesis_test):
             "statistics": gas_data.get("statistics", {}),
         },
         "summary": {
-            "total_tests": 215,
+            "total_tests": 225,
             "test_suites": [
                 "CostAnalysisTest (8)",
                 "EconomicDeterrenceTest (25)",
@@ -335,19 +335,19 @@ def build_dashboard_data(hypothesis_test):
                 "tier_a": "UnoptimizedBridge - Baseline (vulnerable, 0/8 security)",
                 "tier_b": "BridgeStaticOnly - CEI + static optimizations (4/8 security)",
                 "tier_c": "VictimBridge + MonitorMock - EIP-1153 + EWS full (8/8 security, 55.7x cost)",
-                "tier_d": "LightweightBridge - EIP-1153 inline + single-slot MEV (7/8 security, 205 SPG)",
+                "tier_d": "LightweightBridge - EIP-1153 inline + single-slot MEV (8/8 security, 234.2 SPG)",
             },
             "key_findings": [
-                "Tier D achieves 205 SPG (best cost-effectiveness, 3.15x better than Tier C)",
+                "Tier D achieves 234.2 SPG (best cost-effectiveness, 3.6x better than Tier C)",
                 "Tier D saves 52.9-88.4% gas vs Tier C with inline security",
                 "Tier D adds 3 security features (MEV, penalty, pause) at only 8.7% more gas than Tier B",
                 "Tier C is 55.7x more expensive than Tier D for similar security",
-                "215/215 tests pass across 13 test suites",
+                "225/225 tests pass across 14 test suites",
             ],
             "eip1153_modification": {
                 "original_usage": "1 function (reentrancy guard, 200 gas)",
                 "modified_usage": "5 functions (reentrancy + MEV + penalty + pause + block tracking, 9,900 gas)",
-                "improvement": "48.5x cheaper than Tier C via inline assembly",
+                "improvement": "7.5x cheaper than Tier C via inline assembly",
             },
         },
     }

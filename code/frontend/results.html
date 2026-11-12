@@ -1,6 +1,6 @@
 <div>
 <div class="page-title">Gas Optimization and Security of Smart Contract Bridge Based on EIP-1153 Transient Storage in 4-Tier Architecture</div>
-<div class="page-subtitle">Analisis Komparatif 4-Tier: Baseline, Static, Full Dynamic, dan Lightweight dengan Validasi 215 Pengujian</div>
+<div class="page-subtitle">Analisis Komparatif 4-Tier: Baseline, Static, Full Dynamic, dan Lightweight dengan Validasi 225 Pengujian</div>
 
 <!-- Network Tabs -->
 <div style="display:flex;gap:0;margin-bottom:28px;background:var(--surface);border:1px solid var(--border-light);border-radius:8px;overflow:hidden;padding:4px">
@@ -206,7 +206,7 @@
 <!-- 02 -->
 <div class="section-label">02 — Hasil Pengujian <button class="help-btn" onclick="showHelp('02')" title="Penjelasan sederhana">?</button></div>
 <div class="section-title">Validasi Keamanan & Persentase Peningkatan</div>
-<div class="section-desc">215 skenario pengujian membuktikan bahwa Tier D (kontribusi penelitian) mencapai skor keamanan 100% dengan biaya gas hanya 8.7% lebih tinggi dari baseline.</div>
+<div class="section-desc">225 skenario pengujian membuktikan bahwa Tier D (kontribusi penelitian) mencapai skor keamanan 100% dengan biaya gas hanya 8.7% lebih tinggi dari baseline.</div>
 <div class="grid-4">
     <div class="card"><div class="card-label">Tier A</div><div class="card-value text-red">0/8 Fitur</div><div class="card-note" style="font-size:.75rem"><strong style="color:var(--red)">0%</strong> keamanan. Reentrancy bisa dieksploitasi.</div></div>
     <div class="card"><div class="card-label">Tier B</div><div class="card-value text-orange">2/8 Fitur</div><div class="card-note" style="font-size:.75rem"><strong style="color:var(--orange)">25%</strong> keamanan. CEI mencegah single-function reentrancy.</div></div>
@@ -366,7 +366,7 @@
 
 <!-- 08 -->
 <div class="section-label">08 — Rincian Pengujian</div>
-<div class="section-title">215 Skenario Pengujian</div>
+<div class="section-title">225 Skenario Pengujian</div>
 <div class="card" style="padding:0;overflow:hidden">
     <table><thead><tr><th>Test Suite</th><th>Jumlah</th><th>Status</th><th>Deskripsi</th></tr></thead>
     <tbody>
@@ -393,17 +393,17 @@
 <div class="summary">
     <h3>Ringkasan Hasil</h3>
     <ul>
-        <li><strong>Modifikasi EIP-1153 Multiguna</strong>: Dari 1 fungsi menjadi 5 fungsi keamanan — 48.5x lebih murah dari Tier C</li>
-        <li><strong>Tier D (Rollup Ringan)</strong>: Menghemat 52.9% — 88.4% gas dibanding Tier C dengan 0 external calls</li>
+        <li><strong>Modifikasi EIP-1153 Multiguna</strong>: Dari 1 fungsi menjadi 5 fungsi keamanan — 7.5x lebih murah dari Tier C</li>
+        <li><strong>Tier D (Rollup Ringan)</strong>: Menghemat 72.2% — 88.4% gas dibanding Tier C dengan 0 external calls</li>
         <li><strong>Tier C (Rollup Full)</strong>: Overhead 327% karena 5-6 external calls ke MonitorMock per transaksi</li>
         <li><strong>Cost-effectiveness terbaik</strong>: Tier D mencapai 220.1 SPG — 3.4x lebih efisien dari Tier C</li>
-        <li><strong>215/215 pengujian lulus</strong> mencakup 13 test suites</li>
+        <li><strong>225/225 pengujian lulus</strong> mencakup 14 test suites</li>
         <li><strong>Hasil terbukti secara statistik</strong> melalui Welch's t-test (p = 0) dan Cohen's d = 220,64</li>
         <li><strong>Emergency Pause</strong> tersedia di Tier C & D sebagai mitigasi aktif</li>
         <li><strong>Penghematan real-world</strong>: Tier D menghemat $79,000 — $213,000/bulan untuk bridge 100K tx</li>
     </ul>
 </div>
-<div class="footer">Dashboard Skripsi — Ethereum Mainnet Results<br>Data: 215 pengujian (Foundry, 100 sampel) · 4 Juni 2026</div>
+<div class="footer">Dashboard Skripsi — Ethereum Mainnet Results<br>Data: 225 pengujian (Foundry, 100 sampel) · 4 Juni 2026</div>
 </div><!-- end result-tab-eth -->
 
 <!-- ==================== POLYGON TAB ==================== -->
@@ -598,7 +598,7 @@
 <!-- 02 -->
 <div class="section-label">02 — Hasil Pengujian</div>
 <div class="section-title">Validasi Keamanan & Persentase Peningkatan</div>
-<div class="section-desc">215 skenario pengujian — gas units identik dengan Ethereum (EVM-compatible).</div>
+<div class="section-desc">225 skenario pengujian — gas units identik dengan Ethereum (EVM-compatible).</div>
 <div class="grid-4">
     <div class="card"><div class="card-label">Tier A</div><div class="card-value text-red">0/8 Fitur</div><div class="card-note" style="font-size:.75rem"><strong style="color:var(--red)">0%</strong> keamanan. Reentrancy bisa dieksploitasi.</div></div>
     <div class="card"><div class="card-label">Tier B</div><div class="card-value text-orange">2/8 Fitur</div><div class="card-note" style="font-size:.75rem"><strong style="color:var(--orange)">25%</strong> keamanan. CEI mencegah single-function reentrancy.</div></div>
@@ -743,7 +743,7 @@
 
 <!-- 08 -->
 <div class="section-label">08 — Rincian Pengujian</div>
-<div class="section-title">215 Skenario Pengujian</div>
+<div class="section-title">225 Skenario Pengujian</div>
 <div class="card" style="padding:0;overflow:hidden">
     <table><thead><tr><th>Test Suite</th><th>Jumlah</th><th>Status</th><th>Deskripsi</th></tr></thead>
     <tbody>
@@ -773,11 +773,11 @@
         <li><strong>Gas units identik</strong>: Polygon EVM-compatible, semua gas values = Ethereum</li>
         <li><strong>Biaya 20x lebih rendah</strong>: Polygon 30 Gwei MATIC $0.22 vs Ethereum 0.55 Gwei ETH $2,500</li>
         <li><strong>Tier D tetap juara</strong>: SPG 220.1 — biaya $22.54/bln (100K tx) vs Tier C $81.03/bln</li>
-        <li><strong>215/215 pengujian lulus</strong>: Kode tidak berubah, hanya deployment target berbeda</li>
+        <li><strong>225/225 pengujian lulus</strong>: Kode tidak berubah, hanya deployment target berbeda</li>
         <li><strong>Emergency Pause</strong>: Tersedia di Tier C & D, mitigasi aktif jika kerentanan ditemukan</li>
         <li><strong>Rekomendasi</strong>: Polygon + Tier D = kombinasi optimal untuk bridge ber-volume tinggi</li>
     </ul>
 </div>
-<div class="footer">Dashboard Skripsi — Polygon PoS Results<br>Data: 215 pengujian (Foundry, 100 sampel) · 4 Juni 2026</div>
+<div class="footer">Dashboard Skripsi — Polygon PoS Results<br>Data: 225 pengujian (Foundry, 100 sampel) · 4 Juni 2026</div>
 </div><!-- end result-tab-polygon -->
 </div>

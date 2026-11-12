@@ -196,7 +196,8 @@ contract CostAnalysisTest is Test {
 
     function testRealWorldCostEstimation() public {
         console.log("==================================================");
-        console.log(" REAL-WORLD COST: USD per Transaction              ");
+        console.log(" REAL-WORLD COST: USD per Transaction (ETH=$1,990)  ");
+        console.log(" Values shown in USD cents (100 cents = $1.00)      ");
         console.log("==================================================");
 
         uint256 depD = _measureOneDeposit(address(lightweightBridge), 1 ether);
@@ -204,7 +205,7 @@ contract CostAnalysisTest is Test {
         uint256 witD = _measureOneWithdraw(address(lightweightBridge), 1 ether);
         uint256 depC = _measureOneDeposit(address(victimBridge), 1 ether);
 
-        uint256 ethPriceUSD = 3000;
+        uint256 ethPriceUSD = 1990;
         uint256[] memory gasPrices = new uint256[](4);
         gasPrices[0] = 10;
         gasPrices[1] = 30;
@@ -213,10 +214,11 @@ contract CostAnalysisTest is Test {
 
         for (uint256 i = 0; i < 4; i++) {
             uint256 price = gasPrices[i];
-            uint256 costD = depD * price * ethPriceUSD / 1e9;
-            uint256 costC = depC * price * ethPriceUSD / 1e9;
-            console.log("Gas=", price, "Gwei: C=$", costC / 1e6);
-            console.log("Gas=", price, "Gwei: D=$", costD / 1e6);
+            // USD cents = gas * gwei * USD_per_ETH * 100 / 1e9
+            uint256 costCcents = depC * price * ethPriceUSD * 100 / 1e9;
+            uint256 costDcents = depD * price * ethPriceUSD * 100 / 1e9;
+            console.log("Gas=", price, "Gwei -> C(cents):", costCcents);
+            console.log("Gas=", price, "Gwei -> D(cents):", costDcents);
         }
         console.log("==================================================");
 
@@ -255,7 +257,8 @@ contract CostAnalysisTest is Test {
 
     function testGasPriceSensitivity() public {
         console.log("==================================================");
-        console.log(" SENSITIVITY: Cost at Different Gas Prices         ");
+        console.log(" SENSITIVITY: Deposit Cost at Different Gas Prices ");
+        console.log(" USD cents, ETH=$1,990 (gas * gwei * 1990 * 100 / 1e9)");
         console.log("==================================================");
 
         uint256 depB = _measureOneDeposit(address(staticBridge), 1 ether);
@@ -265,11 +268,15 @@ contract CostAnalysisTest is Test {
         uint256[] memory prices = new uint256[](4);
         prices[0] = 10; prices[1] = 30; prices[2] = 80; prices[3] = 150;
 
+        uint256 ethPriceUSD = 1990;
         for (uint256 i = 0; i < 4; i++) {
             uint256 p = prices[i];
-            console.log("Gas=", p, "Gwei -> B:", depB * p / 1e9);
-            console.log("Gas=", p, "wei -> C:", depC * p / 1e9);
-            console.log("Gas=", p, "wei -> D:", depD * p / 1e9);
+            uint256 centsB = depB * p * ethPriceUSD * 100 / 1e9;
+            uint256 centsC = depC * p * ethPriceUSD * 100 / 1e9;
+            uint256 centsD = depD * p * ethPriceUSD * 100 / 1e9;
+            console.log("Gas=", p, "Gwei -> B(cents):", centsB);
+            console.log("Gas=", p, "Gwei -> C(cents):", centsC);
+            console.log("Gas=", p, "Gwei -> D(cents):", centsD);
         }
         console.log("==================================================");
 

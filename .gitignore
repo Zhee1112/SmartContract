@@ -28,7 +28,6 @@ Thumbs.db
 
 # Logs
 *.log
-!docs/bukti/*.log
 npm-debug.log*
 
 # Simulation outputs
@@ -43,3 +42,7 @@ broadcast/
 # Temporary / build artifacts
 stitch_lightweightbridge_crypto_sandbox_simulator.zip
 stitch_lightweightbridge_crypto_sandbox_simulator/
+
+# Dokumen (naskah skripsi, revisi, bukti) — hanya disimpan LOKAL,
+# tidak di-commit ke repo GitHub (repo berisi kode saja)
+docs/

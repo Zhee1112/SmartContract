@@ -117,7 +117,7 @@ button:hover{border-color:var(--text-light);color:var(--text)}
 <div id="page-results" class="page active">
 <div class="container">
     <div class="page-title">Gas Optimization and Security of Smart Contract Bridge Based on EIP-1153 Transient Storage in 4-Tier Architecture</div>
-    <div class="page-subtitle">Analisis Komparatif 4-Tier: Baseline, Static, Full Dynamic, dan Lightweight dengan Validasi 215 Pengujian</div>
+    <div class="page-subtitle">Analisis Komparatif 4-Tier: Baseline, Static, Full Dynamic, dan Lightweight dengan Validasi 225 Pengujian</div>
 
     <!-- Real Ethereum Data Banner -->
     <div class="card" style="background:linear-gradient(135deg,#1a1d24,#22252d);color:#e5e7eb;border-color:#374151;margin-bottom:28px">
@@ -165,7 +165,7 @@ button:hover{border-color:var(--text-light);color:var(--text)}
 
     <div class="section-label">02 — Hasil Pengujian <button class="help-btn" onclick="showHelp('02')" title="Penjelasan sederhana">?</button></div>
     <div class="section-title">Validasi Keamanan & Persentase Peningkatan</div>
-    <div class="section-desc">215 skenario pengujian membuktikan bahwa Tier D (kontribusi penelitian) mencapai skor keamanan 100% dengan biaya gas hanya 8.7% lebih tinggi dari baseline.</div>
+    <div class="section-desc">225 skenario pengujian membuktikan bahwa Tier D (kontribusi penelitian) mencapai skor keamanan 100% dengan biaya gas hanya 8.7% lebih tinggi dari baseline.</div>
     <div class="grid-4">
         <div class="card">
             <div class="card-label">Tier A — Baseline</div>
@@ -257,7 +257,7 @@ button:hover{border-color:var(--text-light);color:var(--text)}
                     <tr><td>TSTORE/TLOAD (reentrancy)</td><td style="text-align:right">200</td></tr>
                     <tr><td>Overhead lainnya</td><td style="text-align:right">23,869</td></tr>
                     <tr style="background:var(--surface-alt);font-weight:600"><td>Total</td><td style="text-align:right">122,769</td></tr>
-                    <tr><td colspan="2" style="font-size:.68rem;color:var(--text-muted);padding-top:8px">+291% vs B. 75.6% untuk overhead (external calls + dynamic array). Sangat mahal.</td></tr>
+                    <tr><td colspan="2" style="font-size:.68rem;color:var(--text-muted);padding-top:8px">+291% vs B. 74.4% untuk overhead (external calls + dynamic array). Sangat mahal.</td></tr>
                 </tbody>
             </table>
         </div>
@@ -283,7 +283,7 @@ button:hover{border-color:var(--text-light);color:var(--text)}
             </table>
         </div>
     </div>
-    <div class="callout" style="margin-top:16px"><strong>Kesimpulan Analisis</strong>: Tier C menghabiskan <strong>75.6%</strong> biayanya untuk overhead (external calls, dynamic array, ABI encoding). Tier D hanya <strong>52.9%</strong> overhead — dan seluruhnya inline tanpa external calls. Penghematan utama: mengganti dynamic array SSTORE (22,100 gas) dengan single-slot SSTORE (2,900 gas) = <strong>hemat 86.9%</strong>.</div>
+    <div class="callout" style="margin-top:16px"><strong>Kesimpulan Analisis</strong>: Tier C menghabiskan <strong>74.4%</strong> biayanya untuk overhead (external calls, dynamic array, ABI encoding) - 122,769 gas vs baseline Tier B 31,427 gas. Tier D hanya <strong>8.0%</strong> overhead (34,156 vs 31,427) - dan seluruhnya inline tanpa external calls. Penghematan utama: mengganti dynamic array SSTORE (22,100 gas) dengan single-slot SSTORE (2,900 gas) = <strong>hemat 86.9%</strong>.</div>
 
     <hr class="divider">
 
@@ -528,7 +528,7 @@ button:hover{border-color:var(--text-light);color:var(--text)}
     <hr class="divider">
 
     <div class="section-label">08 — Rincian Pengujian</div>
-    <div class="section-title">215 Skenario Pengujian</div>
+    <div class="section-title">225 Skenario Pengujian</div>
     <div class="card" style="padding:0;overflow:hidden">
         <table><thead><tr><th>Test Suite</th><th>Jumlah</th><th>Status</th><th>Deskripsi</th></tr></thead>
         <tbody>
@@ -554,17 +554,17 @@ button:hover{border-color:var(--text-light);color:var(--text)}
     <div class="summary">
         <h3>Ringkasan Hasil</h3>
         <ul>
-            <li><strong>Modifikasi EIP-1153 Multiguna</strong>: Dari 1 fungsi (reentrancy guard, 200 gas) menjadi 5 fungsi keamanan (reentrancy + MEV + penalty + pause + block tracking, 9,900 gas) — 48.5x lebih murah dari Tier C</li>
-            <li><strong>Tier D (Rollup Ringan)</strong>: Menghemat 52.9% — 88.4% gas dibanding Tier C dengan 0 external calls melalui inline assembly</li>
+            <li><strong>Modifikasi EIP-1153 Multiguna</strong>: Dari 1 fungsi (reentrancy guard, 200 gas) menjadi 5 fungsi keamanan (reentrancy + MEV + penalty + pause + block tracking, 9,900 gas) — 7.5x lebih murah dari Tier C</li>
+            <li><strong>Tier D (Rollup Ringan)</strong>: Menghemat 72.2% - 88.4% gas dibanding Tier C dengan 0 external calls melalui inline assembly</li>
             <li><strong>Tier C (Rollup Full)</strong>: Overhead 327% karena 5-6 external calls ke MonitorMock per transaksi</li>
             <li><strong>Cost-effectiveness terbaik</strong>: Tier D mencapai 220.1 SPG — 3.4x lebih efisien dari Tier C</li>
-            <li><strong>215/215 pengujian lulus</strong> mencakup 13 test suites: fuzz, invariant, edge case, MEV simulation, economic deterrence, dan tier comparison</li>
+            <li><strong>225/225 pengujian lulus</strong> mencakup 14 test suites: fuzz, invariant, edge case, MEV simulation, economic deterrence, dan tier comparison</li>
             <li><strong>Hasil terbukti secara statistik</strong> melalui Welch's t-test (p = 0) dan Cohen's d = 220,64 (effect size LARGE)</li>
             <li><strong>Emergency Pause</strong> tersedia di Tier C & D sebagai mitigasi aktif jika kerentanan baru ditemukan</li>
             <li><strong>Penghematan real-world</strong>: Tier D menghemat $79,000 — $213,000/bulan untuk bridge 100K tx dibanding Tier C</li>
         </ul>
     </div>
-    <div class="footer">Dashboard Skripsi — Gas Optimization and Security of Smart Contract Bridge Based on EIP-1153 Transient Storage in 4-Tier Architecture<br>Data dihasilkan dari 215 pengujian (Foundry, 100 sampel per operasi) dan Etherscan V2 API</div>
+    <div class="footer">Dashboard Skripsi — Gas Optimization and Security of Smart Contract Bridge Based on EIP-1153 Transient Storage in 4-Tier Architecture<br>Data dihasilkan dari 225 pengujian (Foundry, 100 sampel per operasi) dan Etherscan V2 API</div>
 </div>
 </div>
 <div id="page-sim" class="page">
@@ -719,7 +719,7 @@ var HELP_DATA = {
     },
     '03': {
         title: 'Bagian 03: Mengapa Harga Gas Beda?',
-        content: '<p>Gas adalah biaya komputasi di Ethereum. Makin banyak "pekerjaan", makin mahal. Berikut kenapa tiap tier beda harga:</p><ul><li><strong>Tier A (31,412 gas)</strong>: Hanya SSTORE + SLOAD + Transfer. Paling dasar.</li><li><strong>Tier B (31,427 gas)</strong>: Sama dengan A + CEI pattern (compile-time). Tambah 15 gas saja karena tidak ada runtime cost.</li><li><strong>Tier C (122,769 gas)</strong>: <span style="color:var(--red)">75.6% overhead!</span> 5 panggilan ke MonitorMock (~22,000 gas), dynamic array SSTORE (22,100 gas), ABI encoding (15,000 gas), cold code loading (13,000 gas).</li><li><strong>Tier D (34,156 gas)</strong>: <span style="color:var(--green)">Hanya 8.7% lebih mahal dari B</span>. TSTORE/TLOAD inline (300 gas), single-slot MEV (2,900 gas), penalty pure math (300 gas). 0 external calls.</li></ul><div class="help-highlight"><strong>Inti masalah Tier C</strong>: Setiap kali panggil fungsi di kontrak lain (external call), EVM harus: (1) load kode kontrak itu (~5,000 gas), (2) encode parameter (~3,750 gas), (3) eksekusi, (4) decode hasil (~3,750 gas). Kalau 5 panggilan = 5x biaya ini.</div><p><strong>Solusi Tier D</strong>: Semua logika ditulis langsung di dalam bridge (inline). Tidak perlu panggil kontrak lain. Biaya TSTORE/TLOAD hanya 100 gas per operasi — sangat murah.</p>'
+        content: '<p>Gas adalah biaya komputasi di Ethereum. Makin banyak "pekerjaan", makin mahal. Berikut kenapa tiap tier beda harga:</p><ul><li><strong>Tier A (31,412 gas)</strong>: Hanya SSTORE + SLOAD + Transfer. Paling dasar.</li><li><strong>Tier B (31,427 gas)</strong>: Sama dengan A + CEI pattern (compile-time). Tambah 15 gas saja karena tidak ada runtime cost.</li><li><strong>Tier C (122,769 gas)</strong>: <span style="color:var(--red)">74.4% overhead!</span> 5 panggilan ke MonitorMock (~22,000 gas), dynamic array SSTORE (22,100 gas), ABI encoding (15,000 gas), cold code loading (13,000 gas).</li><li><strong>Tier D (34,156 gas)</strong>: <span style="color:var(--green)">Hanya 8.7% lebih mahal dari B</span>. TSTORE/TLOAD inline (300 gas), single-slot MEV (2,900 gas), penalty pure math (300 gas). 0 external calls.</li></ul><div class="help-highlight"><strong>Inti masalah Tier C</strong>: Setiap kali panggil fungsi di kontrak lain (external call), EVM harus: (1) load kode kontrak itu (~5,000 gas), (2) encode parameter (~3,750 gas), (3) eksekusi, (4) decode hasil (~3,750 gas). Kalau 5 panggilan = 5x biaya ini.</div><p><strong>Solusi Tier D</strong>: Semua logika ditulis langsung di dalam bridge (inline). Tidak perlu panggil kontrak lain. Biaya TSTORE/TLOAD hanya 100 gas per operasi — sangat murah.</p>'
     },
     '04': {
         title: 'Bagian 04: Statis vs Dinamis',
@@ -735,7 +735,7 @@ var HELP_DATA = {
     },
     '09': {
         title: 'Bagian 09: Kesimpulan & Kontribusi',
-        content: '<p>Temuan utama penelitian ini:</p><ul><li><strong>Modifikasi EIP-1153</strong>: Dari 1 fungsi (reentrancy guard, 200 gas) menjadi 5 fungsi keamanan (9,900 gas) — 48.5x lebih murah dari Tier C.</li><li><strong>Tier D = kontribusi penelitian</strong>: Semua fitur keamanan Tier C (100%) dengan biaya gas hanya 8.7% lebih tinggi dari baseline.</li><li><strong>Penghematan vs Tier C</strong>: Deposit -72%, Withdraw -88%, Swap -53%.</li><li><strong>215/215 tests pass</strong> di 13 test suites.</li></ul><div class="help-highlight"><strong>Kesimpulan</strong>: EIP-1153 (2024) bisa dimodifikasi dari sekadar reentrancy guard menjadi pertahanan multiguna (MEV + penalty + pause) dengan biaya gas yang sangat terkendali. Tier D membuktikan bahwa keamanan tinggi tidak harus mahal.</div>'
+        content: '<p>Temuan utama penelitian ini:</p><ul><li><strong>Modifikasi EIP-1153</strong>: Dari 1 fungsi (reentrancy guard, 200 gas) menjadi 5 fungsi keamanan (9,900 gas) — 7.5x lebih murah dari Tier C.</li><li><strong>Tier D = kontribusi penelitian</strong>: Semua fitur keamanan Tier C (100%) dengan biaya gas hanya 8.7% lebih tinggi dari baseline.</li><li><strong>Penghematan vs Tier C</strong>: Deposit -72.2%, Withdraw -88.4%, Swap -87.1%.</li><li><strong>225/225 tests pass</strong> di 14 test suites.</li></ul><div class="help-highlight"><strong>Kesimpulan</strong>: EIP-1153 (2024) bisa dimodifikasi dari sekadar reentrancy guard menjadi pertahanan multiguna (MEV + penalty + pause) dengan biaya gas yang sangat terkendali. Tier D membuktikan bahwa keamanan tinggi tidak harus mahal.</div>'
     }
 };
 

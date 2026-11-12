@@ -49,7 +49,7 @@ forge snapshot
 
 ## Struktur Project
 
-Semua kode berada di `code/`, semua dokumentasi dan bukti di `docs/`.
+Semua kode berada di `code/` (folder `docs/` berisi naskah & bukti, hanya disimpan **lokal** dan sengaja tidak di-commit ke repo ini).
 
 ```
 code/
@@ -67,16 +67,21 @@ code/
     Attacker.sol              -> Reentrancy attack simulator
     BridgeWithSSTOREGuard.sol -> SSTORE-based guard (untuk perbandingan gas)
 
-  test/
-    MultiContractTest.t.sol      -> 3-way comparison (gas, reentrancy, MEV, economic deterrence)
-    CaseStudyRealWorld.t.sol     -> Studi kasus replikasi (9 test)
-    FuzzTest.t.sol               -> Fuzz tests untuk semua tier
-    InvariantTest.t.sol          -> Invariant tests
-    GasStatsTest.t.sol           -> 30-sample statistical replication
-    OZGuardComparison.t.sol      -> SSTORE vs EIP-1153 gas comparison
-    EIP1153Benchmark.t.sol       -> Pure opcode gas benchmarks
-    EdgeCaseTest.t.sol           -> 33 edge case tests
-    VictimBridgeSecurityTest.t.sol -> 19 dedicated security tests
+  test/                        -> 225 test dalam 14 suite
+    TierComparisonTest.t.sol       -> 50 test: paritas fungsional 4 tier (state, event, akses)
+    EdgeCaseTest.t.sol             -> 41 test: amount nol, overflow, otorisasi, slippage
+    MEVSimulationTest.t.sol        -> 25 test: sandwich attack & deteksi frontrun
+    EconomicDeterrenceTest.t.sol   -> 25 test: ROI penyerang, formula penalti
+    VictimBridgeSecurityTest.t.sol -> 23 test: reentrancy & pause/unpause Tier C/D
+    MultiContractTest.t.sol        -> 14 test: benchmark gas & serangan per tier
+    CaseStudyRealWorld.t.sol       -> 9 test: The DAO 2016, cross-function, Li.Fi
+    CostAnalysisTest.t.sol         -> 9 test: gas per fitur, sensitivitas harga gas
+    FuzzTest.t.sol                 -> 8 test: property-based (256 runs/test)
+    EIP1153Benchmark.t.sol         -> 7 test: TSTORE/TLOAD vs SSTORE/SLOAD
+    SecurityComparisonTest.t.sol   -> 6 test: matriks gas vs keamanan
+    GasStatsTest.t.sol             -> 3 test: statistik gas 100 sampel/operasi
+    InvariantTest.t.sol            -> 4 test: 3 invariant x 128.000 calls + guard
+    OZGuardComparison.t.sol        -> 1 test: gas guard OZ (SSTORE) vs EIP-1153
 
   script/
     DeploySepolia.s.sol        -> Deploy kontrak ke Sepolia
@@ -93,16 +98,10 @@ code/
   broadcast/               -> Riwayat deploy
   logs/                    -> Output simulasi Python
 
-docs/
+docs/ (LOKAL SAJA — tidak ada di repo)
   BAB1-BAB6                -> Naskah skripsi
-  revisi_skripsi/          -> Hasil verifikasi & sinkronisasi revisi
-  bukti/                   -> Bukti eksekusi (slither_results.json, log test)
-  sempro/, journal/, jurnal/ -> Dokumen pendukung
-  THREAT_MODEL.md          -> Formal threat model
-  METHODOLOGY.md           -> Mathematical framework
-  LITERATURE_REVIEW.md     -> 62+ references
-  IMPLEMENTATION_CHECKLIST.md -> 78 tasks
-  CODEBASE_IMPROVEMENT_PLAN.md -> 30 improvement items
+  revisi_skripsi_ver1/     -> Dokumen revisi siap tempel + bukti forge test & deploy
+  bukti/                   -> Bukti eksekusi (log test, coverage, gas report, slither)
 ```
 
 ## Jalankan Simulation Python
