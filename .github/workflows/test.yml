@@ -62,7 +62,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: pip install numpy matplotlib
+        run: pip install numpy matplotlib scipy
 
       - name: Run Monte Carlo Simulation
         run: python scripts/dynamic_submission_engine.py
