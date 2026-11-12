@@ -1,5 +1,34 @@
 # Gas Optimization and Security of Smart Contract Bridge Based on EIP-1153 Transient Storage in 4-Tier Architecture
 
+[![CI](https://github.com/Zhee1112/SmartContract/actions/workflows/test.yml/badge.svg)](https://github.com/Zhee1112/SmartContract/actions/workflows/test.yml)
+
+## Bukti Deploy Testnet (Sepolia) — 6/6 Terverifikasi di Etherscan
+
+Seluruh kontrak penelitian di-deploy ke jaringan publik **Ethereum Sepolia (chainid 11155111)**
+pada **12 November 2026** dan source code-nya **terverifikasi otomatis oleh Etherscan**
+(`v0.8.28+commit.7893614a`, optimizer aktif, `runs = 200` — sesuai `foundry.toml`).
+**Total biaya nyata: $0** (SepETH dari faucet PoW gratis, API key Etherscan gratis).
+
+| Kontrak | Alamat (klik untuk lihat source terverifikasi) | Tx Deploy | Blok | Gas Used |
+|---------|------------------------------------------------|-----------|------|----------|
+| MonitorMock | [`0x682dca1f…a0faee`](https://sepolia.etherscan.io/address/0x682dca1f1912fa1f1b6fa0514eba341a52a0faee) | [`0xcb344a6a…043fd`](https://sepolia.etherscan.io/tx/0xcb344a6a195a6c8ec734312cc6356ad70ad1bd3fb36cc9c227ff21a644e043fd) | 12116326 | 3.376.139 |
+| VictimBridge (Tier C) | [`0x6f5eebe2…d2f06`](https://sepolia.etherscan.io/address/0x6f5eebe200368e4e689821b6b15139ffe03d2f06) | [`0x744e10f5…57a2`](https://sepolia.etherscan.io/tx/0x744e10f5ad32a9f848f80bdf84a3bed6f1020c9203e3b9e1187800bf39b557a2) | 12116327 | 6.659.687 |
+| LightweightBridge (Tier D) | [`0xbde7bffa…161ff`](https://sepolia.etherscan.io/address/0xbde7bffa2638edc9a560dcb5907cc3aed21161ff) | [`0x55432ae6…0dffd`](https://sepolia.etherscan.io/tx/0x55432ae6fc578996a81364f796cf7d8959d8d9fbccae645df66b46b4b8b0dffd) | 12116328 | 5.707.440 |
+| BridgeStaticOnly (Tier B) | [`0xb5feb70f…302fd`](https://sepolia.etherscan.io/address/0xb5feb70f43871ba0537a6a6b08771cdb3d9302fd) | [`0x99947ead…d0d5`](https://sepolia.etherscan.io/tx/0x99947ead024e7e8baac9e83a850987e0832cae3b5c0af6977c0fbaed6363d0d5) | 12116329 | 2.623.281 |
+| BridgeWithSSTOREGuard | [`0x08bc8290…038c`](https://sepolia.etherscan.io/address/0x08bc8290a1eb21cc3161e515ccdf9fee87c0038c) | [`0x25bf0729…b67e4`](https://sepolia.etherscan.io/tx/0x25bf07292a495b7530cfeff1458d3bc697bf07e5c3b85c4fb7c944417a6b67e4) | 12116330 | 1.913.058 |
+| UnoptimizedBridge (Tier A) | [`0xa0754365…5017d`](https://sepolia.etherscan.io/address/0xa0754365a415b80169dcddfac21ba0d6be15a469) | [`0xb9a38648…5017d`](https://sepolia.etherscan.io/tx/0xb9a38648d1328b6c50e7dbefa037dd4bc3856398767ce815301b3cf5aff5017d) | 12116331 | 2.971.454 |
+
+**Cara memverifikasi sendiri (penguji/dosen):** klik alamat di atas → buka tab
+**Contract → Contract Source Code** — kode terverifikasi tampil di sana. Status terakhir
+diverifikasi ulang pada 12 Nov 2026: **6/6 `VERIFIED`**, semua tx `status = 1`,
+total gas 23.251.059 (fee ≈ 0,000000002 ETH).
+
+Skrip deploy & pengumpul bukti tersedia di repo:
+`code/script/deploy_sepolia_manual.ps1` (deploy dengan estimasi gas on-chain) dan
+`code/script/verify_sepolia_evidence.ps1` (cek receipt + status verifikasi Etherscan).
+Rincian langkah, masalah gas, dan cara reproduksi ada di dokumen revisi skripsi
+bagian deploy Sepolia (disimpan lokal, tidak di-commit).
+
 ## Arsitektur 4-Tier
 
 ```
