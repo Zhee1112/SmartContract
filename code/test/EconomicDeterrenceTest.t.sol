@@ -25,6 +25,7 @@ contract EconomicDeterrenceTest is Test {
         unopt = new UnoptimizedBridge();
         stat = new BridgeStaticOnly();
         victim = new VictimBridge(address(monitor));
+        monitor.registerRecorder(address(victim));
         light = new LightweightBridge();
 
         attacker = new Attacker(payable(address(unopt)), payable(address(victim)));

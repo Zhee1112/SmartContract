@@ -25,6 +25,7 @@ contract CostAnalysisTest is Test {
         unoptBridge = new UnoptimizedBridge();
         staticBridge = new BridgeStaticOnly();
         victimBridge = new VictimBridge(address(monitorMock));
+        monitorMock.registerRecorder(address(victimBridge));
         lightweightBridge = new LightweightBridge();
         sstoreGuardBridge = new BridgeWithSSTOREGuard();
 
@@ -145,13 +146,21 @@ contract CostAnalysisTest is Test {
         console.log("[B] Static Only  :", deployB, "gas");
         console.log("[C] Full Dynamic :", deployC, "gas");
         console.log("[D] Lightweight  :", deployD, "gas");
-        console.log("B vs A savings   :", (deployA - deployB) * 100 / deployA, "%");
-        console.log("C vs A overhead  :", (deployC - deployA) * 100 / deployA, "%");
-        console.log("D vs A overhead  :", (deployD - deployA) * 100 / deployA, "%");
-        console.log("D saves vs C     :", (deployC - deployD) * 100 / deployC, "%");
+        // Delta ditulis sebagai int256 agar tahan tanda: Tier B boleh lebih
+        // murah (hemat) ATAU lebih mahal (overhead) terhadap baseline A.
+        console.log("B vs A delta     :", vm.toString(_signedPct(deployA, deployB)), "%");
+        console.log("C vs A overhead  :", vm.toString(_signedPct(deployA, deployC)), "%");
+        console.log("D vs A overhead  :", vm.toString(_signedPct(deployA, deployD)), "%");
+        console.log("D saves vs C     :", vm.toString(_signedPct(deployC, deployD)), "%");
         console.log("==================================================");
 
         assertTrue(deployA > 0 && deployB > 0 && deployC > 0 && deployD > 0);
+    }
+
+    /// @dev Persentase perubahan `value` terhadap `base`, tahan tanda
+    ///      (positif = lebih mahal, negatif = lebih murah).
+    function _signedPct(uint256 base, uint256 value) internal pure returns (int256) {
+        return (int256(value) - int256(base)) * 100 / int256(base);
     }
 
     function testGasCostSummaryForThesis() public {

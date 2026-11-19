@@ -26,6 +26,7 @@ contract TierComparisonTest is Test {
         unopt = new UnoptimizedBridge();
         stat = new BridgeStaticOnly();
         victim = new VictimBridge(address(monitor));
+        monitor.registerRecorder(address(victim));
         light = new LightweightBridge();
 
         vm.deal(alice, 1000 ether);
@@ -289,8 +290,13 @@ contract TierComparisonTest is Test {
         light.unpause();
     }
 
-    function testRecordFrontrun_Permissionless_D() public {
+    function testRecordFrontrun_OnlyAdmin_D() public {
+        // Non-admin (carol) DITOLAK — cegah pemalsuan data deteksi (spoofing)
         vm.prank(carol);
+        vm.expectRevert(LightweightBridge.NotAdmin.selector);
+        light.recordFrontrun(alice, 5 ether);
+
+        // Admin (deployer/relayer) tetap bisa mencatat frontrun
         light.recordFrontrun(alice, 5 ether);
         (address sender, uint8 txType) = light.lastTx();
         assertEq(sender, alice, "D: lastTx.sender should be alice");
@@ -442,11 +448,16 @@ contract TierComparisonTest is Test {
         assertEq(light.lastTxBlock(), block.number, "D: lastTxBlock = current block");
     }
 
-    function testRecordFrontrun_CanBeCalledByAnyone_D() public {
+    function testRecordFrontrun_RevertsForNonAdmin_D() public {
+        // Hanya admin yang boleh menulis lastTx — pemanggil lain harus revert
         vm.prank(carol);
+        vm.expectRevert(LightweightBridge.NotAdmin.selector);
         light.recordFrontrun(alice, 5 ether);
-        (address sender,) = light.lastTx();
-        assertEq(sender, alice, "D: anyone can call recordFrontrun");
+
+        // lastTx tidak berubah karena panggilan ditolak
+        (address sender, uint8 txType) = light.lastTx();
+        assertEq(sender, address(0), "D: non-admin cannot write lastTx");
+        assertEq(txType, 0, "D: lastTx.txType unchanged");
     }
 
     function testLastTx_DifferentBlock_NoAnomaly_D() public {

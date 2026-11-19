@@ -29,6 +29,8 @@ contract DeployAll is Script {
         // [C] Deploy EWS Monitor + Dynamic Bridge
         MonitorMock monitor = new MonitorMock();
         VictimBridge victimBridge = new VictimBridge(address(monitor));
+        // Daftarkan bridge sebagai writer EWS (akses kontrol record*/enterCall/exitCall)
+        monitor.registerRecorder(address(victimBridge));
         console.log("[C] MonitorMock   :", address(monitor));
         console.log("[C] VictimBridge  :", address(victimBridge));
 

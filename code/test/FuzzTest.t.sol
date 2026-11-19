@@ -18,6 +18,7 @@ contract FuzzTest is Test {
     function setUp() public {
         monitor = new MonitorMock();
         victimBridge = new VictimBridge(address(monitor));
+        monitor.registerRecorder(address(victimBridge));
         staticBridge = new BridgeStaticOnly();
         unoptBridge = new UnoptimizedBridge();
 

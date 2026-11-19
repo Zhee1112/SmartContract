@@ -117,7 +117,7 @@ button:hover{border-color:var(--text-light);color:var(--text)}
 <div id="page-results" class="page active">
 <div class="container">
     <div class="page-title">Gas Optimization and Security of Smart Contract Bridge Based on EIP-1153 Transient Storage in 4-Tier Architecture</div>
-    <div class="page-subtitle">Analisis Komparatif 4-Tier: Baseline, Static, Full Dynamic, dan Lightweight dengan Validasi 225 Pengujian</div>
+    <div class="page-subtitle">Analisis Komparatif 4-Tier: Baseline, Static, Full Dynamic, dan Lightweight dengan Validasi 243 Pengujian</div>
 
     <!-- Real Ethereum Data Banner -->
     <div class="card" style="background:linear-gradient(135deg,#1a1d24,#22252d);color:#e5e7eb;border-color:#374151;margin-bottom:28px">
@@ -125,11 +125,11 @@ button:hover{border-color:var(--text-light);color:var(--text)}
             <div>
                 <div style="font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#9ca3af;margin-bottom:6px">Data Primer dari Ethereum Mainnet</div>
                 <div style="font-size:1.1rem;font-weight:600">Block #25,243,215 — Base Fee: 0.55 Gwei</div>
-                <div style="font-size:.82rem;color:#6b7280;margin-top:4px">Sumber: Etherscan V2 API (real-time) — Selasa, 4 Juni 2026</div>
+                <div style="font-size:.82rem;color:#6b7280;margin-top:4px">Sumber: Etherscan V2 API (snapshot 4 Juni 2026, bukan real-time)</div>
             </div>
             <div style="text-align:right">
                 <div style="font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#9ca3af;margin-bottom:4px">ETH Price (est.)</div>
-                <div style="font-family:'IBM Plex Mono',monospace;font-size:1.4rem;font-weight:600;color:#34d399">$2,500</div>
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:1.4rem;font-weight:600;color:#34d399">$1.990,46</div>
             </div>
         </div>
     </div>
@@ -151,12 +151,12 @@ button:hover{border-color:var(--text-light);color:var(--text)}
         <div class="card">
             <div class="card-label">Tier C — Dinamis (Full)</div>
             <div class="card-value text-green">EIP-1153 + EWS</div>
-            <div class="card-note">Transient storage via MonitorMock, Early Warning System, deteksi MEV sandwich, penalty dinamis. Overhead: ~391% gas vs Tier B. 55.7x lebih mahal dari Tier D.</div>
+            <div class="card-note">Transient storage via MonitorMock, Early Warning System, deteksi MEV sandwich, penalty dinamis. Overhead: ~291% gas vs Tier B. 3,7x lebih mahal dari Tier D.</div>
         </div>
         <div class="card">
             <div class="card-label">Tier D — Dinamis (Ringan)</div>
             <div class="card-value text-primary">Inline EIP-1153</div>
-            <div class="card-note">Semua keamanan Tier C di-inline tanpa external call. Single-slot MEV, penalty inline. Overhead: 8.7% gas vs Tier B. Best cost-effectiveness: 220.1 SPG.</div>
+            <div class="card-note">Semua keamanan Tier C di-inline tanpa external call. Single-slot MEV, penalty inline. Overhead: 5.4% gas vs Tier B. Best cost-effectiveness: 242.2 SPG.</div>
         </div>
     </div>
     <div class="callout"><strong>Bridge</strong> adalah mekanisme penghubung aset antar jaringan blockchain. Kerentanan bridge telah menyebabkan kerugian lebih dari $2 miliar dalam 3 tahun terakhir (Ronin $620M, Wormhole $320M, Nomad $190M). Penelitian ini mengajukan pendekatan defensif on-chain menggunakan fitur terbaru Ethereum.</div>
@@ -165,7 +165,7 @@ button:hover{border-color:var(--text-light);color:var(--text)}
 
     <div class="section-label">02 — Hasil Pengujian <button class="help-btn" onclick="showHelp('02')" title="Penjelasan sederhana">?</button></div>
     <div class="section-title">Validasi Keamanan & Persentase Peningkatan</div>
-    <div class="section-desc">225 skenario pengujian membuktikan bahwa Tier D (kontribusi penelitian) mencapai skor keamanan 100% dengan biaya gas hanya 8.7% lebih tinggi dari baseline.</div>
+    <div class="section-desc">243 skenario pengujian membuktikan bahwa Tier D (kontribusi penelitian) mencapai skor keamanan 100% dengan biaya gas hanya 5.4% lebih tinggi dari baseline.</div>
     <div class="grid-4">
         <div class="card">
             <div class="card-label">Tier A — Baseline</div>
@@ -180,15 +180,15 @@ button:hover{border-color:var(--text-light);color:var(--text)}
         <div class="card">
             <div class="card-label">Tier C — Full Dynamic</div>
             <div class="card-value text-green">8/8 Fitur</div>
-            <div class="card-note" style="font-size:.75rem;line-height:1.5"><strong style="color:var(--green)">100%</strong> keamanan. Semua fitur aktif. Overhead <strong>391%</strong> gas. 55.7x lebih mahal dari Tier D.</div>
+            <div class="card-note" style="font-size:.75rem;line-height:1.5"><strong style="color:var(--green)">100%</strong> keamanan. Semua fitur aktif. Overhead <strong>291%</strong> gas. 3,7x lebih mahal dari Tier D.</div>
         </div>
         <div class="card">
             <div class="card-label">Tier D — Lightweight</div>
             <div class="card-value text-primary">8/8 Fitur</div>
-            <div class="card-note" style="font-size:.75rem;line-height:1.5"><strong style="color:var(--primary)">100%</strong> keamanan. Overhead hanya <strong>8.7%</strong> gas. Best cost-effectiveness: 220 SPG.</div>
+            <div class="card-note" style="font-size:.75rem;line-height:1.5"><strong style="color:var(--primary)">100%</strong> keamanan. Overhead hanya <strong>5.4%</strong> gas. Best cost-effectiveness: 242.2 SPG.</div>
         </div>
     </div>
-    <div class="callout callout-success"><strong>Temuan Kunci</strong>: Tier D mencapai skor keamanan <strong>100% (8/8 fitur)</strong> — identik dengan Tier C — namun dengan biaya gas deposit hanya <strong>34,156 gas</strong> (vs Tier C: 122,769 gas). Ini membuktikan modifikasi EIP-1153 secara inline bisa menghasilkan keamanan penuh dengan biaya minimal.</div>
+    <div class="callout callout-success"><strong>Temuan Kunci</strong>: Tier D mencapai skor keamanan <strong>100% (8/8 fitur)</strong> — identik dengan Tier C — namun dengan biaya gas deposit hanya <strong>33,027 gas</strong> (vs Tier C: 122,549 gas). Ini membuktikan modifikasi EIP-1153 secara inline bisa menghasilkan keamanan penuh dengan biaya minimal.</div>
 
     <hr class="divider">
 
@@ -202,13 +202,13 @@ button:hover{border-color:var(--text-light);color:var(--text)}
         </div>
         <div class="chart-wrap"><canvas id="bridgeChart"></canvas></div>
     </div>
-    <div class="callout callout-note"><strong>Analisis Kenapa Tier C Mahal</strong>: Deposit 122,769 gas terdiri dari 5-6 external calls ke MonitorMock (~21,300 gas), dynamic array SSTORE untuk txRecords (~22,100 gas), ABI encode/decode (~15,000 gas), cold code loading (~13,000 gas). <strong>Tier D mengeliminasi semua biaya ini</strong> dengan inline assembly — hanya menambah 2,900 gas (single-slot SSTORE) + 300 gas (pure math penalty).</div>
+    <div class="callout callout-note"><strong>Analisis Kenapa Tier C Mahal</strong>: Deposit 122,549 gas terdiri dari 5-6 external calls ke MonitorMock (~21,300 gas), dynamic array SSTORE untuk txRecords (~22,100 gas), ABI encode/decode (~15,000 gas), cold code loading (~13,000 gas). <strong>Tier D mengeliminasi semua biaya ini</strong> dengan inline assembly — hanya menambah 2,900 gas (single-slot SSTORE) + 300 gas (pure math penalty).</div>
 
     <!-- Gas Breakdown Detail -->
     <div class="grid-4" style="margin-top:16px">
         <div class="card" style="padding:0;overflow:hidden;border-left:3px solid var(--red)">
             <div style="padding:14px 16px;border-bottom:1px solid var(--border-light);background:var(--red-light)">
-                <div style="font-size:.78rem;font-weight:700;color:var(--red)">Tier A — 31,412 Gas</div>
+                <div style="font-size:.78rem;font-weight:700;color:var(--red)">Tier A — 31,307 Gas</div>
                 <div style="font-size:.72rem;color:var(--text-muted)">Baseline (tidak ada keamanan)</div>
             </div>
             <table style="font-size:.72rem">
@@ -217,15 +217,15 @@ button:hover{border-color:var(--text-light);color:var(--text)}
                     <tr><td>SSTORE (state)</td><td style="text-align:right">5,000</td></tr>
                     <tr><td>SLOAD (balance)</td><td style="text-align:right">2,100</td></tr>
                     <tr><td>Transfer ETH</td><td style="text-align:right">9,000</td></tr>
-                    <tr><td>Function overhead</td><td style="text-align:right">15,312</td></tr>
-                    <tr style="background:var(--surface-alt);font-weight:600"><td>Total</td><td style="text-align:right">31,412</td></tr>
+                    <tr><td>Function overhead</td><td style="text-align:right">15,207</td></tr>
+                    <tr style="background:var(--surface-alt);font-weight:600"><td>Total</td><td style="text-align:right">31,307</td></tr>
                     <tr><td colspan="2" style="font-size:.68rem;color:var(--text-muted);padding-top:8px">Tidak ada fitur keamanan. CEI violation. Reentrancy bisa dieksploitasi.</td></tr>
                 </tbody>
             </table>
         </div>
         <div class="card" style="padding:0;overflow:hidden;border-left:3px solid var(--orange)">
             <div style="padding:14px 16px;border-bottom:1px solid var(--border-light);background:var(--orange-light)">
-                <div style="font-size:.78rem;font-weight:700;color:var(--orange)">Tier B — 31,427 Gas</div>
+                <div style="font-size:.78rem;font-weight:700;color:var(--orange)">Tier B — 31,347 Gas</div>
                 <div style="font-size:.72rem;color:var(--text-muted)">Static Only (CEI + packing)</div>
             </div>
             <table style="font-size:.72rem">
@@ -234,15 +234,15 @@ button:hover{border-color:var(--text-light);color:var(--text)}
                     <tr><td>SSTORE (state)</td><td style="text-align:right">5,000</td></tr>
                     <tr><td>SLOAD (balance)</td><td style="text-align:right">2,100</td></tr>
                     <tr><td>Transfer ETH</td><td style="text-align:right">9,000</td></tr>
-                    <tr><td>Function overhead</td><td style="text-align:right">15,327</td></tr>
-                    <tr style="background:var(--surface-alt);font-weight:600"><td>Total</td><td style="text-align:right">31,427</td></tr>
-                    <tr><td colspan="2" style="font-size:.68rem;color:var(--text-muted);padding-top:8px">+15 gas vs A. Hanya CEI pattern & packing. Cross-function reentrancy masih bisa.</td></tr>
+                    <tr><td>Function overhead</td><td style="text-align:right">15,269</td></tr>
+                    <tr style="background:var(--surface-alt);font-weight:600"><td>Total</td><td style="text-align:right">31,347</td></tr>
+                    <tr><td colspan="2" style="font-size:.68rem;color:var(--text-muted);padding-top:8px">+40 gas vs A. Hanya CEI pattern & packing. Cross-function reentrancy masih bisa.</td></tr>
                 </tbody>
             </table>
         </div>
         <div class="card" style="padding:0;overflow:hidden;border-left:3px solid var(--green)">
             <div style="padding:14px 16px;border-bottom:1px solid var(--border-light);background:var(--green-light)">
-                <div style="font-size:.78rem;font-weight:700;color:var(--green)">Tier C — 122,769 Gas</div>
+                <div style="font-size:.78rem;font-weight:700;color:var(--green)">Tier C — 122,549 Gas</div>
                 <div style="font-size:.72rem;color:var(--text-muted)">Full Dynamic (EIP-1153 + EWS)</div>
             </div>
             <table style="font-size:.72rem">
@@ -255,15 +255,15 @@ button:hover{border-color:var(--text-light);color:var(--text)}
                     <tr style="background:var(--orange-light)"><td><strong>Cold code loading</strong></td><td style="text-align:right"><strong>13,000</strong></td></tr>
                     <tr><td>SLOAD MonitorMock state</td><td style="text-align:right">10,500</td></tr>
                     <tr><td>TSTORE/TLOAD (reentrancy)</td><td style="text-align:right">200</td></tr>
-                    <tr><td>Overhead lainnya</td><td style="text-align:right">23,869</td></tr>
-                    <tr style="background:var(--surface-alt);font-weight:600"><td>Total</td><td style="text-align:right">122,769</td></tr>
+                    <tr><td>Overhead lainnya</td><td style="text-align:right">23,649</td></tr>
+                    <tr style="background:var(--surface-alt);font-weight:600"><td>Total</td><td style="text-align:right">122,549</td></tr>
                     <tr><td colspan="2" style="font-size:.68rem;color:var(--text-muted);padding-top:8px">+291% vs B. 74.4% untuk overhead (external calls + dynamic array). Sangat mahal.</td></tr>
                 </tbody>
             </table>
         </div>
         <div class="card" style="padding:0;overflow:hidden;border-left:3px solid var(--primary)">
             <div style="padding:14px 16px;border-bottom:1px solid var(--border-light);background:var(--primary-light)">
-                <div style="font-size:.78rem;font-weight:700;color:var(--primary)">Tier D — 34,156 Gas</div>
+                <div style="font-size:.78rem;font-weight:700;color:var(--primary)">Tier D — 33,027 Gas</div>
                 <div style="font-size:.72rem;color:var(--text-muted)">Lightweight (Inline EIP-1153)</div>
             </div>
             <table style="font-size:.72rem">
@@ -276,20 +276,20 @@ button:hover{border-color:var(--text-light);color:var(--text)}
                     <tr style="background:var(--green-light)"><td><strong>Penalty calc (pure math)</strong></td><td style="text-align:right"><strong>300</strong></td></tr>
                     <tr style="background:var(--green-light)"><td><strong>SSTORE lastTx slot</strong></td><td style="text-align:right"><strong>2,900</strong></td></tr>
                     <tr><td>MEV detect: block compare</td><td style="text-align:right">200</td></tr>
-                    <tr><td>Function overhead</td><td style="text-align:right">12,256</td></tr>
-                    <tr style="background:var(--surface-alt);font-weight:600"><td>Total</td><td style="text-align:right">34,156</td></tr>
-                    <tr><td colspan="2" style="font-size:.68rem;color:var(--text-muted);padding-top:8px">+8.7% vs B. 0 external calls. Semua fitur keamanan inline. Best SPG.</td></tr>
+                    <tr><td>Function overhead</td><td style="text-align:right">11,127</td></tr>
+                    <tr style="background:var(--surface-alt);font-weight:600"><td>Total</td><td style="text-align:right">33,027</td></tr>
+                    <tr><td colspan="2" style="font-size:.68rem;color:var(--text-muted);padding-top:8px">+5.4% vs B. 0 external calls. Semua fitur keamanan inline. Best SPG.</td></tr>
                 </tbody>
             </table>
         </div>
     </div>
-    <div class="callout" style="margin-top:16px"><strong>Kesimpulan Analisis</strong>: Tier C menghabiskan <strong>74.4%</strong> biayanya untuk overhead (external calls, dynamic array, ABI encoding) - 122,769 gas vs baseline Tier B 31,427 gas. Tier D hanya <strong>8.0%</strong> overhead (34,156 vs 31,427) - dan seluruhnya inline tanpa external calls. Penghematan utama: mengganti dynamic array SSTORE (22,100 gas) dengan single-slot SSTORE (2,900 gas) = <strong>hemat 86.9%</strong>.</div>
+    <div class="callout" style="margin-top:16px"><strong>Kesimpulan Analisis</strong>: Tier C menghabiskan <strong>74.4%</strong> biayanya untuk overhead (external calls, dynamic array, ABI encoding) - 122,549 gas vs baseline Tier B 31,347 gas. Tier D hanya <strong>5.4%</strong> overhead (33,027 vs 31,347) - dan seluruhnya inline tanpa external calls. Penghematan utama: mengganti dynamic array SSTORE (22,100 gas) dengan single-slot SSTORE (2,900 gas) = <strong>hemat 86.9%</strong>.</div>
 
     <hr class="divider">
 
     <div class="section-label">04 — Perbandingan Statis vs Dinamis <button class="help-btn" onclick="showHelp('04')" title="Penjelasan sederhana">?</button></div>
     <div class="section-title">Analisis: Berapa Banyak Fitur yang Dapat Ditambahkan?</div>
-    <div class="section-desc">Setiap tier dibagi menjadi fitur statis (compile-time) dan dinamis (runtime). Tier D menambah 6 fitur dinamis dengan biaya hanya 8.7% gas.</div>
+    <div class="section-desc">Setiap tier dibagi menjadi fitur statis (compile-time) dan dinamis (runtime). Tier D menambah 6 fitur dinamis dengan biaya hanya 5.4% gas.</div>
     <div class="grid-2">
         <div class="card" style="padding:0;overflow:hidden">
             <div style="padding:16px 20px;border-bottom:1px solid var(--border-light);background:var(--surface-alt)">
@@ -328,7 +328,7 @@ button:hover{border-color:var(--text-light);color:var(--text)}
             </table>
         </div>
     </div>
-    <div class="callout" style="margin-top:16px"><strong>Kesimpulan</strong>: Tier B memiliki 5 fitur statis tapi 0 fitur dinamis → keamanan <strong>25%</strong>. Tier C dan D memiliki <strong>11/11 fitur</strong> (100%), tapi Tier D mencapainya tanpa external calls → biaya gas deposit hanya <strong>34,156</strong> (vs 122,769).</div>
+    <div class="callout" style="margin-top:16px"><strong>Kesimpulan</strong>: Tier B memiliki 5 fitur statis tapi 0 fitur dinamis → keamanan <strong>25%</strong>. Tier C dan D memiliki <strong>11/11 fitur</strong> (100%), tapi Tier D mencapainya tanpa external calls → biaya gas deposit hanya <strong>33,027</strong> (vs 122,549).</div>
 
     <hr class="divider">
 
@@ -360,43 +360,43 @@ button:hover{border-color:var(--text-light);color:var(--text)}
                     <td style="font-weight:600;color:var(--primary)">Tier D (Winner)</td>
                     <td style="text-align:right">8</td>
                     <td style="text-align:center">÷</td>
-                    <td style="text-align:right">34,156</td>
+                    <td style="text-align:right">33,027</td>
                     <td style="text-align:center">=</td>
                     <td style="text-align:right">0.0002342</td>
                     <td style="text-align:center">×</td>
                     <td style="text-align:right">1,000,000</td>
                     <td style="text-align:center">=</td>
-                    <td style="text-align:right;font-weight:700;color:var(--primary)">220.1</td>
+                    <td style="text-align:right;font-weight:700;color:var(--primary)">242.2</td>
                 </tr>
                 <tr>
                     <td style="font-weight:600;color:var(--orange)">Tier B</td>
                     <td style="text-align:right">2</td>
                     <td style="text-align:center">÷</td>
-                    <td style="text-align:right">31,427</td>
+                    <td style="text-align:right">31,347</td>
                     <td style="text-align:center">=</td>
                     <td style="text-align:right">0.0000636</td>
                     <td style="text-align:center">×</td>
                     <td style="text-align:right">1,000,000</td>
                     <td style="text-align:center">=</td>
-                    <td style="text-align:right;font-weight:700;color:var(--orange)">63.6</td>
+                    <td style="text-align:right;font-weight:700;color:var(--orange)">63.8</td>
                 </tr>
                 <tr>
                     <td style="font-weight:600;color:var(--green)">Tier C</td>
                     <td style="text-align:right">8</td>
                     <td style="text-align:center">÷</td>
-                    <td style="text-align:right">122,769</td>
+                    <td style="text-align:right">122,549</td>
                     <td style="text-align:center">=</td>
                     <td style="text-align:right">0.0000652</td>
                     <td style="text-align:center">×</td>
                     <td style="text-align:right">1,000,000</td>
                     <td style="text-align:center">=</td>
-                    <td style="text-align:right;font-weight:700;color:var(--green)">65.2</td>
+                    <td style="text-align:right;font-weight:700;color:var(--green)">65.3</td>
                 </tr>
                 <tr>
                     <td style="font-weight:600;color:var(--red)">Tier A</td>
                     <td style="text-align:right">0</td>
                     <td style="text-align:center">÷</td>
-                    <td style="text-align:right">31,412</td>
+                    <td style="text-align:right">31,307</td>
                     <td style="text-align:center">=</td>
                     <td style="text-align:right">0.0000000</td>
                     <td style="text-align:center">×</td>
@@ -439,10 +439,10 @@ button:hover{border-color:var(--text-light);color:var(--text)}
         <table style="font-size:.78rem">
             <thead><tr><th>Tier</th><th style="text-align:right">Gas Deposit</th><th style="text-align:right">Rata-rata 100 Sampel</th><th style="text-align:right">Sumber</th></tr></thead>
             <tbody>
-                <tr><td style="font-weight:600">Tier A — UnoptimizedBridge</td><td style="text-align:right">31,412</td><td style="text-align:right">31,412</td><td style="text-align:right;color:var(--text-muted)">GasStatsTest:testGasDeposit_100Samples</td></tr>
-                <tr><td style="font-weight:600">Tier B — BridgeStaticOnly</td><td style="text-align:right">31,427</td><td style="text-align:right">31,427</td><td style="text-align:right;color:var(--text-muted)">GasStatsTest:testGasDeposit_100Samples</td></tr>
-                <tr><td style="font-weight:600">Tier C — VictimBridge</td><td style="text-align:right">122,769</td><td style="text-align:right">122,769</td><td style="text-align:right;color:var(--text-muted)">GasStatsTest:testGasDeposit_100Samples</td></tr>
-                <tr><td style="font-weight:600">Tier D — LightweightBridge</td><td style="text-align:right">34,156</td><td style="text-align:right">34,156</td><td style="text-align:right;color:var(--text-muted)">GasStatsTest:testGasDeposit_100Samples</td></tr>
+                <tr><td style="font-weight:600">Tier A — UnoptimizedBridge</td><td style="text-align:right">31,307</td><td style="text-align:right">31,307</td><td style="text-align:right;color:var(--text-muted)">GasStatsTest:testGasDeposit_100Samples</td></tr>
+                <tr><td style="font-weight:600">Tier B — BridgeStaticOnly</td><td style="text-align:right">31,347</td><td style="text-align:right">31,347</td><td style="text-align:right;color:var(--text-muted)">GasStatsTest:testGasDeposit_100Samples</td></tr>
+                <tr><td style="font-weight:600">Tier C — VictimBridge</td><td style="text-align:right">122,549</td><td style="text-align:right">122,549</td><td style="text-align:right;color:var(--text-muted)">GasStatsTest:testGasDeposit_100Samples</td></tr>
+                <tr><td style="font-weight:600">Tier D — LightweightBridge</td><td style="text-align:right">33,027</td><td style="text-align:right">33,027</td><td style="text-align:right;color:var(--text-muted)">GasStatsTest:testGasDeposit_100Samples</td></tr>
             </tbody>
         </table>
     </div>
@@ -451,60 +451,60 @@ button:hover{border-color:var(--text-light);color:var(--text)}
     <div class="grid-4">
         <div class="card" style="border-left:3px solid var(--primary)">
             <div class="card-label">#1 — Tier D (Winner)</div>
-            <div class="card-value text-primary" style="font-size:2rem">220.1 SPG</div>
-            <div class="card-note" style="font-family:'IBM Plex Mono',monospace;font-size:.72rem">8 ÷ 34,156 × 1M = <strong>220.1</strong></div>
+            <div class="card-value text-primary" style="font-size:2rem">242.2 SPG</div>
+            <div class="card-note" style="font-family:'IBM Plex Mono',monospace;font-size:.72rem">8 ÷ 33,027 × 1M = <strong>242.2</strong></div>
         </div>
         <div class="card" style="border-left:3px solid var(--green)">
             <div class="card-label">#2 — Tier C</div>
-            <div class="card-value text-green" style="font-size:2rem">65.2 SPG</div>
-            <div class="card-note" style="font-family:'IBM Plex Mono',monospace;font-size:.72rem">8 ÷ 122,769 × 1M = <strong>65.2</strong></div>
+            <div class="card-value text-green" style="font-size:2rem">65.3 SPG</div>
+            <div class="card-note" style="font-family:'IBM Plex Mono',monospace;font-size:.72rem">8 ÷ 122,549 × 1M = <strong>65.3</strong></div>
         </div>
         <div class="card" style="border-left:3px solid var(--orange)">
             <div class="card-label">#3 — Tier B</div>
-            <div class="card-value text-orange" style="font-size:2rem">63.6 SPG</div>
-            <div class="card-note" style="font-family:'IBM Plex Mono',monospace;font-size:.72rem">2 ÷ 31,427 × 1M = <strong>63.6</strong></div>
+            <div class="card-value text-orange" style="font-size:2rem">63.8 SPG</div>
+            <div class="card-note" style="font-family:'IBM Plex Mono',monospace;font-size:.72rem">2 ÷ 31,347 × 1M = <strong>63.8</strong></div>
         </div>
         <div class="card" style="border-left:3px solid var(--red)">
             <div class="card-label">#4 — Tier A</div>
             <div class="card-value text-red" style="font-size:2rem">0.0 SPG</div>
-            <div class="card-note" style="font-family:'IBM Plex Mono',monospace;font-size:.72rem">0 ÷ 31,412 × 1M = <strong>0.0</strong></div>
+            <div class="card-note" style="font-family:'IBM Plex Mono',monospace;font-size:.72rem">0 ÷ 31,307 × 1M = <strong>0.0</strong></div>
         </div>
     </div>
-    <div class="callout callout-success" style="margin-top:16px"><strong>Kesimpulan</strong>: Tier D (220.1 SPG) <strong>3.4x lebih efisien</strong> dari Tier C (65.2 SPG). Artinya: untuk setiap gas yang dihabiskan, Tier D memberikan 3.4x lebih banyak keamanan. Tier C punya skor keamanan sama (8/8) tapi gas 3.6x lebih mahal → SPG turun drastis.</div>
+    <div class="callout callout-success" style="margin-top:16px"><strong>Kesimpulan</strong>: Tier D (242.2 SPG) <strong>3.7x lebih efisien</strong> dari Tier C (65.3 SPG). Artinya: untuk setiap gas yang dihabiskan, Tier D memberikan 3.7x lebih banyak keamanan. Tier C punya skor keamanan sama (8/8) tapi gas 3.7x lebih mahal → SPG turun drastis.</div>
 
     <hr class="divider">
 
     <div class="section-label">06 — Biaya Real-World (USD) <button class="help-btn" onclick="showHelp('06')" title="Penjelasan sederhana">?</button></div>
     <div class="section-title">Estimasi Biaya per Transaksi di Ethereum Mainnet</div>
-    <div class="section-desc">Perhitungan berdasarkan data gas dari Foundry (100 sampel) dikalikan harga gas Ethereum real-time dari Etherscan. Base Fee saat ini: 0.55 Gwei.</div>
+    <div class="section-desc">Perhitungan berdasarkan data gas dari Foundry (100 sampel) dikalikan harga gas Ethereum dari snapshot Etherscan V2 API (4 Juni 2026). Base Fee saat itu: 0.55 Gwei.</div>
     <div class="card" style="padding:0;overflow:hidden">
         <div style="padding:16px 20px;border-bottom:1px solid var(--border-light)">
-            <div class="chart-title" style="font-size:.88rem">Biaya Lengkap per Operasi (ETH = $2,500)</div>
+            <div class="chart-title" style="font-size:.88rem">Biaya Lengkap per Operasi (ETH = $1.990,46)</div>
             <div class="chart-subtitle">Gas units (Foundry 100-sampel) × Gas price (Etherscan) × ETH/USD</div>
         </div>
         <table style="font-size:.78rem">
             <thead><tr><th>Skenario Gas</th><th style="text-align:right">Operasi</th><th style="text-align:right">Tier A</th><th style="text-align:right">Tier B</th><th style="text-align:right">Tier C</th><th style="text-align:right">Tier D</th><th style="text-align:right">D vs C Hemat</th></tr></thead>
             <tbody>
-                <tr style="background:var(--green-light)"><td rowspan="3"><strong>0.55 Gwei</strong><br><span style="font-size:.7rem;color:var(--text-muted)">Saat ini (Etherscan)</span></td><td style="text-align:right">Deposit</td><td style="text-align:right">$0.043</td><td style="text-align:right">$0.043</td><td style="text-align:right">$0.169</td><td style="text-align:right">$0.047</td><td style="text-align:right;color:var(--green)"><strong>-72%</strong></td></tr>
-                <tr style="background:var(--green-light)"><td style="text-align:right">Withdraw</td><td style="text-align:right">$0.013</td><td style="text-align:right">$0.013</td><td style="text-align:right">$0.144</td><td style="text-align:right">$0.017</td><td style="text-align:right;color:var(--green)"><strong>-88%</strong></td></tr>
-                <tr style="background:var(--green-light)"><td style="text-align:right">Swap</td><td style="text-align:right">$0.030</td><td style="text-align:right">$0.021</td><td style="text-align:right">$0.183</td><td style="text-align:right">$0.086</td><td style="text-align:right;color:var(--green)"><strong>-53%</strong></td></tr>
-                <tr><td rowspan="3"><strong>10 Gwei</strong><br><span style="font-size:.7rem;color:var(--text-muted)">Normal</span></td><td style="text-align:right">Deposit</td><td style="text-align:right">$0.785</td><td style="text-align:right">$0.786</td><td style="text-align:right">$3.069</td><td style="text-align:right">$0.854</td><td style="text-align:right;color:var(--green)"><strong>-72%</strong></td></tr>
-                <tr><td style="text-align:right">Withdraw</td><td style="text-align:right">$0.243</td><td style="text-align:right">$0.243</td><td style="text-align:right">$2.620</td><td style="text-align:right">$0.303</td><td style="text-align:right;color:var(--green)"><strong>-88%</strong></td></tr>
-                <tr><td style="text-align:right">Swap</td><td style="text-align:right">$0.552</td><td style="text-align:right">$0.375</td><td style="text-align:right">$3.334</td><td style="text-align:right">$1.570</td><td style="text-align:right;color:var(--green)"><strong>-53%</strong></td></tr>
-                <tr><td rowspan="3"><strong>30 Gwei</strong><br><span style="font-size:.7rem;color:var(--text-muted)">Sibuk</span></td><td style="text-align:right">Deposit</td><td style="text-align:right">$2.356</td><td style="text-align:right">$2.357</td><td style="text-align:right">$9.208</td><td style="text-align:right">$2.562</td><td style="text-align:right;color:var(--green)"><strong>-72%</strong></td></tr>
-                <tr><td style="text-align:right">Withdraw</td><td style="text-align:right">$0.730</td><td style="text-align:right">$0.730</td><td style="text-align:right">$7.860</td><td style="text-align:right">$0.909</td><td style="text-align:right;color:var(--green)"><strong>-88%</strong></td></tr>
-                <tr><td style="text-align:right">Swap</td><td style="text-align:right">$1.656</td><td style="text-align:right">$1.125</td><td style="text-align:right">$10.001</td><td style="text-align:right">$4.709</td><td style="text-align:right;color:var(--green)"><strong>-53%</strong></td></tr>
-                <tr style="background:var(--red-light)"><td rowspan="3"><strong>80 Gwei</strong><br><span style="font-size:.7rem;color:var(--text-muted)">Sangat Sibuk</span></td><td style="text-align:right">Deposit</td><td style="text-align:right">$6.282</td><td style="text-align:right">$6.285</td><td style="text-align:right">$24.554</td><td style="text-align:right">$6.831</td><td style="text-align:right;color:var(--green)"><strong>-72%</strong></td></tr>
-                <tr style="background:var(--red-light)"><td style="text-align:right">Withdraw</td><td style="text-align:right">$1.947</td><td style="text-align:right">$1.945</td><td style="text-align:right">$20.961</td><td style="text-align:right">$2.424</td><td style="text-align:right;color:var(--green)"><strong>-88%</strong></td></tr>
-                <tr style="background:var(--red-light)"><td style="text-align:right">Swap</td><td style="text-align:right">$4.416</td><td style="text-align:right">$3.000</td><td style="text-align:right">$26.669</td><td style="text-align:right">$12.557</td><td style="text-align:right;color:var(--green)"><strong>-53%</strong></td></tr>
+                <tr style="background:var(--green-light)"><td rowspan="3"><strong>0.55 Gwei</strong><br><span style="font-size:.7rem;color:var(--text-muted)">Snapshot (Etherscan)</span></td><td style="text-align:right">Deposit</td><td style="text-align:right">$0.034</td><td style="text-align:right">$0.034</td><td style="text-align:right">$0.134</td><td style="text-align:right">$0.036</td><td style="text-align:right;color:var(--green)"><strong>-73%</strong></td></tr>
+                <tr style="background:var(--green-light)"><td style="text-align:right">Withdraw</td><td style="text-align:right">$0.011</td><td style="text-align:right">$0.011</td><td style="text-align:right">$0.117</td><td style="text-align:right">$0.013</td><td style="text-align:right;color:var(--green)"><strong>-89%</strong></td></tr>
+                <tr style="background:var(--green-light)"><td style="text-align:right">Swap</td><td style="text-align:right">$0.012</td><td style="text-align:right">$0.012</td><td style="text-align:right">$0.118</td><td style="text-align:right">$0.015</td><td style="text-align:right;color:var(--green)"><strong>-87%</strong></td></tr>
+                <tr><td rowspan="3"><strong>10 Gwei</strong><br><span style="font-size:.7rem;color:var(--text-muted)">Normal</span></td><td style="text-align:right">Deposit</td><td style="text-align:right">$0.623</td><td style="text-align:right">$0.624</td><td style="text-align:right">$2.439</td><td style="text-align:right">$0.657</td><td style="text-align:right;color:var(--green)"><strong>-73%</strong></td></tr>
+                <tr><td style="text-align:right">Withdraw</td><td style="text-align:right">$0.194</td><td style="text-align:right">$0.194</td><td style="text-align:right">$2.119</td><td style="text-align:right">$0.241</td><td style="text-align:right;color:var(--green)"><strong>-89%</strong></td></tr>
+                <tr><td style="text-align:right">Swap</td><td style="text-align:right">$0.211</td><td style="text-align:right">$0.209</td><td style="text-align:right">$2.138</td><td style="text-align:right">$0.268</td><td style="text-align:right;color:var(--green)"><strong>-87%</strong></td></tr>
+                <tr><td rowspan="3"><strong>30 Gwei</strong><br><span style="font-size:.7rem;color:var(--text-muted)">Sibuk</span></td><td style="text-align:right">Deposit</td><td style="text-align:right">$1.870</td><td style="text-align:right">$1.873</td><td style="text-align:right">$7.318</td><td style="text-align:right">$1.972</td><td style="text-align:right;color:var(--green)"><strong>-73%</strong></td></tr>
+                <tr><td style="text-align:right">Withdraw</td><td style="text-align:right">$0.581</td><td style="text-align:right">$0.581</td><td style="text-align:right">$6.357</td><td style="text-align:right">$0.724</td><td style="text-align:right;color:var(--green)"><strong>-89%</strong></td></tr>
+                <tr><td style="text-align:right">Swap</td><td style="text-align:right">$0.633</td><td style="text-align:right">$0.627</td><td style="text-align:right">$6.413</td><td style="text-align:right">$0.803</td><td style="text-align:right;color:var(--green)"><strong>-87%</strong></td></tr>
+                <tr style="background:var(--red-light)"><td rowspan="3"><strong>80 Gwei</strong><br><span style="font-size:.7rem;color:var(--text-muted)">Sangat Sibuk</span></td><td style="text-align:right">Deposit</td><td style="text-align:right">$4.985</td><td style="text-align:right">$4.995</td><td style="text-align:right">$19.514</td><td style="text-align:right">$5.259</td><td style="text-align:right;color:var(--green)"><strong>-73%</strong></td></tr>
+                <tr style="background:var(--red-light)"><td style="text-align:right">Withdraw</td><td style="text-align:right">$1.550</td><td style="text-align:right">$1.549</td><td style="text-align:right">$16.951</td><td style="text-align:right">$1.931</td><td style="text-align:right;color:var(--green)"><strong>-89%</strong></td></tr>
+                <tr style="background:var(--red-light)"><td style="text-align:right">Swap</td><td style="text-align:right">$1.687</td><td style="text-align:right">$1.671</td><td style="text-align:right">$17.100</td><td style="text-align:right">$2.141</td><td style="text-align:right;color:var(--green)"><strong>-87%</strong></td></tr>
             </tbody>
         </table>
     </div>
     <div class="grid-2" style="margin-top:16px">
-        <div class="callout callout-note"><strong>Kenapa Tier A dan B hampir sama?</strong> Biaya deposit Tier A ($0.043) dan Tier B ($0.043) identik karena optimasi statis (CEI, packing) tidak menambah gas runtime — hanya compile-time. Tier C mahal karena 5 external calls ke MonitorMock (+$0.126 vs B).</div>
-        <div class="callout callout-success"><strong>Kenapa Tier D murah?</strong> Tier D ($0.047) hanya 8.7% lebih mahal dari B karena semua fitur keamanan di-inline. Tidak ada external calls, tidak ada dynamic array. Biaya TSTORE/TLOAD hanya 300 gas — murah sekali.</div>
+        <div class="callout callout-note"><strong>Kenapa Tier A dan B hampir sama?</strong> Biaya deposit Tier A ($0.034) dan Tier B ($0.034) hampir identik karena optimasi statis (CEI, packing) tidak menambah gas runtime — hanya compile-time. Tier C mahal karena 5 external calls ke MonitorMock (+$0.100 vs B).</div>
+        <div class="callout callout-success"><strong>Kenapa Tier D murah?</strong> Tier D ($0.036) hanya 5.4% lebih mahal dari B karena semua fitur keamanan di-inline. Tidak ada external calls, tidak ada dynamic array. Biaya TSTORE/TLOAD hanya 300 gas — murah sekali.</div>
     </div>
-    <div class="callout" style="margin-top:12px"><strong>Catatan metodologis:</strong> Gas units diukur menggunakan Foundry dengan 100 sampel per operasi (controlled environment). Harga gas diambil dari Etherscan V2 API (real-time mainnet). Perhitungan USD = Gas Units x Gas Price (Gwei) x ETH/USD ($2,500).</div>
+    <div class="callout" style="margin-top:12px"><strong>Catatan metodologis:</strong> Gas units diukur menggunakan Foundry dengan 100 sampel per operasi (controlled environment). Harga gas diambil dari snapshot Etherscan V2 API (4 Juni 2026, bukan real-time). Perhitungan USD = Gas Units x Gas Price (Gwei) x ETH/USD ($1.990,46).</div>
 
     <hr class="divider">
 
@@ -512,35 +512,37 @@ button:hover{border-color:var(--text-light);color:var(--text)}
     <div class="section-title">Uji Hipotesis</div>
     <div class="section-desc">Hasil divalidasi menggunakan Welch's t-test (tanpa asumsi equal variance) dan Cohen's d untuk ukuran efek.</div>
     <div class="grid-3">
-        <div class="card"><div class="card-label">Uji Hipotesis</div><div class="card-value text-green">REJECT H0</div><div class="card-note">p-value = 2,25 x 10^-222 (&lt; 0,05)</div></div>
-        <div class="card"><div class="card-label">Ukuran Efek (Cohen's d)</div><div class="card-value text-primary">220,64</div><div class="card-note">Kriteria LARGE: d &gt; 0,8</div></div>
-        <div class="card"><div class="card-label">Rasio Biaya</div><div class="card-value text-primary">55,7x</div><div class="card-note">Mesin dinamis 55,7x lebih murah</div></div>
+        <div class="card"><div class="card-label">Uji Hipotesis</div><div class="card-value text-green">REJECT H0</div><div class="card-note">p-value = 3,81 x 10^-188 (&lt; 0,05)</div></div>
+        <div class="card"><div class="card-label">Ukuran Efek (Cohen's d)</div><div class="card-value text-primary">21,75</div><div class="card-note">Kriteria LARGE: d &gt; 0,8</div></div>
+        <div class="card"><div class="card-label">Rasio Biaya (C/D deposit)</div><div class="card-value text-primary">3,71x</div><div class="card-note">Tier C 3,71x lebih mahal dari Tier D</div></div>
     </div>
     <div class="chart-panel" style="margin-top:14px" id="box-savings">
         <div class="chart-header">
-            <div><div class="chart-title">Distribusi Penghematan (n = 100)</div><div class="chart-subtitle">Seluruh percobaan menghasilkan penghematan di atas 98,17%</div></div>
+            <div><div class="chart-title">Distribusi Penghematan (n = 100)</div><div class="chart-subtitle">Rata-rata 73,05% (σ 3,99%) — seluruh rentang di atas 65%</div></div>
             <button class="btn-expand" onclick="toggleExpand('box-savings')">Perlebar</button>
         </div>
         <div class="chart-wrap"><canvas id="savingsChart"></canvas></div>
     </div>
-    <div class="callout"><strong>Interpretasi statistik:</strong> p-value mendekati nol menunjukkan perbedaan biaya antara mesin static dan dynamic bukan kebetulan. Cohen's d sebesar 220,64 menunjukkan ukuran efek yang sangat besar — jauh melampaui ambang LARGE (0,8). Confidence interval 95% yang sempit (98,18% — 98,23%) menunjukkan konsistensi hasil.</div>
+    <div class="callout"><strong>Interpretasi statistik:</strong> Welch's t-test (n=100 per tier) menghasilkan t = 153,76 dengan df = 174,4 dan p-value 3,81 × 10^-188 — jauh di bawah α = 0,05, sehingga H0 ditolak: perbedaan biaya Tier C dan Tier D bukan kebetulan. Cohen's d = 21,75 menunjukkan ukuran efek yang sangat besar — jauh melampaui ambang LARGE (0,8). Confidence interval 95% penghematan (72,27% — 73,83%) menunjukkan konsistensi hasil.</div>
 
     <hr class="divider">
 
     <div class="section-label">08 — Rincian Pengujian</div>
-    <div class="section-title">225 Skenario Pengujian</div>
+    <div class="section-title">243 Skenario Pengujian</div>
     <div class="card" style="padding:0;overflow:hidden">
         <table><thead><tr><th>Test Suite</th><th>Jumlah</th><th>Status</th><th>Deskripsi</th></tr></thead>
         <tbody>
-            <tr><td style="font-weight:600">CostAnalysisTest</td><td>8</td><td><span class="badge badge-pass">PASS</span></td><td>Biaya per fitur, Tier D vs C, cost-effectiveness, real-world USD</td></tr>
+            <tr><td style="font-weight:600">CaseStudyRealWorld</td><td>9</td><td><span class="badge badge-pass">PASS</span></td><td>Studi kasus Ronin/Wormhole/Nomad: penerapan tier pada skenario kerugian nyata</td></tr>
+            <tr><td style="font-weight:600">CostAnalysisTest</td><td>9</td><td><span class="badge badge-pass">PASS</span></td><td>Biaya per fitur, Tier D vs C, cost-effectiveness, real-world USD</td></tr>
             <tr><td style="font-weight:600">EconomicDeterrenceTest</td><td>25</td><td><span class="badge badge-pass">PASS</span></td><td>ROI attacker, penalty boundary, consecutive attacks, realistic scenarios</td></tr>
             <tr><td style="font-weight:600">EdgeCaseTest</td><td>41</td><td><span class="badge badge-pass">PASS</span></td><td>Zero amount, overflow, access control, reentrancy, swap edge cases</td></tr>
             <tr><td style="font-weight:600">EIP1153Benchmark</td><td>7</td><td><span class="badge badge-pass">PASS</span></td><td>Perbandingan gas murni TSTORE vs SSTORE</td></tr>
             <tr><td style="font-weight:600">FuzzTest</td><td>8</td><td><span class="badge badge-pass">PASS</span></td><td>Pengujian fuzz 256 iterasi per fungsi</td></tr>
             <tr><td style="font-weight:600">GasStatsTest</td><td>3</td><td><span class="badge badge-pass">PASS</span></td><td>100 sampel statistik: deposit, withdraw, swap</td></tr>
             <tr><td style="font-weight:600">InvariantTest</td><td>4</td><td><span class="badge badge-pass">PASS</span></td><td>Invariant: saldo >= 0, callDepth reset per transaksi</td></tr>
-            <tr><td style="font-weight:600">MEVSimulationTest</td><td>25</td><td><span class="badge badge-pass">PASS</span></td><td>Sandwich attack, detection, penalty per tier</td></tr>
+            <tr><td style="font-weight:600">MEVSimulationTest</td><td>30</td><td><span class="badge badge-pass">PASS</span></td><td>Sandwich attack, detection, penalty per tier</td></tr>
             <tr><td style="font-weight:600">MultiContractTest</td><td>14</td><td><span class="badge badge-pass">PASS</span></td><td>Perbandingan 4-tier: reentrancy, MEV, gas, economic deterrence</td></tr>
+            <tr><td style="font-weight:600">OZGuardComparison</td><td>1</td><td><span class="badge badge-pass">PASS</span></td><td>Perbandingan gas ReentrancyGuard (SSTORE) vs EIP-1153 (TSTORE)</td></tr>
             <tr><td style="font-weight:600">SecurityComparisonTest</td><td>6</td><td><span class="badge badge-pass">PASS</span></td><td>Reentrancy/MEV/pause/penalty all tiers, gas vs security</td></tr>
             <tr><td style="font-weight:600">TierComparisonTest</td><td>50</td><td><span class="badge badge-pass">PASS</span></td><td>State transitions, events, access control, lifecycle per tier</td></tr>
             <tr><td style="font-weight:600">VictimBridgeSecurityTest</td><td>23</td><td><span class="badge badge-pass">PASS</span></td><td>Reentrancy (5+2 TierD), emergency pause (8), normal ops (8)</td></tr>
@@ -555,22 +557,22 @@ button:hover{border-color:var(--text-light);color:var(--text)}
         <h3>Ringkasan Hasil</h3>
         <ul>
             <li><strong>Modifikasi EIP-1153 Multiguna</strong>: Dari 1 fungsi (reentrancy guard, 200 gas) menjadi 5 fungsi keamanan (reentrancy + MEV + penalty + pause + block tracking, 9,900 gas) — 7.5x lebih murah dari Tier C</li>
-            <li><strong>Tier D (Rollup Ringan)</strong>: Menghemat 72.2% - 88.4% gas dibanding Tier C dengan 0 external calls melalui inline assembly</li>
-            <li><strong>Tier C (Rollup Full)</strong>: Overhead 327% karena 5-6 external calls ke MonitorMock per transaksi</li>
-            <li><strong>Cost-effectiveness terbaik</strong>: Tier D mencapai 220.1 SPG — 3.4x lebih efisien dari Tier C</li>
-            <li><strong>225/225 pengujian lulus</strong> mencakup 14 test suites: fuzz, invariant, edge case, MEV simulation, economic deterrence, dan tier comparison</li>
-            <li><strong>Hasil terbukti secara statistik</strong> melalui Welch's t-test (p = 0) dan Cohen's d = 220,64 (effect size LARGE)</li>
+            <li><strong>Tier D (Rollup Ringan)</strong>: Menghemat 73.0% - 88.6% gas dibanding Tier C dengan 0 external calls melalui inline assembly</li>
+            <li><strong>Tier C (Rollup Full)</strong>: Overhead 291% karena 5-6 external calls ke MonitorMock per transaksi</li>
+            <li><strong>Cost-effectiveness terbaik</strong>: Tier D mencapai 242.2 SPG — 3.7x lebih efisien dari Tier C</li>
+            <li><strong>243/243 pengujian lulus</strong> mencakup 16 test suites: fuzz, invariant, edge case, MEV simulation, economic deterrence, dan tier comparison</li>
+            <li><strong>Hasil terbukti secara statistik</strong> melalui Welch's t-test (t = 153,76; p = 3,81 × 10^-188) dan Cohen's d = 21,75 (effect size LARGE)</li>
             <li><strong>Emergency Pause</strong> tersedia di Tier C & D sebagai mitigasi aktif jika kerentanan baru ditemukan</li>
-            <li><strong>Penghematan real-world</strong>: Tier D menghemat $79,000 — $213,000/bulan untuk bridge 100K tx dibanding Tier C</li>
+            <li><strong>Penghematan real-world</strong>: Tier D menghemat $534.570 — $1.425.520/bulan untuk bridge 100K tx dibanding Tier C (pada 30–80 Gwei)</li>
         </ul>
     </div>
-    <div class="footer">Dashboard Skripsi — Gas Optimization and Security of Smart Contract Bridge Based on EIP-1153 Transient Storage in 4-Tier Architecture<br>Data dihasilkan dari 225 pengujian (Foundry, 100 sampel per operasi) dan Etherscan V2 API</div>
+    <div class="footer">Dashboard Skripsi — Gas Optimization and Security of Smart Contract Bridge Based on EIP-1153 Transient Storage in 4-Tier Architecture<br>Data dihasilkan dari 243 pengujian (Foundry, 100 sampel per operasi) dan Etherscan V2 API</div>
 </div>
 </div>
 <div id="page-sim" class="page">
 <div class="container">
     <div class="page-title">Simulasi Dynamic Rollup Engine</div>
-    <div class="page-subtitle">Perbandingan real-time biaya pengiriman data: Static Engine (Calldata) vs Dynamic Engine (Blob + Kompresi)</div>
+    <div class="page-subtitle">Perbandingan (simulasi langsung) biaya pengiriman data: Static Engine (Calldata) vs Dynamic Engine (Blob + Kompresi)</div>
 
     <div class="sim-bar">
         <div><div class="sim-bar-title">Rollup Submission Engine</div><div class="sim-bar-sub">Simulasi blok Ethereum dengan fluktuasi harga gas L1 dan Blob</div></div>
@@ -711,7 +713,7 @@ function closeOverlay() {
 var HELP_DATA = {
     '01': {
         title: 'Bagian 01: Apa yang Diteliti?',
-        content: '<p>Penelitian ini membandingkan <strong>4 cara membuat smart contract bridge</strong> — penghubung aset antar blockchain. Setiap "tier" (tingkatan) memiliki tingkat keamanan dan biaya gas yang berbeda.</p><div class="help-highlight"><strong>Analogi sederhana:</strong> Seperti memilih jenis pintu keamanan untuk rumah. Tier A = tanpa kunci (siapa saja bisa masuk), Tier B = gembok biasa, Tier C = brankas mahal, Tier D = kunci pintar yang murah tapi aman.</div><ul><li><strong>Tier A (Baseline)</strong>: Bridge tanpa perlindungan. Gas paling murah, tapi reentrancy attack bisa menguras semua dana.</li><li><strong>Tier B (Static)</strong>: Ditambah CEI pattern & packing. Hanya 15 gas lebih mahal dari A. Tapi hanya melindungi dari 1 jenis serangan.</li><li><strong>Tier C (Full Dynamic)</strong>: EIP-1153 + EWS + MEV protection. Paling aman (100%), tapi gas 4x lebih mahal karena 5-6 panggilan external ke MonitorMock.</li><li><strong>Tier D (Lightweight)</strong>: Sama amannya dengan C (100%), tapi semua fitur di-inline tanpa external calls. Gas hanya 8.7% lebih mahal dari B. <strong>Ini kontribusi penelitian.</strong></li></ul><p>Kenapa penting? Kerugian akibat serangan bridge mencapai <strong>$2 miliar dalam 3 tahun terakhir</strong> (Ronin $620M, Wormhole $320M).</p>'
+        content: '<p>Penelitian ini membandingkan <strong>4 cara membuat smart contract bridge</strong> — penghubung aset antar blockchain. Setiap "tier" (tingkatan) memiliki tingkat keamanan dan biaya gas yang berbeda.</p><div class="help-highlight"><strong>Analogi sederhana:</strong> Seperti memilih jenis pintu keamanan untuk rumah. Tier A = tanpa kunci (siapa saja bisa masuk), Tier B = gembok biasa, Tier C = brankas mahal, Tier D = kunci pintar yang murah tapi aman.</div><ul><li><strong>Tier A (Baseline)</strong>: Bridge tanpa perlindungan. Gas paling murah, tapi reentrancy attack bisa menguras semua dana.</li><li><strong>Tier B (Static)</strong>: Ditambah CEI pattern & packing. Hanya 40 gas lebih mahal dari A. Tapi hanya melindungi dari 1 jenis serangan.</li><li><strong>Tier C (Full Dynamic)</strong>: EIP-1153 + EWS + MEV protection. Paling aman (100%), tapi gas 3,7x lebih mahal dari D karena 5-6 panggilan external ke MonitorMock.</li><li><strong>Tier D (Lightweight)</strong>: Sama amannya dengan C (100%), tapi semua fitur di-inline tanpa external calls. Gas hanya 5.4% lebih mahal dari B. <strong>Ini kontribusi penelitian.</strong></li></ul><p>Kenapa penting? Kerugian akibat serangan bridge mencapai <strong>$2 miliar dalam 3 tahun terakhir</strong> (Ronin $620M, Wormhole $320M).</p>'
     },
     '02': {
         title: 'Bagian 02: Validasi Keamanan',
@@ -719,7 +721,7 @@ var HELP_DATA = {
     },
     '03': {
         title: 'Bagian 03: Mengapa Harga Gas Beda?',
-        content: '<p>Gas adalah biaya komputasi di Ethereum. Makin banyak "pekerjaan", makin mahal. Berikut kenapa tiap tier beda harga:</p><ul><li><strong>Tier A (31,412 gas)</strong>: Hanya SSTORE + SLOAD + Transfer. Paling dasar.</li><li><strong>Tier B (31,427 gas)</strong>: Sama dengan A + CEI pattern (compile-time). Tambah 15 gas saja karena tidak ada runtime cost.</li><li><strong>Tier C (122,769 gas)</strong>: <span style="color:var(--red)">74.4% overhead!</span> 5 panggilan ke MonitorMock (~22,000 gas), dynamic array SSTORE (22,100 gas), ABI encoding (15,000 gas), cold code loading (13,000 gas).</li><li><strong>Tier D (34,156 gas)</strong>: <span style="color:var(--green)">Hanya 8.7% lebih mahal dari B</span>. TSTORE/TLOAD inline (300 gas), single-slot MEV (2,900 gas), penalty pure math (300 gas). 0 external calls.</li></ul><div class="help-highlight"><strong>Inti masalah Tier C</strong>: Setiap kali panggil fungsi di kontrak lain (external call), EVM harus: (1) load kode kontrak itu (~5,000 gas), (2) encode parameter (~3,750 gas), (3) eksekusi, (4) decode hasil (~3,750 gas). Kalau 5 panggilan = 5x biaya ini.</div><p><strong>Solusi Tier D</strong>: Semua logika ditulis langsung di dalam bridge (inline). Tidak perlu panggil kontrak lain. Biaya TSTORE/TLOAD hanya 100 gas per operasi — sangat murah.</p>'
+        content: '<p>Gas adalah biaya komputasi di Ethereum. Makin banyak "pekerjaan", makin mahal. Berikut kenapa tiap tier beda harga:</p><ul><li><strong>Tier A (31,307 gas)</strong>: Hanya SSTORE + SLOAD + Transfer. Paling dasar.</li><li><strong>Tier B (31,347 gas)</strong>: Sama dengan A + CEI pattern (compile-time). Tambah 40 gas saja karena tidak ada runtime cost.</li><li><strong>Tier C (122,549 gas)</strong>: <span style="color:var(--red)">74.4% overhead!</span> 5 panggilan ke MonitorMock (~22,000 gas), dynamic array SSTORE (22,100 gas), ABI encoding (15,000 gas), cold code loading (13,000 gas).</li><li><strong>Tier D (33,027 gas)</strong>: <span style="color:var(--green)">Hanya 5.4% lebih mahal dari B</span>. TSTORE/TLOAD inline (300 gas), single-slot MEV (2,900 gas), penalty pure math (300 gas). 0 external calls.</li></ul><div class="help-highlight"><strong>Inti masalah Tier C</strong>: Setiap kali panggil fungsi di kontrak lain (external call), EVM harus: (1) load kode kontrak itu (~5,000 gas), (2) encode parameter (~3,750 gas), (3) eksekusi, (4) decode hasil (~3,750 gas). Kalau 5 panggilan = 5x biaya ini.</div><p><strong>Solusi Tier D</strong>: Semua logika ditulis langsung di dalam bridge (inline). Tidak perlu panggil kontrak lain. Biaya TSTORE/TLOAD hanya 100 gas per operasi — sangat murah.</p>'
     },
     '04': {
         title: 'Bagian 04: Statis vs Dinamis',
@@ -727,15 +729,15 @@ var HELP_DATA = {
     },
     '05': {
         title: 'Bagian 05: Cost-Effectiveness (SPG)',
-        content: '<p><strong>SPG (Security Points per Gas)</strong> adalah metrik untuk mengukur seberapa efisien sebuah bridge dalam mengubah biaya gas menjadi keamanan.</p><div class="help-highlight"><strong>Rumus:</strong><br><code>SPG = (Skor Keamanan ÷ Gas Deposit) × 1.000.000</code></div><p><strong>Contoh perhitungan Tier D:</strong></p><ul><li>Skor Keamanan = <strong>8</strong> (dari 8 fitur aktif: reentrancy, MEV, penalty, pause, block tracking, EIP-1153, custom errors, dll)</li><li>Gas Deposit = <strong>34,156</strong> (dari pengukuran 100 sampel di Foundry)</li><li>SPG = (8 ÷ 34,156) × 1.000.000 = <strong>220.1</strong></li></ul><p><strong>Perbandingan:</strong></p><ul><li>Tier D: 8 ÷ 34,156 × 1M = <strong>220.1 SPG</strong> (paling efisien)</li><li>Tier C: 8 ÷ 122,769 × 1M = <strong>65.2 SPG</strong> (keamanan sama, tapi gas 3.6x lebih mahal)</li><li>Tier B: 2 ÷ 31,427 × 1M = <strong>63.6 SPG</strong> (gas murah, tapi keamanan rendah)</li><li>Tier A: 0 ÷ 31,412 × 1M = <strong>0.0 SPG</strong> (tidak ada keamanan)</li></ul><div class="help-highlight"><strong>Intinya</strong>: SPG = "Berapa banyak keamanan yang saya dapatkan per gas yang saya bayar?" Tier D memberikan 3.4x lebih banyak keamanan per gas dibanding Tier C.</div>'
+        content: '<p><strong>SPG (Security Points per Gas)</strong> adalah metrik untuk mengukur seberapa efisien sebuah bridge dalam mengubah biaya gas menjadi keamanan.</p><div class="help-highlight"><strong>Rumus:</strong><br><code>SPG = (Skor Keamanan ÷ Gas Deposit) × 1.000.000</code></div><p><strong>Contoh perhitungan Tier D:</strong></p><ul><li>Skor Keamanan = <strong>8</strong> (dari 8 fitur aktif: reentrancy, MEV, penalty, pause, block tracking, EIP-1153, custom errors, dll)</li><li>Gas Deposit = <strong>33,027</strong> (dari pengukuran 100 sampel di Foundry)</li><li>SPG = (8 ÷ 33,027) × 1.000.000 = <strong>242.2</strong></li></ul><p><strong>Perbandingan:</strong></p><ul><li>Tier D: 8 ÷ 33,027 × 1M = <strong>242.2 SPG</strong> (paling efisien)</li><li>Tier C: 8 ÷ 122,549 × 1M = <strong>65.3 SPG</strong> (keamanan sama, tapi gas 3.7x lebih mahal)</li><li>Tier B: 2 ÷ 31,347 × 1M = <strong>63.8 SPG</strong> (gas murah, tapi keamanan rendah)</li><li>Tier A: 0 ÷ 31,307 × 1M = <strong>0.0 SPG</strong> (tidak ada keamanan)</li></ul><div class="help-highlight"><strong>Intinya</strong>: SPG = "Berapa banyak keamanan yang saya dapatkan per gas yang saya bayar?" Tier D memberikan 3.7x lebih banyak keamanan per gas dibanding Tier C.</div>'
     },
     '06': {
         title: 'Bagian 06: Biaya Real-World (USD)',
-        content: '<p>Biaya transaksi di Ethereum = <strong>Gas Units × Gas Price × ETH Price</strong>.</p><p>Data gas dari pengukuran Foundry (100 sampel), gas price dari Etherscan real-time (0.55 Gwei saat ini).</p><ul><li><strong>Saat ini (0.55 Gwei)</strong>: Tier A/B/D sekitar $0.04. Tier C $0.17 (4x lebih mahal).</li><li><strong>Normal (10 Gwei)</strong>: Tier A/B/D sekitar $0.79. Tier C $3.07.</li><li><strong>Sibuk (30 Gwei)</strong>: Tier A/B/D sekitar $2.36. Tier C $9.21.</li><li><strong>Sangat sibuk (80 Gwei)</strong>: Tier A/B/D sekitar $6.28. Tier C $24.55.</li></ul><div class="help-highlight"><strong>Mengapa Tier A dan B hampir sama?</strong> Karena optimasi statis (CEI, packing) hanya mengubah kode saat compile-time. Tidak ada tambahan gas runtime.</div><p><strong>Mengapa Tier D murah?</strong> Karena semua fitur keamanan di-inline. Tidak ada external calls yang mahal. TSTORE/TLOAD hanya 100 gas per operasi.</p>'
+        content: '<p>Biaya transaksi di Ethereum = <strong>Gas Units × Gas Price × ETH Price</strong>.</p><p>Data gas dari pengukuran Foundry (100 sampel), gas price dari snapshot Etherscan (0.55 Gwei, 4 Juni 2026), ETH = $1.990,46.</p><ul><li><strong>Snapshot (0.55 Gwei)</strong>: Tier A/B/D sekitar $0.034. Tier C $0.134 (3,9x lebih mahal).</li><li><strong>Normal (10 Gwei)</strong>: Tier A/B/D sekitar $0.62. Tier C $2.44.</li><li><strong>Sibuk (30 Gwei)</strong>: Tier A/B/D sekitar $1.87. Tier C $7.32.</li><li><strong>Sangat sibuk (80 Gwei)</strong>: Tier A/B/D sekitar $4.99. Tier C $19.51.</li></ul><div class="help-highlight"><strong>Mengapa Tier A dan B hampir sama?</strong> Karena optimasi statis (CEI, packing) hanya mengubah kode saat compile-time. Tidak ada tambahan gas runtime.</div><p><strong>Mengapa Tier D murah?</strong> Karena semua fitur keamanan di-inline. Tidak ada external calls yang mahal. TSTORE/TLOAD hanya 100 gas per operasi.</p>'
     },
     '09': {
         title: 'Bagian 09: Kesimpulan & Kontribusi',
-        content: '<p>Temuan utama penelitian ini:</p><ul><li><strong>Modifikasi EIP-1153</strong>: Dari 1 fungsi (reentrancy guard, 200 gas) menjadi 5 fungsi keamanan (9,900 gas) — 7.5x lebih murah dari Tier C.</li><li><strong>Tier D = kontribusi penelitian</strong>: Semua fitur keamanan Tier C (100%) dengan biaya gas hanya 8.7% lebih tinggi dari baseline.</li><li><strong>Penghematan vs Tier C</strong>: Deposit -72.2%, Withdraw -88.4%, Swap -87.1%.</li><li><strong>225/225 tests pass</strong> di 14 test suites.</li></ul><div class="help-highlight"><strong>Kesimpulan</strong>: EIP-1153 (2024) bisa dimodifikasi dari sekadar reentrancy guard menjadi pertahanan multiguna (MEV + penalty + pause) dengan biaya gas yang sangat terkendali. Tier D membuktikan bahwa keamanan tinggi tidak harus mahal.</div>'
+        content: '<p>Temuan utama penelitian ini:</p><ul><li><strong>Modifikasi EIP-1153</strong>: Dari 1 fungsi (reentrancy guard, 200 gas) menjadi 5 fungsi keamanan (9,900 gas) — 7.5x lebih murah dari Tier C.</li><li><strong>Tier D = kontribusi penelitian</strong>: Semua fitur keamanan Tier C (100%) dengan biaya gas hanya 5.4% lebih tinggi dari baseline.</li><li><strong>Penghematan vs Tier C</strong>: Deposit -73.0%, Withdraw -88.6%, Swap -87.5%.</li><li><strong>243/243 tests pass</strong> di 16 test suites.</li></ul><div class="help-highlight"><strong>Kesimpulan</strong>: EIP-1153 (2024) bisa dimodifikasi dari sekadar reentrancy guard menjadi pertahanan multiguna (MEV + penalty + pause) dengan biaya gas yang sangat terkendali. Tier D membuktikan bahwa keamanan tinggi tidak harus mahal.</div>'
     }
 };
 
@@ -753,7 +755,7 @@ document.getElementById('helpOverlay').addEventListener('click', function(e) {
     if (e.target === this) closeHelp();
 });
 
-var BG = { deposit: { unopt: 31412, stat: 31427, dyn: 122769, light: 34156 }, withdraw: { unopt: 9735, stat: 9727, dyn: 104806, light: 12119 }, swap: { unopt: 10593, stat: 10494, dyn: 103825, light: 13443 } };
+var BG = { deposit: { unopt: 31307, stat: 31347, dyn: 122549, light: 33027 }, withdraw: { unopt: 9735, stat: 9705, dyn: 106450, light: 12124 }, swap: { unopt: 10593, stat: 10539, dyn: 107388, light: 13443 } };
 
 charts.push(new Chart(document.getElementById('bridgeChart'), {
     type: 'bar',
@@ -773,7 +775,7 @@ charts.push(new Chart(document.getElementById('bridgeChart'), {
     }
 }));
 
-var bins = 15, bw = .02, mean = 98.2057, std = .011923, sb = mean - bins * bw / 2, sL = [], sD = [];
+var bins = 15, bw = 1, mean = 73.05, std = 3.994, sb = mean - bins * bw / 2, sL = [], sD = [];
 for (var i = 0; i < bins; i++) { var lo = sb + i * bw; sL.push(lo.toFixed(2) + '%'); var x = (lo + bw / 2 - mean) / std; sD.push(Math.round(Math.exp(-.5 * x * x) / (std * Math.sqrt(2 * Math.PI)) * 100 * bw)); }
 charts.push(new Chart(document.getElementById('savingsChart'), {
     type: 'bar',

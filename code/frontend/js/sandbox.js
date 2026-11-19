@@ -1,12 +1,12 @@
 /* ============ SANDBOX SIMULATOR JS ============ */
 var sbState = { step:1, coin:'ETH', amount:1, operation:'deposit', tier:'d', srcNet:'ethereum', tgtNet:'arbitrum' };
 var sbGasData = {
-    deposit:  { a:31412, b:31427, c:122769, d:34156 },
-    withdraw: { a:9735,  b:9727,  c:104806, d:12119 },
-    swap:     { a:10593, b:10494, c:103825, d:13443 }
+    deposit:  { a:31307, b:31347, c:122549, d:33027 },
+    withdraw: { a:9735,  b:9705,  c:106450, d:12124 },
+    swap:     { a:10593, b:10539, c:107388, d:13443 }
 };
 var sbSecScores = { a:0, b:2, c:8, d:8 };
-var sbCoinPrices = { ETH:2500, USDT:1, USDC:1, WBTC:65000, DAI:1, LINK:15, UNI:8, AAVE:100, GRT:0.15, MKR:1500 };
+var sbCoinPrices = { ETH:1990.46, USDT:1, USDC:1, WBTC:65000, DAI:1, LINK:15, UNI:8, AAVE:100, GRT:0.15, MKR:1500 };
 var sbLogTimer = null;
 var sbAttackMode = false;
 var sbCurrentDetailTier = 'a';
@@ -167,7 +167,7 @@ function sbRunSimulation() {
     sbGoStep(3);
     var g = sbGasData[sbState.operation];
     var gasVal = g[sbState.tier];
-    var ethPrice = sbCoinPrices[sbState.coin] || 2500;
+    var ethPrice = sbCoinPrices[sbState.coin] || 1990.46;
     var gasGwei = 30;
     var usdCost = (gasVal * gasGwei * ethPrice / 1e9).toFixed(4);
     var badge = document.getElementById('sb-exec-badge'); if(badge) badge.textContent='Tier '+sbState.tier.toUpperCase()+' | '+sbState.operation.toUpperCase();
@@ -285,7 +285,7 @@ function sbShowReport(attackHits, totalSamples) {
     var g = sbGasData[sbState.operation];
     var selectedTier = sbState.tier;
     var gasSel = g[selectedTier];
-    var ethPrice = sbCoinPrices[sbState.coin]||2500;
+    var ethPrice = sbCoinPrices[sbState.coin]||1990.46;
     var gasGwei = 30;
     var totalCostEth = gasSel * gasGwei * 1e-9;
     var totalCostUsd = totalCostEth * ethPrice;
@@ -410,7 +410,7 @@ function sbShowReport(attackHits, totalSamples) {
                 'Gas '+gasSel.toLocaleString()+' unit — referensi untuk mengukur dampak setiap optimasi. '+
                 (attackHits > 0 ? attackHits+' serangan MEV terdeteksi tanpa mitigasi — seluruh transaksi terpapar. ' : '');
         }
-        noteBody += '<br><br><strong>Catatan:</strong> Monte Carlo '+totalSamples+' sampel | EVM Cancun (solc 0.8.28) | '+
+        noteBody += '<br><br><strong>Catatan:</strong> Monte Carlo '+totalSamples+' sampel (simulasi lokal di browser) | EVM Cancun (solc 0.8.28) | '+
             sbState.coin+': $'+ethPrice.toLocaleString()+' | Gas Gwei: '+gasGwei+' | '+sbState.amount+' '+sbState.coin+' via '+sbState.operation+'.';
 
         summaryNote.innerHTML = '<div style="display:flex;align-items:start;gap:16px">'+
@@ -447,7 +447,7 @@ function sbShowReport(attackHits, totalSamples) {
             '</div></div>'+
             '<div style="background:linear-gradient(135deg,#1a1d24,#272a31);border:1px solid var(--border);border-radius:10px;padding:32px;text-align:center;margin-bottom:16px">'+
             '<h2 style="font-size:20px;font-weight:700;letter-spacing:0.15em;color:var(--text);margin:0 0 4px">SCIENTIFIC EXCELLENCE</h2>'+
-            '<p style="font-size:12px;color:var(--text-muted);margin:0">Verified by Decentralized Consensus Simulation — '+totalSamples.toLocaleString()+' Monte Carlo Samples</p>'+
+            '<p style="font-size:12px;color:var(--text-muted);margin:0">Simulasi lokal di browser (bukan konsensus blockchain) — '+totalSamples.toLocaleString()+' sampel Monte Carlo</p>'+
             '</div>';
     }
 }

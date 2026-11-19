@@ -10,10 +10,13 @@ pragma solidity ^0.8.28;
  *      Auto-reset callDepth ke 0 setiap akhir transaksi (fitur EIP-1153).
  *
  *  Key Features:
- *   - MEV Sandwich Detection (Ta1 -> Tv -> Ta2 pattern)
- *   - Economic Penalty Calculation (Lambda * P_detect basis points)
+ *   - On-chain Sandwich Attack Detection (Ta1 -> Tv -> Ta2 pattern)
+ *   - Economic Penalty / Incentive-Based Deterrence (Lambda * P_detect basis points, CAP 100% amount)
  *   - EIP-1153 Transient Storage for gas-efficient reentrancy guard
  *   - Admin access control for parameter updates
+ *   - Access control untuk SEMUA fungsi penulisan state (record, enterCall, exitCall,
+ *     checkAnomaly): hanya admin atau bridge terdaftar (registerRecorder) — mencegah
+ *     pihak luar memalsukan data deteksi (spoofing record).
  */
 contract MonitorMock {
     // =========================================================
@@ -24,15 +27,30 @@ contract MonitorMock {
     uint256 private constant CALL_DEPTH_SLOT = 2;
 
     // PARAMETER EKONOMI PERTAHANAN DINAMIS (Skala Basis Poin: 10000 = 100%)
-    uint256 public P_detect; // Probabilitas Deteksi (e.g. 9600 = 96%)
+    // P_detect adalah parameter KALIBRASI, bukan hasil ukur skripsi ini:
+    //   - Liu et al. (2024, IEEE ICWS / GasTrace) melaporkan akurasi deteksi 96,73%
+    //     (F1 95,71%) pada dataset serupa — dipakai sebagai baseline default 9600 bp.
+    //   - Gogol et al. (2026) menunjukkan mayoritas flag berbasis heuristik berupa
+    //     false positive — karena itu nilai ini WAJIB dikalibrasi ulang lewat
+    //     updateParameters() pada lingkungan produksi, bukan dianggap pasti.
+    uint256 public P_detect; // Probabilitas Deteksi HASIL KALIBRASI (9600 = 96%)
     uint256 public lambda;   // Faktor Penalti Risiko (e.g. 15000 = 1.5)
 
     // ACCESS CONTROL
     error NotAdmin();
+    error NotAuthorizedRecorder();
     address public admin;
+
+    // Bridge/relayer yang diizinkan menulis state EWS (dicegah pemalsuan data deteksi)
+    mapping(address => bool) public isAuthorizedRecorder;
 
     modifier onlyAdmin() {
         if (msg.sender != admin) revert NotAdmin();
+        _;
+    }
+
+    modifier onlyRecorder() {
+        if (msg.sender != admin && !isAuthorizedRecorder[msg.sender]) revert NotAuthorizedRecorder();
         _;
     }
 
@@ -52,8 +70,17 @@ contract MonitorMock {
 
     constructor() {
         admin = msg.sender;
-        P_detect = 9600; // Target akurasi >96%
+        P_detect = 9600; // Default kalibrasi 96% (baseline Liu et al. 2024: 96,73%)
         lambda = 15000;  // Multiplier penalti 1.5
+    }
+
+    /**
+     * @notice Mendaftarkan kontrak bridge/relayer yang boleh menulis state EWS (hanya admin).
+     * @dev Tanpa pendaftaran ini, siapa pun bisa memalsukan record deteksi (spoofing).
+     * @param recorder Alamat bridge yang didaftarkan.
+     */
+    function registerRecorder(address recorder) external onlyAdmin {
+        isAuthorizedRecorder[recorder] = true;
     }
 
     /**
@@ -69,8 +96,9 @@ contract MonitorMock {
 
     /**
      * @dev Mencatat transaksi ke EWS untuk pelacakan sandwich attack.
+     *      Dibatasi admin/bridge terdaftar agar data deteksi tidak bisa dipalsukan.
      */
-    function recordTransaction(address sender, uint256 amount, uint8 txType) external {
+    function recordTransaction(address sender, uint256 amount, uint8 txType) external onlyRecorder {
         txRecords.push(TransactionRecord({
             sender: sender,
             amount: amount,
@@ -89,8 +117,10 @@ contract MonitorMock {
     /**
      * @dev Menaikkan call depth via TSTORE (EIP-1153).
      * Biaya: ~100 gas (TSTORE) vs ~20,000 gas (SSTORE cold) sebelumnya.
+     * Hanya bridge terdaftar/admin — transient storage otomatis reset tiap akhir transaksi,
+     * sehingga tidak ada risiko DoS lintas transaksi.
      */
-    function enterCall() external {
+    function enterCall() external onlyRecorder {
         assembly {
             // TLOAD: baca call depth saat ini (100 gas)
             let depth := tload(CALL_DEPTH_SLOT)
@@ -102,8 +132,9 @@ contract MonitorMock {
     /**
      * @dev Menurunkan call depth via TSTORE (EIP-1153).
      * Biaya: ~100 gas (TSTORE) vs ~2,900 gas (SSTORE warm) sebelumnya.
+     * Hanya bridge terdaftar/admin.
      */
-    function exitCall() external {
+    function exitCall() external onlyRecorder {
         assembly {
             // TLOAD: baca call depth saat ini (100 gas)
             let depth := tload(CALL_DEPTH_SLOT)
@@ -127,14 +158,23 @@ contract MonitorMock {
     }
 
     /**
-     * @dev Fungsi pengecekan anomali dinamis — fokus pada deteksi MEV Sandwich.
+     * @dev Fungsi pengecekan anomali dinamis — fokus pada deteksi On-chain Sandwich Attack.
      * Catatan: Deteksi reentrancy kini ditangani oleh VictimBridge.nonReentrantTransient
      *          menggunakan TSTORE/TLOAD (EIP-1153) secara langsung dan lebih efisien.
      *
      * @return mustRevert Apakah transaksi harus dibatalkan (true = revert).
      * @return anomalyScore Skor keparahan anomali dalam basis poin (0-10000, 0 = aman).
      */
-    function checkAnomaly(address sender, uint256 amount, uint8 txType) external returns (bool, uint256) {
+    function checkAnomaly(address sender, uint256 amount, uint8 txType) external onlyRecorder returns (bool, uint256) {
+        // GUARD REENTRANCY: baca call depth dari transient storage (EIP-1153).
+        // Bridge memanggil enterCall() SEBELUM checkAnomaly(), sehingga depth >= 2
+        // berarti panggilan ini terjadi di dalam frame lain (nested) → blokir.
+        // (Sebelumnya fungsi ini selalu mengembalikan false sehingga guard mati.)
+        if (callDepth() >= 2) {
+            emit AlertTriggered("REENTRANCY: nested call depth >= 2", sender, 10000);
+            return (true, 0);
+        }
+
         // DETEKSI MEV / SANDWICH ATTACK (Ta1 -> Tv -> Ta2)
         // Periksa riwayat transaksi pada blok yang sama
         uint256 length = txRecords.length;
@@ -153,7 +193,9 @@ contract MonitorMock {
 
     /**
      * @dev Menghitung penalti ekonomi dinamis berdasarkan formula:
-     * Penalty = Amount * (lambda * P_detect / 100,000,000)
+     * Penalty = min(Amount * (lambda * P_detect / 100,000,000), Amount)
+     * CAP 100%: λ×P (mis. 1,5 × 0,96 = 1,44 → 144%) selalu dipotong pada 100% amount,
+     * sehingga penalti tidak pernah melampaui nilai transaksi yang dikirim penyerang.
      * @param amount Nilai transaksi yang dikenakan penalti.
      * @param anomalyScore Skor anomali dalam basis poin (0-10000).
      * @return penalty Nilai penalti dalam wei (dibatasi maksimal = amount).

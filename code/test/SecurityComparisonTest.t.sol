@@ -27,6 +27,7 @@ contract SecurityComparisonTest is Test {
         unoptBridge = new UnoptimizedBridge();
         staticBridge = new BridgeStaticOnly();
         victimBridge = new VictimBridge(address(monitorMock));
+        monitorMock.registerRecorder(address(victimBridge));
         lightweightBridge = new LightweightBridge();
         attacker = new Attacker(payable(address(unoptBridge)), payable(address(victimBridge)));
         attacker.setStaticBridge(payable(address(staticBridge)));
@@ -180,7 +181,7 @@ contract SecurityComparisonTest is Test {
         console.log("C    |", depC, "| 8/8");
         console.log("D    |", depD, "| 8/8");
         console.log("---");
-        console.log("Best value: Tier D (8/8 security at Tier B+8.7% gas)");
+        console.log("Best value: Tier D (8/8 security at Tier B+5.4% gas)");
         console.log("==================================================");
 
         assertTrue(depA > 0 && depB > 0 && depC > 0 && depD > 0);

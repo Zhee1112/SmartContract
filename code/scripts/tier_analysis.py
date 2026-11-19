@@ -20,30 +20,34 @@ os.makedirs("logs", exist_ok=True)
 # ============================================================
 # 1. PRIMARY DATA (from Foundry tests - 100 samples each)
 # ============================================================
+# Sumber kebenaran: forge test pasca-perbaikan akses kontrol & guard
+#   - deposit : testGasCost100SampleStat (100 sampel/tier, StdDev A=447 B=248 C=3273 D=4815)
+#   - withdraw: testGasWithdraw   - swap: testGasSwap100Sample_4Tiers
+#   - deploy  : testGasDeployment
 GAS_DATA = {
     "deposit": {
-        "A": {"gas": 31412, "label": "Unoptimized (Baseline)"},
-        "B": {"gas": 31427, "label": "Static Only (CEI+Packing)"},
-        "C": {"gas": 122769, "label": "Full Dynamic (EIP-1153+EWS)"},
-        "D": {"gas": 34156, "label": "Lightweight (Inline EIP-1153)"},
+        "A": {"gas": 31307, "label": "Unoptimized (Baseline)"},
+        "B": {"gas": 31347, "label": "Static Only (CEI+Packing)"},
+        "C": {"gas": 122549, "label": "Full Dynamic (EIP-1153+EWS)"},
+        "D": {"gas": 33027, "label": "Lightweight (Inline EIP-1153)"},
     },
     "withdraw": {
         "A": {"gas": 9735, "label": "Unoptimized (Baseline)"},
-        "B": {"gas": 9727, "label": "Static Only (CEI+Packing)"},
-        "C": {"gas": 104806, "label": "Full Dynamic (EIP-1153+EWS)"},
-        "D": {"gas": 12119, "label": "Lightweight (Inline EIP-1153)"},
+        "B": {"gas": 9705, "label": "Static Only (CEI+Packing)"},
+        "C": {"gas": 106450, "label": "Full Dynamic (EIP-1153+EWS)"},
+        "D": {"gas": 12124, "label": "Lightweight (Inline EIP-1153)"},
     },
     "swap": {
         "A": {"gas": 10593, "label": "Unoptimized (Baseline)"},
-        "B": {"gas": 10494, "label": "Static Only (CEI+Packing)"},
-        "C": {"gas": 103825, "label": "Full Dynamic (EIP-1153+EWS)"},
+        "B": {"gas": 10539, "label": "Static Only (CEI+Packing)"},
+        "C": {"gas": 107388, "label": "Full Dynamic (EIP-1153+EWS)"},
         "D": {"gas": 13443, "label": "Lightweight (Inline EIP-1153)"},
     },
     "deploy": {
         "A": {"gas": 413860, "label": "Unoptimized (Baseline)"},
-        "B": {"gas": 352921, "label": "Static Only (CEI+Packing)"},
-        "C": {"gas": 886301, "label": "Full Dynamic (EIP-1153+EWS)"},
-        "D": {"gas": 736064, "label": "Lightweight (Inline EIP-1153)"},
+        "B": {"gas": 459158, "label": "Static Only (CEI+Packing)"},
+        "C": {"gas": 916520, "label": "Full Dynamic (EIP-1153+EWS)"},
+        "D": {"gas": 768336, "label": "Lightweight (Inline EIP-1153)"},
     },
 }
 
@@ -101,17 +105,17 @@ def analyze_gas_breakdown():
                 "SSTORE (state update)": 5000,
                 "SLOAD (balance read)": 2100,
                 "Transfer ETH (call)": 9000,
-                "Function overhead": 15000,
+                "Function overhead": 15207,
                 "CEI violation (no guard)": 0,
-                "total": 31412,
+                "total": 31307,
             },
             "B": {
                 "SSTORE (state update)": 5000,
                 "SLOAD (balance read)": 2100,
                 "Transfer ETH (call)": 9000,
-                "Function overhead": 15000,
+                "Function overhead": 15247,
                 "CEI guard (compile-time)": 0,
-                "total": 31427,
+                "total": 31347,
             },
             "C": {
                 "SSTORE (state update)": 5000,
@@ -126,8 +130,8 @@ def analyze_gas_breakdown():
                 "ABI encode/decode (4 calls)": 15000,
                 "Cold code loading": 13000,
                 "SLOAD MonitorMock state": 10500,
-                "Function overhead": 23869,
-                "total": 122769,
+                "Function overhead": 23649,
+                "total": 122549,
             },
             "D": {
                 "SSTORE (state update)": 5000,
@@ -139,8 +143,8 @@ def analyze_gas_breakdown():
                 "MEV detect: block compare": 200,
                 "Penalty calc (pure math)": 300,
                 "SSTORE lastTx slot": 2900,
-                "Function overhead": 12256,
-                "total": 34156,
+                "Function overhead": 11127,
+                "total": 33027,
             },
         },
     }
@@ -218,12 +222,12 @@ def fetch_historical_gas_prices(num_blocks=20):
     }
 
 
-def calc_usd_cost(gas_units, gas_gwei, eth_price=2500):
+def calc_usd_cost(gas_units, gas_gwei, eth_price=1990.46):
     gas_eth = gas_units * gas_gwei * 1e-9
     return round(gas_eth * eth_price, 6)
 
 
-def calc_real_world_costs(real_gas, eth_price=2500):
+def calc_real_world_costs(real_gas, eth_price=1990.46):
     """
     Calculate real-world USD costs by combining:
     - Foundry gas units (controlled measurement, 100 samples)
@@ -300,7 +304,7 @@ def main():
     print("=" * 70)
     print("  COMPREHENSIVE 4-TIER SECURITY & GAS ANALYSIS")
     print("  Data: 100 samples per operation (Foundry)")
-    print("  Gas prices: Etherscan V2 API (real-time + historical)")
+    print("  Gas prices: Etherscan V2 API (snapshot + historical)")
     print("=" * 70)
 
     # 1. Fetch real gas
@@ -336,15 +340,15 @@ def main():
     print(f"  C vs A: {improvements['C']['vs_A']} features")
     print(f"  D vs A: {improvements['D']['vs_A']} features")
 
-    # 4. Cost effectiveness (SPG)
+    # 4. Cost effectiveness (SPG) — basis: gas DEPOSIT (sesuai naskah BAB 4/5)
     print("\n[4/6] Computing cost-effectiveness (SPG)...")
     spg = {}
     for tier in ["A", "B", "C", "D"]:
-        gas_avg = sum(GAS_DATA[op][tier]["gas"] for op in ["deposit", "withdraw", "swap"]) / 3
+        gas_dep = GAS_DATA["deposit"][tier]["gas"]
         security = scores[tier]
-        spg_val = (security / gas_avg * 1_000_000) if gas_avg > 0 else 0
+        spg_val = (security / gas_dep * 1_000_000) if gas_dep > 0 else 0
         spg[tier] = round(spg_val, 1)
-        print(f"  Tier {tier}: {spg_val:.1f} SPG (security/gas)")
+        print(f"  Tier {tier}: {spg_val:.1f} SPG (skor/gas deposit)")
 
     # 5. Gas cost breakdown
     print("\n[5/6] Analyzing gas breakdown...")
@@ -352,7 +356,7 @@ def main():
 
     # 6. Real-world USD costs
     print("\n[6/6] Calculating real-world USD costs...")
-    eth_price = 2500
+    eth_price = 1990.46
     real_world_costs = calc_real_world_costs(real_gas, eth_price)
 
     for key, scenario in real_world_costs.items():
@@ -369,7 +373,7 @@ def main():
             "source": "Etherscan V2 API",
             "base_fee_gwei": real_gas["base_fee_gwei"],
             "block": real_gas["block"],
-            "note": "Primary data from Ethereum mainnet (real-time)",
+            "note": "Primary data from Ethereum mainnet (snapshot at run time)",
         },
         "historical_gas_prices": historical,
         "gas_data_100_samples": GAS_DATA,

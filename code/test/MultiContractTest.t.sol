@@ -54,6 +54,7 @@ contract MultiContractTest is Test {
         unoptBridge     = new UnoptimizedBridge();
         staticBridge    = new BridgeStaticOnly();
         victimBridge    = new VictimBridge(address(monitor));
+        monitor.registerRecorder(address(victimBridge));
         lightweightBridge = new LightweightBridge();
 
         // Attacker dikonfigurasi untuk menyerang [A] dan [C]
@@ -323,7 +324,8 @@ contract MultiContractTest is Test {
         attacker.attackVictim{value: 5 ether}();
 
         console.log("-> HASIL: Serangan DIBLOKIR oleh EWS (MonitorMock).");
-        console.log("-> EIP-1153 TSTORE mendeteksi callDepth >= 2 secara real-time.");
+        console.log("-> checkAnomaly() membaca callDepth (TLOAD) dan menolak panggilan");
+        console.log("   nested (callDepth >= 2) SEBELUM transfer dilakukan.");
         console.log("==================================================");
     }
 

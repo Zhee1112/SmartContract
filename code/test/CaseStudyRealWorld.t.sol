@@ -235,6 +235,7 @@ contract CaseStudyRealWorld is Test {
         unopt = new UnoptimizedBridge();
         staticB = new BridgeStaticOnly();
         victimC = new VictimBridge(address(monitor));
+        monitor.registerRecorder(address(victimC));
         lightD = new LightweightBridge();
 
         // Dana pengguna "korban" sebagai likuiditas bridge
@@ -371,9 +372,11 @@ contract CaseStudyRealWorld is Test {
         bool sC = _tryMode(2, 3, uint96(1 ether));
         bool sD = _tryMode(3, 3, uint96(1 ether));
         console.log(string.concat("swap        |    ", sA ? "YES" : "NO", " |    ", sB ? "YES" : "NO", " |    ", sC ? "YES" : "NO", " |    ", sD ? "YES" : "NO"));
-        // Swap selama callback: A/B/C mengizinkan (tanpa guard lintas fungsi),
-        // D memblokir via depth check EIP-1153 inline.
-        assertTrue(sA && sB && sC, "Tier A/B/C allow swap during callback");
+        // Swap selama callback: A/B mengizinkan (tanpa guard lintas fungsi),
+        // C dan D memblokir via depth check EIP-1153 — pada C, checkAnomaly()
+        // membaca callDepth dan menolak panggilan nested (depth >= 2).
+        assertTrue(sA && sB, "Tier A/B allow swap during callback");
+        assertFalse(sC, "Tier C blocks swap during callback (checkAnomaly callDepth)");
         assertFalse(sD, "Tier D blocks swap during callback (ReentrancyDetected)");
     }
 
@@ -440,7 +443,8 @@ contract CaseStudyRealWorld is Test {
         assertFalse(attacker.sprayWithdrawOk(), "C: withdraw spray blocked (CEI)");
         assertFalse(attacker.sprayPauseOk(), "C: pause spray blocked (onlyAdmin)");
         assertFalse(attacker.sprayMonitorOk(), "C: monitor param spray blocked (onlyAdmin)");
-        // Catatan: deposit & swap tidak dicegah guard (tidak memberi profit ETH).
+        assertFalse(attacker.spraySwapOk(), "C: swap spray blocked (checkAnomaly callDepth)");
+        // Catatan: deposit tidak dicegah guard (hanya menambah dana penyerang sendiri).
         assertLe(attacker.profit(), int256(0), "No ETH profit from spray on C");
     }
 

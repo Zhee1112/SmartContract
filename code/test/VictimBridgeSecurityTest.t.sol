@@ -19,6 +19,7 @@ contract VictimBridgeSecurityTest is Test {
     function setUp() public {
         monitorMock = new MonitorMock();
         victimBridge = new VictimBridge(address(monitorMock));
+        monitorMock.registerRecorder(address(victimBridge));
         lightweightBridge = new LightweightBridge();
         attacker = new Attacker(payable(address(0xdead)), payable(address(victimBridge)));
         attacker.setLightweightBridge(payable(address(lightweightBridge)));

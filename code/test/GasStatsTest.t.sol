@@ -12,6 +12,7 @@ contract GasStatsTest is Test {
     function setUp() public {
         monitor = new MonitorMock();
         victimBridge = new VictimBridge(address(monitor));
+        monitor.registerRecorder(address(victimBridge));
         vm.deal(address(victimBridge), 10000 ether);
     }
 

@@ -11,24 +11,27 @@ pragma solidity ^0.8.28;
  *   [C] VictimBridge       -> Optimasi statis + pertahanan DINAMIS (EIP-1153 + EWS)
  *
  * FITUR YANG DIIMPLEMENTASIKAN (STATIS):
- *    Variable Packing    - Struct UserBalance memaketkan address(20B) + uint96(12B) = 1 slot 32B
- *   Pola CEI            - Checks-Effects-Interactions diterapkan pada withdraw
- *   Unchecked Arithmetic- Blok `unchecked` pada aritmatika yang sudah tervalidasi
- *   Custom Errors       - Mengganti require() string dengan custom error (hemat ~50 gas/revert)
- *   Calldata Parameter  - Parameter baca-saja menggunakan calldata
- *   Immutable Admin     - Admin disimpan sebagai immutable (tidak memakan slot storage)
+ *   Storage Slot Packing    - Struct UserBalance memaketkan address(20B) + uint96(12B) = 1 slot 32B
+ *                            (storage layout optimization)
+ *   Pola CEI (PPT5)         - Checks-Effects-Interactions diterapkan pada withdraw
+ *   Unchecked Arithmetic    - Blok `unchecked` pada aritmatika yang sudah tervalidasi
+ *                            (redundant check elimination)
+ *   Custom Error Handling   - Mengganti require() string dengan custom error (hemat ~50 gas/revert)
+ *   Calldata Parameter      - Fungsi baca-saja getBalances() memakai `address[] calldata`
+ *                            (parameter array external tanpa salin memory)
+ *   Immutable State Variables - Admin disimpan sebagai immutable (tidak memakan slot storage)
  *
  * FITUR YANG TIDAK ADA (Membedakan dari VictimBridge):
  *    Tidak ada EIP-1153 Transient Storage (TSTORE/TLOAD)
  *    Tidak ada Early Warning System (EWS) / MonitorMock
- *    Tidak ada deteksi MEV Sandwich Attack
+ *    Tidak ada deteksi On-chain Sandwich Attack
  *    Tidak ada penalti ekonomi dinamis
  *    Tidak ada swap protection (minTokensOut bisa diabaikan)
  */
 contract BridgeStaticOnly {
 
     // =========================================================
-    // CUSTOM ERRORS (Hemat ~50 gas dibanding require() + string)
+    // CUSTOM ERROR HANDLING (Hemat ~50 gas dibanding require() + string)
     // =========================================================
     error InsufficientBalance();
     error TransferFailed();
@@ -37,7 +40,7 @@ contract BridgeStaticOnly {
     error SlippageTooHigh();
 
     // =========================================================
-    // VARIABEL STATE — OPTIMASI STATIS (Variable Packing)
+    // VARIABEL STATE — OPTIMASI STATIS (Storage Slot Packing)
     // =========================================================
 
     // [IMMUTABLE] Admin tidak memakan slot storage sama sekali
@@ -190,6 +193,33 @@ contract BridgeStaticOnly {
         }
 
         emit Swap(msg.sender, amountIn, amountOut);
+    }
+
+    // =========================================================
+    // FUNGSI READ-ONLY — Calldata Parameter (optimasi statis)
+    // =========================================================
+
+    /**
+     * @dev Pembacaan saldo massal untuk indexer/dashboard bridge.
+     *
+     * `address[] calldata users` — parameter array pada fungsi `external`
+     * di-pass sebagai pointer ke calldata (tanpa penyalinan ke memory),
+     * berbeda dengan `memory` yang meng-copy seluruh array.
+     * Inilah pemakaian `calldata` yang sebenarnya pada kontrak ini.
+     *
+     * @param users Daftar alamat yang saldonya dibaca
+     * @return result Saldo terpacked (uint96) tiap alamat, sejajar dengan `users`
+     */
+    function getBalances(address[] calldata users)
+        external
+        view
+        returns (uint96[] memory result)
+    {
+        result = new uint96[](users.length);
+        for (uint256 i = 0; i < users.length; ) {
+            result[i] = userBalances[users[i]].balance;
+            unchecked { ++i; }   // i < users.length terjaga loop, overflow mustahil
+        }
     }
 
     // =========================================================

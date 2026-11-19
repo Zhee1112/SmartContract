@@ -17,6 +17,7 @@ contract OZGuardComparison is Test {
         monitor = new MonitorMock();
         sstoreBridge = new BridgeWithSSTOREGuard();
         eip1153Bridge = new VictimBridge(address(monitor));
+        monitor.registerRecorder(address(eip1153Bridge));
 
         vm.deal(user, 1000 ether);
         vm.deal(address(sstoreBridge), 1000 ether);

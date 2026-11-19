@@ -17,6 +17,7 @@ contract InvariantTest is Test {
     function setUp() public {
         monitor = new MonitorMock();
         victimBridge = new VictimBridge(address(monitor));
+        monitor.registerRecorder(address(victimBridge));
 
         users.push(user1);
         users.push(user2);

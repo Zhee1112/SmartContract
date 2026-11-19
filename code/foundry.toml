@@ -20,6 +20,16 @@ gas_reports = ["*"]
 #    lokal Foundry terlalu kecil dan tx gagal dengan error Etherscan:
 #    "contract creation code storage out of gas".
 
+# ---- Profile `fork` — validasi dataset Qian et al. pada fork lokal -------
+# Suite terpisah di test-fork/ sehingga `forge test` (default) TETAP 243/16;
+# profile ini mewarisi seluruh setting [profile.default] (solc, cancun, dst).
+# Jalankan : FOUNDRY_PROFILE=fork forge test
+# RPC      : env FORK_RPC_URL (default https://ethereum-rpc.publicnode.com)
+# Catatan  : publicnode HANYA melayani blok terkini — fork blok historis
+#            (pra-insiden) butuh RPC archive bertoken, di luar metode gratis.
+[profile.fork]
+test = "test-fork"
+
 [rpc_endpoints]
 sepolia = "${SEPOLIA_RPC_URL}"
 

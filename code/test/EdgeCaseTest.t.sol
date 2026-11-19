@@ -25,6 +25,7 @@ contract EdgeCaseTest is Test {
     function setUp() public {
         monitorMock = new MonitorMock();
         victimBridge = new VictimBridge(address(monitorMock));
+        monitorMock.registerRecorder(address(victimBridge));
         staticBridge = new BridgeStaticOnly();
         sstoreGuardBridge = new BridgeWithSSTOREGuard();
         unoptBridge = new UnoptimizedBridge();

@@ -5,10 +5,12 @@ const { addSimulationLog, getSimulationLogs } = require('../models/user');
 
 const router = express.Router();
 
+// Sumber kebenaran: forge test pasca-perbaikan akses kontrol & guard
+// (testGasCost100SampleStat, testGasWithdraw, testGasSwap100Sample_4Tiers)
 const GAS_DATA = {
-  deposit:   { A: 31412, B: 31427, C: 122769, D: 34156 },
-  withdraw:  { A: 9735,  B: 9727,  C: 104806, D: 12119 },
-  swap:      { A: 10593, B: 10494, C: 103825, D: 13443 }
+  deposit:   { A: 31307, B: 31347, C: 122549, D: 33027 },
+  withdraw:  { A: 9735,  B: 9705,  C: 106450, D: 12124 },
+  swap:      { A: 10593, B: 10539, C: 107388, D: 13443 }
 };
 const SECURITY_SCORES = { A: 0, B: 2, C: 8, D: 8 };
 const LAMBDA = 15000, P_DETECT = 9600;

@@ -7,15 +7,19 @@ import "./MonitorMock.sol";
  * @title VictimBridge
  * @author Skripsi - Optimasi Smart Contract
  * @notice Jembatan vault dengan optimasi statis (gas packing) dan dinamis (Early Warning System).
- * @dev Mengimplementasikan CEI pattern, variable packing, unchecked math, custom errors,
- *      dan integrasi EWS (MonitorMock) menggunakan EIP-1153 transient storage.
+ * @dev Mengimplementasikan CEI pattern (PPT5), storage slot packing, unchecked math,
+ *      custom error handling, dan integrasi EWS (MonitorMock) menggunakan EIP-1153
+ *      transient storage.
  *
  *  Architecture:
  *   - Tier [C]: Static optimizations + Dynamic EWS protection
  *   - UserBalance packed into 32-byte slot (address 20B + uint96 12B = 32B)
  *   - PoolReserves packed into 32-byte slot (uint96 + uint96 = 24B)
- *   - EWS integration: MEV sandwich detection + economic penalty
- *   - Reentrancy protection via EIP-1153 TSTORE/TLOAD (auto-reset per tx)
+ *   - EWS integration: on-chain sandwich attack detection + economic penalty (CAP 100% amount)
+ *   - Reentrancy protection via EIP-1153 TSTORE/TLOAD (auto-reset per tx) +
+ *     checkAnomaly() yang membaca callDepth (>= 2 → blokir panggilan nested)
+ *   - Bridge didaftarkan ke MonitorMock (registerRecorder) oleh admin saat deployment,
+ *     sehingga hanya bridge ini yang bisa menulis record deteksi
  */
 contract VictimBridge {
     // CUSTOM ERRORS (Hemat ~50 gas dibanding require + string)
@@ -109,10 +113,9 @@ contract VictimBridge {
         // 1. CHECKS & WARNING SYSTEM ENTER
         monitor.enterCall();
 
-        UserBalance storage u = userBalances[msg.sender];
-        if (u.balance < amount) revert InsufficientBalance();
-
-        // Evaluasi ancaman keamanan secara dinamis
+        // Evaluasi ancaman keamanan secara dinamis — checkAnomaly membaca callDepth
+        // dari transient storage: depth >= 2 berarti panggilan ini nested (reentrancy)
+        // dan harus diblokir SEBELUM state apapun dievaluasi.
         // checkAnomaly returns: (mustRevert, anomalyScore)
         (bool mustRevert, uint256 anomalyScore) = monitor.checkAnomaly(msg.sender, amount, 1);
         if (mustRevert) {
@@ -120,6 +123,9 @@ contract VictimBridge {
             emit AttackPrevented("REENTRANCY_ATTACK", msg.sender);
             revert BridgeSecurityBlocked("REENTRANCY");
         }
+
+        UserBalance storage u = userBalances[msg.sender];
+        if (u.balance < amount) revert InsufficientBalance();
 
         // Terapkan penalti ekonomi jika terdeteksi aktivitas mencurigakan
         uint96 penalty = 0;
@@ -135,11 +141,14 @@ contract VictimBridge {
             u.balance -= amount; // Kurangi total saldo asli
         }
 
-        // 3. INTERACTIONS (Kurangi call depth dan lakukan transfer)
-        monitor.exitCall();
-
+        // 3. INTERACTIONS (lakukan transfer dulu, baru kurangi call depth)
+        //    exitCall dipindahkan KE SETELAH transfer agar selama jendela transfer
+        //    (saat kontrak penerima bisa re-enter) callDepth tetap 1 — sehingga
+        //    panggilan nested terdeteksi checkAnomaly (depth >= 2) dan diblokir.
         (bool success, ) = msg.sender.call{value: netAmount}("");
         if (!success) revert TransferFailed();
+
+        monitor.exitCall();
 
         emit Withdraw(msg.sender, amount, penalty, netAmount, u.balance);
     }
@@ -152,11 +161,17 @@ contract VictimBridge {
         uint96 amountIn = uint96(msg.value);
         if (amountIn == 0) revert ZeroAmount();
 
+        // Guard reentrancy: naikkan call depth dulu (konsisten dengan withdraw),
+        // sehingga panggilan swap nested selama jendela transfer withdraw lain
+        // terdeteksi checkAnomaly (depth >= 2) dan diblokir.
+        monitor.enterCall();
+
         // Deteksi anomali MEV sandwich SEBELUM record (agar last tx adalah frontrun)
         (bool mustRevert, uint256 anomalyScore) = monitor.checkAnomaly(msg.sender, amountIn, 1);
         if (mustRevert) {
-            emit AttackPrevented("MEV_SANDWICH", msg.sender);
-            revert BridgeSecurityBlocked("MEV_SANDWICH");
+            monitor.exitCall();
+            emit AttackPrevented("REENTRANCY_ATTACK", msg.sender);
+            revert BridgeSecurityBlocked("REENTRANCY");
         }
 
         // Auto-record ke EWS (type 1 = victim transaction) - SETELAH deteksi
@@ -182,6 +197,8 @@ contract VictimBridge {
             reserves.ethReserve = r.ethReserve + amountIn;
             reserves.tokenReserve = r.tokenReserve - amountOut;
         }
+
+        monitor.exitCall();
 
         emit Swap(msg.sender, amountIn, amountOut, reserves.ethReserve, reserves.tokenReserve);
     }

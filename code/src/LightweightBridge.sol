@@ -4,7 +4,7 @@ pragma solidity ^0.8.28;
 /**
  * @title LightweightBridge
  * @author Skripsi - Optimasi Smart Contract
- * @notice Jembatan vault dengan keamanan Tier D: CEI + EIP-1153 inline + single-slot MEV + inline penalty.
+ * @notice Jembatan vault dengan keamanan Tier D: CEI + EIP-1153 inline + single-slot sandwich detection + inline penalty.
  * @dev Tier D mengimplementasikan semua fitur keamanan Tier C (VictimBridge) tapi di-inline
  *      ke dalam satu kontrak tanpa external calls ke MonitorMock.
  *
@@ -12,16 +12,16 @@ pragma solidity ^0.8.28;
  *   - Tier [D]: Static optimizations + Dynamic inline protection
  *   - UserBalance packed into 32-byte slot (address 20B + uint96 12B = 32B)
  *   - PoolReserves packed into 32-byte slot (uint96 + uint96 = 24B)
- *   - EIP-1153 TSTORE/TLOAD inline (reentrancy guard, ~200 gas)
- *   - Single-slot MEV detection (replaces dynamic array, ~5,000 gas)
- *   - Inline economic penalty (pure math, ~300 gas)
- *   - Emergency pause via SSTORE (~100 gas)
+ *   - EIP-1153 TSTORE/TLOAD inline (transient-storage reentrancy guard, ~200 gas)
+ *   - Single-slot on-chain sandwich detection (replaces dynamic array, ~5,000 gas)
+ *   - Inline economic penalty / incentive-based deterrence (pure math, ~300 gas)
+ *   - Emergency pause (circuit breaker pattern) via SSTORE (~100 gas)
  *
- *  Gas Comparison:
- *   - Tier A (Unoptimized): ~37,765 gas deposit
- *   - Tier B (Static Only):  ~35,643 gas deposit
- *   - Tier D (Lightweight):  ~36,500 gas deposit (Tier B + ~5-20%)
- *   - Tier C (Full Dynamic): ~152,352 gas deposit (4.3x Tier B)
+ *  Gas Comparison (ukur ulang, deposit):
+ *   - Tier A (Unoptimized):  31,307 gas deposit
+ *   - Tier B (Static Only):  31,347 gas deposit (+40 gas vs A)
+ *   - Tier D (Lightweight):  33,027 gas deposit (+5,4% vs B)
+ *   - Tier C (Full Dynamic): 122,549 gas deposit (3,91x B)
  */
 contract LightweightBridge {
     error ZeroAmount();
@@ -60,6 +60,10 @@ contract LightweightBridge {
     address public immutable admin;
     bool public paused;
 
+    // P_DETECT = parameter KALIBRASI (baseline Liu et al. 2024: akurasi 96,73%),
+    // bukan hasil ukur skripsi ini — wajib dikalibrasi ulang pada produksi
+    // (Gogol et al. 2026: flag heuristik rawan false positive).
+    // LAMBDA = multiplier penalti 1,5; penalti di-cap 100% amount (lihat _calculatePenalty).
     uint256 public constant P_DETECT = 9600;
     uint256 public constant LAMBDA = 15000;
 
@@ -113,12 +117,19 @@ contract LightweightBridge {
     /**
      * @dev Mencatat transaksi frontrun (txType=0) oleh monitoring service / relayer.
      *      Digunakan oleh EWS off-chain untuk mendeteksi pola MEV sandwich.
+     *      Dibatasi admin (akun relayer ter-deploy) — pemanggilan permissionless
+     *      memungkinkan pihak luar memalsukan pola anomali (spoofing).
      */
     function recordFrontrun(address attacker, uint256 amount) external {
+        if (msg.sender != admin) revert NotAdmin();
         lastTx = LastTx({sender: attacker, txType: 0});
         lastTxBlock = block.number;
     }
 
+    /**
+     * @dev Penalti ekonomi inline: Penalty = min(amount * LAMBDA * score / 1e8, amount).
+     *      CAP 100% amount — λ×P (mis. 1,5 × 0,96 = 1,44 → 144%) dipotong pada 100%.
+     */
     function _calculatePenalty(uint256 amount, uint256 anomalyScore) private pure returns (uint256) {
         if (anomalyScore == 0) return 0;
         uint256 penalty = (amount * LAMBDA * anomalyScore) / 100000000;

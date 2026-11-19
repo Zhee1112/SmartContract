@@ -25,6 +25,7 @@ contract MEVSimulationTest is Test {
         unopt = new UnoptimizedBridge();
         stat = new BridgeStaticOnly();
         victim = new VictimBridge(address(monitor));
+        monitor.registerRecorder(address(victim));
         light = new LightweightBridge();
 
         attacker = new Attacker(payable(address(unopt)), payable(address(victim)));
@@ -326,6 +327,51 @@ contract MEVSimulationTest is Test {
         vm.prank(alice);
         vm.expectRevert(MonitorMock.NotAdmin.selector);
         monitor.clearRecords();
+    }
+
+    function testMonitorMock_NonAdmin_CannotRecordTransaction() public {
+        // record* permissionless → pemalsuan data deteksi; kini dibatasi
+        vm.prank(alice);
+        vm.expectRevert(MonitorMock.NotAuthorizedRecorder.selector);
+        monitor.recordTransaction(alice, 5 ether, 0);
+    }
+
+    function testMonitorMock_NonAdmin_CannotEnterExit() public {
+        vm.prank(alice);
+        vm.expectRevert(MonitorMock.NotAuthorizedRecorder.selector);
+        monitor.enterCall();
+
+        vm.prank(alice);
+        vm.expectRevert(MonitorMock.NotAuthorizedRecorder.selector);
+        monitor.exitCall();
+    }
+
+    function testMonitorMock_RegisteredRecorderCanWrite() public {
+        monitor.registerRecorder(address(0xBEEF));
+        vm.prank(address(0xBEEF));
+        monitor.recordTransaction(alice, 5 ether, 0);
+        assertEq(monitor.txRecordsLength(), 1, "registered recorder can write");
+    }
+
+    function testMonitorMock_CheckAnomaly_NestedDepth_Blocks() public {
+        monitor.enterCall(); // depth 1 = frame luar (normal)
+        monitor.enterCall(); // depth 2 = frame nested (reentrancy)
+
+        (bool mustRevert, uint256 score) = monitor.checkAnomaly(bob, 2 ether, 1);
+        assertTrue(mustRevert, "depth >= 2 must be blocked");
+        assertEq(score, 0, "no anomaly score on reentrancy block");
+
+        monitor.exitCall();
+        monitor.exitCall();
+        assertEq(monitor.callDepth(), 0, "depth reset after exit");
+    }
+
+    function testMonitorMock_CheckAnomaly_SingleDepth_Allows() public {
+        monitor.enterCall(); // depth 1 = frame normal bridge
+        (bool mustRevert, uint256 score) = monitor.checkAnomaly(bob, 2 ether, 1);
+        assertFalse(mustRevert, "depth 1 is a normal frame");
+        assertEq(score, 0, "no frontrun recorded -> score 0");
+        monitor.exitCall();
     }
 
     // ============================================================

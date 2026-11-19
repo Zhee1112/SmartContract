@@ -20,15 +20,29 @@ contract BridgeWithSSTOREGuard {
     uint256 private _ENTERED = 2;
     uint256 private _status;
 
+    struct PoolReserves {
+        uint96 ethReserve;
+        uint96 tokenReserve;
+    }
+
+    // Likuiditas pool swap (untuk pengujian cakupan guard lintas fungsi
+    // pada IncidentReplayTest — pola turunan Akropolis/Sentiment).
+    PoolReserves public reserves;
+
     event Deposit(address indexed user, uint96 amount);
     event Withdraw(address indexed user, uint96 amount);
+    event Swap(address indexed user, uint96 amountETHIn, uint96 amountTokenOut);
 
     error InsufficientBalance();
     error TransferFailed();
     error ReentrancyGuard();
+    error ZeroAmount();
+    error SlippageTooHigh();
+    error InsufficientLiquidity();
 
     constructor() {
         _status = _NOT_ENTERED;
+        reserves = PoolReserves({ethReserve: 100 ether, tokenReserve: 100000 * 10 ** 18});
     }
 
     modifier nonReentrant() {
@@ -65,6 +79,34 @@ contract BridgeWithSSTOREGuard {
         if (!success) revert TransferFailed();
 
         emit Withdraw(msg.sender, amount);
+    }
+
+    /**
+     * @dev Swap TIDAK dipasangi nonReentrant: fungsi ini tidak melakukan call
+     *      eksternal sehingga bukan vektor reentrancy menurut praktik standar
+     *      (OZ ReentrancyGuard dipasang pada fungsi yang memanggil pihak lain).
+     *      Konsekuensi terukur pada IncidentReplayTest: guard bersifat
+     *      PER-FUNGSI — selama jendela callback withdraw, swap tetap bisa
+     *      dipanggil pada varian ini, berbeda dengan varian kunci bersama
+     *      (TSTORE inline / shared lock) yang mengunci seluruh kontrak.
+     */
+    function swapETHForTokens(uint96 minTokensOut) public payable {
+        uint96 amountIn = uint96(msg.value);
+        if (amountIn == 0) revert ZeroAmount();
+
+        PoolReserves memory r = reserves;
+        uint96 amountOut = uint96(
+            (uint256(r.tokenReserve) * uint256(amountIn)) /
+            (uint256(r.ethReserve) + uint256(amountIn))
+        );
+        if (amountOut < minTokensOut) revert SlippageTooHigh();
+        if (amountOut >= r.tokenReserve) revert InsufficientLiquidity();
+
+        unchecked {
+            reserves = PoolReserves(r.ethReserve + amountIn, r.tokenReserve - amountOut);
+        }
+
+        emit Swap(msg.sender, amountIn, amountOut);
     }
 
     receive() external payable {}
