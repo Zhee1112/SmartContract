@@ -8,6 +8,7 @@ import "../src/VictimBridge.sol";
 import "../src/MonitorMock.sol";
 import "../src/LightweightBridge.sol";
 import "../src/ViewGuardedBridge.sol";
+import "../src/SharedLockBridge.sol";
 import "../src/LockHub.sol";
 import "../src/PeerVault.sol";
 
@@ -27,7 +28,7 @@ struct AttackParams {
  * @dev Penyerang generik untuk REPLAY POLA SERANGAN YANG DITURUNKAN DARI
  *      INSIDEN NYATA (lihat IncidentReplayTest). Satu kontrak melayani semua
  *      pola via `mode`, dan semua tier guard via low-level call (variant 0
- *      memakai ABI uint256, varian 1-3 memakai uint96).
+ *      memakai ABI uint256, varian 1-5 memakai uint96).
  *
  * Mode:
  *   1 M_SINGLE      — reenter withdraw (The DAO 2016: bubble; Cream 2021: swallow)
@@ -239,15 +240,20 @@ contract ReplayAttacker {
         bytes memory data;
         if (variant == 0) {
             data = abi.encodeWithSignature("balances(address)", address(this));
+        } else if (variant == 5) {
+            // View-guarded bridge: satu-satunya getter yang dijaga kunci
+            data = abi.encodeWithSignature("balanceOf(address)", address(this));
         } else {
             data = abi.encodeWithSignature("userBalances(address)", address(this));
         }
 
         (bool ok, bytes memory ret) = target.staticcall(data);
-        if (!ok) return; // view gagal → observeOk tetap false
+        if (!ok) return; // view gagal (ViewLocked) → observeOk tetap false
         observeOk = true;
         if (variant == 0) {
             observed = abi.decode(ret, (uint256));
+        } else if (variant == 5) {
+            observed = abi.decode(ret, (uint96));
         } else {
             (, uint96 b) = abi.decode(ret, (address, uint96));
             observed = b;
@@ -567,6 +573,52 @@ contract IncidentReplayTest is Test {
     }
 
     // =========================================================
+    // VARIAN GUARD 4/5 — penutup kelas yang lolos keempat tier
+    // (pembanding lintas kontrak/read-only; saran Bagian 6.4.2)
+    // =========================================================
+    function test_Incident06_SharedLockHub_ClosesCrossContract() public {
+        _logHeader("06 Lendf.me (2020) + LockHub", "lintas kontrak");
+        R memory r = _runScenario(6, 4);
+        _logRow(6, 4, r);
+        // Bridge memegang kunci BERSAMA selama callback → peer.withdraw
+        // (juga anggota hub) ditolak AlreadyLocked sebelum transfer pertama.
+        assertFalse(r.peerWdOk, "peer.withdraw DITOLAK kunci bersama");
+        assertLe(r.peerDrained, int256(0), "peer tidak mengalami kerugian");
+        assertEq(r.peerCredit, 1 ether, "kredit peer = setoran penyerang saja");
+        assertLe(r.profit, int256(0), "penyerang tanpa keuntungan");
+        assertEq(r.bridgeAfter, r.preBalance + 10 ether, "dana korban utuh");
+    }
+
+    function test_Incident07_SharedLockHub_ClosesCrossContractHook() public {
+        _logHeader("07 Orbit Bridge (2022) + LockHub", "lintas kontrak");
+        R memory r = _runScenario(7, 4);
+        _logRow(7, 4, r);
+        // Hook deposit benign tetap diizinkan (guard mengekstrak nilai, bukan
+        // memblokir semua panggilan); withdraw peer yang menguras DITOLAK.
+        assertTrue(r.peerDepOk, "hook deposit benign tetap lolos");
+        assertFalse(r.peerWdOk, "peer.withdraw DITOLAK kunci bersama");
+        assertLe(r.peerDrained, int256(0), "peer tidak mengalami kerugian");
+        assertLe(r.profit, int256(0), "penyerang tanpa keuntungan");
+        assertEq(r.bridgeAfter, r.preBalance + 10 ether, "dana korban utuh");
+    }
+
+    function test_Incident08_ViewGuard_BlocksReadOnlyObservation() public {
+        _logHeader("08 Curve/Vyper (2023) + view-guard", "read-only");
+        R memory r = _runScenario(8, 5);
+        _logRow(8, 5, r);
+        console.log(
+            string.concat("   observed=", vm.toString(r.observed), " fresh=", vm.toString(r.fresh))
+        );
+        // View-guard: seluruh bacaan view REVERT selama kunci dipegang →
+        // tidak ada nilai (basi maupun segar) yang bisa diamati pada jendela
+        // callback; kontrak dependen menerima revert, bukan angka basi.
+        assertFalse(r.observeOk, "observasi view DITOLAK (ViewLocked)");
+        assertFalse(r.syncOk, "kontrak dependen tidak menerima nilai apa pun");
+        assertEq(r.peerCredit, 0, "peer tidak terkredit dari bacaan selama callback");
+        assertLe(r.profit, int256(0), "tanpa keuntungan moneter");
+    }
+
+    // =========================================================
     // MATRIKS RINGKAS — 8 insiden x 4 tier (sumber angka BAB4; 32 sel)
     // =========================================================
     function test_Matrix_8Insiden_x_4Tier() public {
@@ -632,6 +684,7 @@ contract IncidentReplayTest is Test {
         internal
         returns (address payable bridge, PeerVault peer)
     {
+        LockHub hub; // hanya terisi pada varian 4/5
         if (v == 0) {
             bridge = payable(address(new UnoptimizedBridge()));
         } else if (v == 1) {
@@ -640,12 +693,28 @@ contract IncidentReplayTest is Test {
             MonitorMock monitor = new MonitorMock();
             bridge = payable(address(new VictimBridge(address(monitor))));
             monitor.registerRecorder(bridge);
-        } else {
+        } else if (v == 3) {
             bridge = payable(address(new LightweightBridge()));
+        } else {
+            // Varian guard 4 (SharedLockBridge) / 5 (ViewGuardedBridge):
+            // kunci TSTORE BERSAMA lewat LockHub — bridge dan peer sama-sama
+            // anggota hub, sehingga kunci menyeberang kontrak (penutup baris
+            // 06/07; varian 5 menambah view-guard untuk baris 08 — BAB 6.4.2).
+            hub = new LockHub();
+            if (v == 4) {
+                bridge = payable(address(new SharedLockBridge(address(hub))));
+            } else {
+                bridge = payable(address(new ViewGuardedBridge(address(hub))));
+            }
         }
 
         peer = new PeerVault();
         peer.setBridge(bridge, v);
+        if (address(hub) != address(0)) {
+            hub.addMember(bridge);
+            peer.setHub(address(hub));
+            hub.addMember(address(peer));
+        }
     }
 
     /// @dev Likuiditas korban: 10 ETH (2 pengguna x 5 ETH).
@@ -714,9 +783,14 @@ contract IncidentReplayTest is Test {
         } else if (v == 2) {
             (, uint96 bal) = VictimBridge(b).userBalances(who);
             return bal;
-        } else {
+        } else if (v == 3) {
             (, uint96 bal) = LightweightBridge(b).userBalances(who);
             return bal;
+        } else if (v == 4) {
+            (, uint96 bal) = SharedLockBridge(b).userBalances(who);
+            return bal;
+        } else {
+            return ViewGuardedBridge(b).balanceOf(who);
         }
     }
 
@@ -745,7 +819,9 @@ contract IncidentReplayTest is Test {
         if (v == 0) return "Tier A Baseline";
         if (v == 1) return "Tier B CEI";
         if (v == 2) return "Tier C EWS-monitor";
-        return "Tier D TSTORE-inline";
+        if (v == 3) return "Tier D TSTORE-inline";
+        if (v == 4) return "Varian 4 SharedLock";
+        return "Varian 5 ViewGuard";
     }
 
     function _status(uint8 inc, R memory r) internal pure returns (string memory) {

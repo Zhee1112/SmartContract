@@ -20,7 +20,10 @@ import "../src/MonitorMock.sol";
  *        PROBE|OP|<tier>|<op>|<gas>|<newSlots>|<updSlots>|<extraWrites>|<reads>
  *      Gas diukur tanpa perekaman (gasleft); jumlah slot dihitung pada
  *      pengulangan skenario yang sama DENGAN perekaman state diff.
- *      Skrip tools/glamsterdam_projection.py membaca keluaran ini.
+ *      Skrip tools/glamsterdam_projection.py --check membaca keluaran ini
+ *      (baris PROBE| dan GAS|DEPLOY) dan menggagalkan diri bila jumlah slot
+ *      menyimpang dari baseline; gas resmi diambil dari CostAnalysisTest
+ *      dan MultiContractTest (konteks pengukuran berbeda dari probe).
  */
 contract GlamsterdamProjectionTest is Test {
     MonitorMock public monitor;
