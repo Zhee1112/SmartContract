@@ -10,15 +10,20 @@ import "forge-std/Test.sol";
  *      mematahkan keraguan reviewer soal "benchmark sintetis".
  *
  *  Jalur (profile `fork`, terpisah dari suite default agar `forge test`
- *  tetap 243/16):
+ *  tetap 246/16):
  *      FOUNDRY_PROFILE=fork forge test
  *      (opsional: set env FORK_RPC_URL=<rpc lain>)
  *
  *  Label jujur:
  *   - "fork lokal" = EVM lokal dengan state mainnet pada blok TERKINI saat
  *     pengukuran (snapshot konteks di-log: blok, timestamp, basefee).
- *     publicnode menolak permintaan blok historis tanpa token, sehingga
- *     fork blok pra-insiden (2020/2021) di luar cakupan metode gratis ini.
+ *     publicnode menolak permintaan blok historis tanpa token, TETAPI fork
+ *     blok HISTORIS kini tersedia lewat RPC archive publik gratis yang sudah
+ *     diverifikasi (eth-mainnet.public.blastapi.io / arbitrum-one.
+ *     public.blastapi.io / rpc.fantom.network) — jalankan lengkap 8 blok
+ *     insiden: scripts/replay_blok_insiden.ps1 (14/14 tes + 32 sel identik
+ *     dengan run lokal, dengan assert timestamp blok, chainid, dan
+ *     provenance korban per blok).
  *   - Provenance: ketiga protokol pada folder "Reentrancy Attack" dataset
  *     Qian et al. (2023, arXiv:2309.02391; github.com/Messi-Q/DeFi-Protocol)
  *     diverifikasi bytecode-nya pada blok snapshot — bukti kontrak benar-
@@ -26,6 +31,8 @@ import "forge-std/Test.sol";
  *   - Dinamika pertahanan (matriks 32 sel) divalidasi di fork lewat perintah
  *     terpisah tanpa duplikasi kode:
  *       forge test --fork-url <rpc> --match-contract IncidentReplayTest -vv
+ *     (untuk jalur blok insiden: tambah --fork-block-number <blok> —
+ *      lihat scripts/replay_blok_insiden.ps1)
  *
  *  Alamat diverifikasi dari sumber sekunder tepercaya (bukan tebakan),
  *  masing-masing dicek eth_getCode != kosong sebelum dikodekan:

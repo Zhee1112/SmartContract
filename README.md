@@ -96,12 +96,13 @@ code/
     Attacker.sol              -> Reentrancy attack simulator
     BridgeWithSSTOREGuard.sol -> SSTORE-based guard (untuk perbandingan gas)
 
-  test/                        -> 225 test dalam 14 suite
+  test/                        -> 246 test dalam 16 suite
     TierComparisonTest.t.sol       -> 50 test: paritas fungsional 4 tier (state, event, akses)
     EdgeCaseTest.t.sol             -> 41 test: amount nol, overflow, otorisasi, slippage
-    MEVSimulationTest.t.sol        -> 25 test: sandwich attack & deteksi frontrun
+    MEVSimulationTest.t.sol        -> 30 test: sandwich attack & deteksi frontrun
     EconomicDeterrenceTest.t.sol   -> 25 test: ROI penyerang, formula penalti
     VictimBridgeSecurityTest.t.sol -> 23 test: reentrancy & pause/unpause Tier C/D
+    IncidentReplayTest.t.sol       -> 14 test: replay 8 insiden x 4 tier (32 sel; jalur fork di blok insiden)
     MultiContractTest.t.sol        -> 14 test: benchmark gas & serangan per tier
     CaseStudyRealWorld.t.sol       -> 9 test: The DAO 2016, cross-function, Li.Fi
     CostAnalysisTest.t.sol         -> 9 test: gas per fitur, sensitivitas harga gas
@@ -110,6 +111,7 @@ code/
     SecurityComparisonTest.t.sol   -> 6 test: matriks gas vs keamanan
     GasStatsTest.t.sol             -> 3 test: statistik gas 100 sampel/operasi
     InvariantTest.t.sol            -> 4 test: 3 invariant x 128.000 calls + guard
+    GlamsterdamProjectionTest.t.sol -> 2 test: probe deploy/operasi (profil terpisah: fork, 2 test)
     OZGuardComparison.t.sol        -> 1 test: gas guard OZ (SSTORE) vs EIP-1153
 
   script/
@@ -119,9 +121,10 @@ code/
     dynamic_submission_engine.py -> Dynamic Rollup Submission Engine (Blob vs Calldata)
     generate_dashboard.py        -> Generator dashboard PNG/JSON
     tier_analysis.py             -> Analisis perbandingan tier
+    replay_blok_insiden.ps1      -> Replay 8 insiden di blok insiden (RPC archive, 14/14 per blok)
 
   backend/                 -> API Express (auth + simulasi)
-  frontend/                -> Dashboard web (index.html, login.html, results.html)
+  frontend/                -> Demo web trader (trader.html, css/trader.css, js/trader.js)
   index.html               -> Dashboard statis versi lama
   lib/forge-std/           -> Dependensi Forge (git submodule)
   broadcast/               -> Riwayat deploy

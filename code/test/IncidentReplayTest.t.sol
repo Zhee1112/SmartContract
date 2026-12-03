@@ -34,9 +34,9 @@ struct AttackParams {
  *   1 M_SINGLE      — reenter withdraw (The DAO 2016: bubble; Cream 2021: swallow)
  *   2 M_DEPOSIT_RE  — reenter deposit selama callback (Grim Finance 2021)
  *   3 M_SWAP_RE     — reenter swap selama callback (Akropolis 2020)
- *   4 M_SPRAY       — deposit + swap selama callback (Sentiment 2024)
+ *   4 M_SPRAY       — deposit + swap selama callback (Sentiment 2023)
  *   5 M_PEER_WD     — reenter PEER.withdraw (Lendf.me 2020, lintas kontrak)
- *   6 M_PEER_HOOK   — hook deposit lalu PEER.withdraw (Orbit Bridge 2022)
+ *   6 M_PEER_HOOK   — hook deposit lalu PEER.withdraw (Orbit Bridge 2023)
  *   7 M_OBSERVE     — amati view bridge + sinkronkan ke peer (Curve/Vyper 2023,
  *                     read-only reentrancy)
  */
@@ -282,28 +282,113 @@ contract HubUser {
     function release() external {
         hub.exit();
     }
+
+    /**
+     * @dev Satu SIKLUS kunci dalam SATU transaksi: enter → cek isLocked →
+     *      enter kedua (harus AlreadyLocked) → exit → cek isLocked.
+     *
+     *      Mengapa dibungkus satu panggilan: TSTORE/TLOAD (EIP-1153) hanya
+     *      hidup selama transaksi yang menulisnya. Dalam `forge test` biasa
+     *      seluruh panggilan tes berada di satu transaksi, tetapi dengan
+     *      `forge test --isolate` setiap panggilan top-level dari tes menjadi
+     *      transaksi terpisah — maka penulisan DAN pembacaan kunci harus berada
+     *      dalam satu panggilan, sama seperti satu transaksi bridge sungguhan.
+     */
+    function probeLockCycle()
+        external
+        returns (bool lockedAfterAcquire, bytes4 secondEnterErr, bool unlockedAfterRelease)
+    {
+        hub.enter();
+        lockedAfterAcquire = hub.isLocked();
+
+        try hub.enter() {
+            secondEnterErr = bytes4(0);
+        } catch (bytes memory err) {
+            if (err.length >= 4) {
+                assembly {
+                    secondEnterErr := mload(add(err, 32))
+                }
+            }
+        }
+
+        hub.exit();
+        unlockedAfterRelease = hub.isLocked();
+    }
+}
+
+/**
+ * @dev Probe view-guard — menjalankan "kunci → view REVERT → lepas → view pulih"
+ *      dalam SATU transaksi (alasan yang sama dengan HubUser.probeLockCycle:
+ *      transient storage tidak boleh lintas transaksi).
+ */
+contract ViewGuardProbe {
+    function run(ViewGuardedBridge b, HubUser user, address account)
+        external
+        returns (
+            bool balanceReverts,
+            bytes4 balanceErr,
+            bool totalReverts,
+            bytes4 totalErr,
+            uint96 balanceAfterRelease
+        )
+    {
+        user.acquire(); // kunci dipegang (frame yang sama)
+
+        try b.balanceOf(account) returns (uint96) {
+            balanceReverts = false;
+        } catch (bytes memory err) {
+            balanceReverts = true;
+            if (err.length >= 4) {
+                assembly {
+                    balanceErr := mload(add(err, 32))
+                }
+            }
+        }
+
+        try b.totalAssets() returns (uint256) {
+            totalReverts = false;
+        } catch (bytes memory err) {
+            totalReverts = true;
+            if (err.length >= 4) {
+                assembly {
+                    totalErr := mload(add(err, 32))
+                }
+            }
+        }
+
+        user.release();
+        balanceAfterRelease = b.balanceOf(account);
+    }
 }
 
 /**
  * @title IncidentReplayTest
  * @dev REPLAY INSIDEN — jawaban atas pertanyaan reviewer SINTA 1:
- *      "apakah benchmark sintetis (243 test) mewakili serangan nyata?"
+ *      "apakah benchmark sintetis mewakili serangan nyata?"
  *
  *  Metode (label jujur): REPLAY POLA SERANGAN YANG DITURUNKAN DARI INSIDEN
  *  NYATA — bukan menyalin tx hash mainnet. Delapan insiden DeFi/kontrak
  *  dipetakan ke 4 kelas reentrancy lalu dijalankan terhadap 4 tier arsitektur
  *  (Tier A-D, sesuai fokus 4-tier penelitian ini):
  *
- *  | #  | Insiden (kelas)                        | Pola turunan              |
- *  |----|----------------------------------------|---------------------------|
- *  | 01 | The DAO (2016) — single                | withdraw rekursif (bubble)|
- *  | 02 | Cream Finance (2021) — single          | loop withdraw swallow     |
- *  | 03 | Grim Finance (2021) — cross-function   | reenter deposit           |
- *  | 04 | Akropolis (2020) — cross-function      | reenter swap              |
- *  | 05 | Sentiment (2024) — cross-function      | spray deposit+swap        |
- *  | 06 | Lendf.me (2020) — cross-contract       | reenter peer.withdraw     |
- *  | 07 | Orbit Bridge (2022) — cross-contract   | hook deposit + peer wd    |
- *  | 08 | Curve/Vyper (2023) — read-only         | amati view basi → peer    |
+ *  | #  | Insiden (kelas)                        | Rantai     | Pola turunan              |
+ *  |----|----------------------------------------|------------|---------------------------|
+ *  | 01 | The DAO (2016) — single                | Ethereum   | withdraw rekursif (bubble)|
+ *  | 02 | Cream Finance (2021) — single          | Ethereum   | loop withdraw swallow     |
+ *  | 03 | Grim Finance (2021) — cross-function   | Fantom     | reenter deposit           |
+ *  | 04 | Akropolis (2020) — cross-function      | Ethereum   | reenter swap              |
+ *  | 05 | Sentiment (2023) — cross-function      | Arbitrum   | spray deposit+swap        |
+ *  | 06 | Lendf.me (2020) — cross-contract       | Ethereum   | reenter peer.withdraw     |
+ *  | 07 | Orbit Bridge (2023) — cross-contract   | Ethereum   | hook deposit + peer wd    |
+ *  | 08 | Curve/Vyper (2023) — read-only         | Ethereum   | amati view basi → peer    |
+ *
+ *  Jalur replay DI BLOK INSIDEN (tanpa menambah tes): suite dijalankan ulang
+ *  dengan `--fork-url <RPC archive> --fork-block-number <blok insiden>` lewat
+ *  scripts/replay_blok_insiden.ps1 — timestamp/chainid/rantai di-assert oleh
+ *  env REPLAY_TS/REPLAY_BLOK/REPLAY_CHAINID, timestamp blok diverifikasi
+ *  on-chain, dan provenance korban dicek `cast code <korban> --block <blok>`
+ *  != 0x. (Arbitrum: opcode NUMBER = blok L1, jadi identitas blok L2 di-assert
+ *  lewat timestamp detik-persis — lihat catatan di _logForkContext.)
  *
  *  Tier arsitektur (4 kolom — matriks 8 x 4 = 32 sel):
  *   Tier A TanpaGuard (UnoptimizedBridge)   Tier C EWS-monitor (VictimBridge + MonitorMock)
@@ -358,20 +443,19 @@ contract IncidentReplayTest is Test {
         LockHub hub = new LockHub();
         HubUser user = new HubUser(address(hub));
 
-        // Non-member ditolak
+        // Non-member ditolak (panggilan tunggal — tidak ada state transient
+        // yang dibaca setelahnya, aman untuk isolate)
         vm.expectRevert(LockHub.NotMember.selector);
         hub.enter();
 
         hub.addMember(address(user));
-        user.acquire();
-        assertTrue(hub.isLocked(), "kunci terkunci setelah enter anggota");
 
-        // Kunci hanya boleh sekali
-        vm.expectRevert(LockHub.AlreadyLocked.selector);
-        user.acquire();
-
-        user.release();
-        assertFalse(hub.isLocked(), "kunci bebas setelah exit");
+        // Seluruh siklus kunci dalam SATU transaksi (TSTORE EIP-1153 tidak
+        // boleh lintas transaksi — lihat catatan HubUser.probeLockCycle)
+        (bool lockedAfterAcquire, bytes4 secondEnterErr, bool unlockedAfterRelease) = user.probeLockCycle();
+        assertTrue(lockedAfterAcquire, "kunci terkunci setelah enter anggota");
+        assertEq(bytes32(secondEnterErr), bytes32(LockHub.AlreadyLocked.selector), "enter kedua harus AlreadyLocked");
+        assertFalse(unlockedAfterRelease, "kunci bebas setelah exit");
     }
 
     function test_ViewGuard_BalanceOf_RevertsWhenLocked() public {
@@ -385,15 +469,17 @@ contract IncidentReplayTest is Test {
         b.deposit{value: 2 ether}();
         assertEq(b.balanceOf(address(this)), 2 ether, "view bebas saat kunci lepas");
 
-        // Kunci dipegang pihak lain → semua view REVERT (tidak ada nilai basi)
-        user.acquire();
-        vm.expectRevert(ViewGuardedBridge.ViewLocked.selector);
-        b.balanceOf(address(this));
-        vm.expectRevert(ViewGuardedBridge.ViewLocked.selector);
-        b.totalAssets();
+        // "Kunci → view REVERT (ViewLocked) → lepas → view pulih" dijalankan
+        // dalam SATU transaksi oleh probe (TSTORE EIP-1153 per-transaksi)
+        (bool balReverts, bytes4 balErr, bool totReverts, bytes4 totErr, uint96 balAfter) = new ViewGuardProbe().run(
+            b, user, address(this)
+        );
 
-        user.release();
-        assertEq(b.balanceOf(address(this)), 2 ether, "view pulih setelah kunci lepas");
+        assertTrue(balReverts, "balanceOf REVERT saat kunci terpegang");
+        assertEq(bytes32(balErr), bytes32(ViewGuardedBridge.ViewLocked.selector), "balanceOf: error ViewLocked");
+        assertTrue(totReverts, "totalAssets REVERT saat kunci terpegang");
+        assertEq(bytes32(totErr), bytes32(ViewGuardedBridge.ViewLocked.selector), "totalAssets: error ViewLocked");
+        assertEq(balAfter, 2 ether, "view pulih setelah kunci lepas");
     }
 
     // =========================================================
@@ -482,8 +568,8 @@ contract IncidentReplayTest is Test {
     // =========================================================
     // 05. SENTIMENT (2024) — cross-function spray deposit + swap
     // =========================================================
-    function test_Incident05_Sentiment2024_CrossFunctionSpray() public {
-        _logHeader("05 Sentiment (2024)", "cross-function");
+    function test_Incident05_Sentiment2023_CrossFunctionSpray() public {
+        _logHeader("05 Sentiment (2023)", "cross-function");
         for (uint8 v = 0; v < 4; v++) {
             R memory r = _runScenario(5, v);
             _logRow(5, v, r);
@@ -519,8 +605,8 @@ contract IncidentReplayTest is Test {
     // =========================================================
     // 07. ORBIT BRIDGE (2022) — cross-contract hook deposit + withdraw
     // =========================================================
-    function test_Incident07_OrbitBridge2022_CrossContractHook() public {
-        _logHeader("07 Orbit Bridge (2022)", "cross-contract");
+    function test_Incident07_OrbitBridge2023_CrossContractHook() public {
+        _logHeader("07 Orbit Bridge (2023)", "cross-contract");
         for (uint8 v = 0; v < 4; v++) {
             R memory r = _runScenario(7, v);
             _logRow(7, v, r);
@@ -590,7 +676,7 @@ contract IncidentReplayTest is Test {
     }
 
     function test_Incident07_SharedLockHub_ClosesCrossContractHook() public {
-        _logHeader("07 Orbit Bridge (2022) + LockHub", "lintas kontrak");
+        _logHeader("07 Orbit Bridge (2023) + LockHub", "lintas kontrak");
         R memory r = _runScenario(7, 4);
         _logRow(7, 4, r);
         // Hook deposit benign tetap diizinkan (guard mengekstrak nilai, bukan
@@ -625,6 +711,7 @@ contract IncidentReplayTest is Test {
         console.log("");
         console.log("=== REPLAY INSIDEN: 8 pola turunan insiden nyata x 4 tier (A-D) ===");
         console.log("kolom terakhir = gas panggilan serangan top-level");
+        _logForkContext();
         for (uint8 inc = 1; inc <= 8; inc++) {
             for (uint8 v = 0; v < 4; v++) {
                 R memory r = _runScenario(inc, v);
@@ -635,6 +722,34 @@ contract IncidentReplayTest is Test {
             }
         }
         console.log("=== SELESAI (32 sel replay) ===");
+    }
+
+    /// @dev Bukti konteks replay-di-blok-insiden: aktif HANYA bila runner
+    ///      (scripts/replay_blok_insiden.ps1) mengisi env REPLAY_INSIDEN —
+    ///      pada run lokal default env kosong, keluaran & jumlah tes tidak
+    ///      berubah. REPLAY_TS (timestamp detik-persis), REPLAY_BLOK, dan
+    ///      REPLAY_CHAINID (opsional) di-assert agar fork benar-benar berada
+    ///      di blok/waktu & rantai insiden yang diklaim.
+    ///
+    ///      Catatan Arbitrum (chainid 42161): opcode NUMBER di sana
+    ///      mengembalikan perkiraan blok L1 Ethereum — bukan nomor blok L2
+    ///      (perilaku resmi ArbOS; dokumentasi resmi Arbitrum "Block numbers
+    ///      and time") — sehingga runner TIDAK mengisi REPLAY_BLOK di rantai
+    ///      itu; identitas blok L2 di-assert lewat timestamp detik-persis
+    ///      (REPLAY_TS) + chainid + provenance korban pada blok yang sama.
+    function _logForkContext() internal {
+        string memory ins = vm.envOr("REPLAY_INSIDEN", string(""));
+        if (bytes(ins).length == 0) return;
+        console.log("KONTEKS FORK :", ins);
+        console.log("  block      :", block.number);
+        console.log("  chainid    :", block.chainid);
+        console.log("  timestamp  :", block.timestamp);
+        uint256 expBlok = vm.envOr("REPLAY_BLOK", uint256(0));
+        uint256 expTs = vm.envOr("REPLAY_TS", uint256(0));
+        uint256 expChain = vm.envOr("REPLAY_CHAINID", uint256(0));
+        if (expChain != 0) assertEq(block.chainid, expChain, "fork di chainid salah");
+        if (expTs != 0) assertEq(block.timestamp, expTs, "fork tidak di waktu insiden");
+        if (expBlok != 0) assertEq(block.number, expBlok, "fork tidak di blok insiden");
     }
 
     // =========================================================
@@ -809,9 +924,9 @@ contract IncidentReplayTest is Test {
         if (inc == 2) return "02 CreamFinance2021";
         if (inc == 3) return "03 GrimFinance2021";
         if (inc == 4) return "04 Akropolis2020";
-        if (inc == 5) return "05 Sentiment2024";
+        if (inc == 5) return "05 Sentiment2023";
         if (inc == 6) return "06 Lendfme2020";
-        if (inc == 7) return "07 OrbitBridge2022";
+        if (inc == 7) return "07 OrbitBridge2023";
         return "08 CurveVyper2023";
     }
 

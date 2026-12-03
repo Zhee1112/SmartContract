@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>TierSwap — Demo Trader 4-Tier (Skripsi EIP-1153)</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/trader.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">T</div>
+    <div><b>TierSwap</b><small>Terminal demo · biaya keamanan 4-tier EIP-1153</small></div>
+  </div>
+  <div class="ticks">
+    <div class="tick"><div class="k">ETH / USDT</div><div class="v" id="tkEth">—</div></div>
+    <div class="tick"><div class="k">Gas price</div><div class="v" id="tkGwei">—</div></div>
+    <div class="tick"><div class="k">Blok</div><div class="v" id="tkBlk">—</div></div>
+    <div class="tick"><div class="k">Mode Gwei</div><div class="v"><span class="mode snapshot" id="tkMode">memuat</span></div></div>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="grid">
+
+  <!-- ================= KOLOM KIRI ================= -->
+  <div class="col">
+
+    <!-- CHART -->
+    <section class="panel">
+      <div class="phead">
+        <div class="ptitle">ETH/USDT · candle nyata</div>
+        <div class="tfrow" id="tfBtns">
+          <button data-tf="1m">1m</button>
+          <button data-tf="5m">5m</button>
+          <button data-tf="15m">15m</button>
+          <button data-tf="1h" class="on">1h</button>
+          <button data-tf="4h">4h</button>
+          <button data-tf="1d">1d</button>
+          <span class="badge load" id="srcBadge">memuat</span>
+        </div>
+      </div>
+      <div class="pxrow">
+        <div class="pxbig" id="pxBig">—</div>
+        <div class="pxchg pos" id="pxChg">—</div>
+        <div class="pxstats">
+          <div><span id="kHigh">Tertinggi (24j)</span><b id="stHigh">—</b></div>
+          <div><span id="kLow">Terendah (24j)</span><b id="stLow">—</b></div>
+          <div><span id="kVol">Volume (24j)</span><b id="stVol">—</b></div>
+          <div><span>Pembaruan</span><b id="stTime">—</b></div>
+        </div>
+      </div>
+      <div class="chartwrap">
+        <canvas id="chart"></canvas>
+        <div class="tip" id="tip"></div>
+      </div>
+    </section>
+
+    <!-- GWEI -->
+    <section class="panel">
+      <div class="phead">
+        <div class="ptitle">Gas price · EIP-1559 (base fee + tip)</div>
+        <span class="badge load" id="gwBadge">memuat rpc</span>
+      </div>
+      <div class="gwbody">
+        <div class="gwleft">
+          <div class="gwline"><span class="gwbig" id="gwBig">0,55</span><span class="gwunit">Gwei</span></div>
+          <div class="gwsub" id="gwSub">base — · tip — · blok —</div>
+        </div>
+        <div class="gwright">
+          <canvas id="gwSpark"></canvas>
+          <div class="gwcap" id="gwCap">base fee —</div>
+        </div>
+      </div>
+      <div class="gwctrl">
+        <span class="lbl">Atur gwei</span>
+        <input type="range" id="rGw" min="0" max="100" step="0.1" value="40">
+        <output id="oGw">0,55 Gwei</output>
+        <div class="chips" id="gwPresets">
+          <button class="chip on" data-g="0.55">Snapshot 0,55</button>
+          <button class="chip" data-g="1">Sepi 1</button>
+          <button class="chip" data-g="10">Normal 10</button>
+          <button class="chip" data-g="30">Ramai 30</button>
+          <button class="chip" data-g="80">Sangat ramai 80</button>
+          <button class="chip livebtn" id="gwLiveBtn">Ambil nilai live</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASAR TEORI -->
+    <section class="panel">
+      <div class="phead"><div class="ptitle">Dasar perhitungan · gas memengaruhi harga token</div></div>
+      <div class="tbody">
+        <div class="formula"><b>Biaya gas (ETH)</b>   = Gas (unit) × Gwei × 10⁻⁹
+<b>Biaya gas (USD)</b>   = Biaya gas (ETH) × Harga ETH
+<b>Harga akhir token</b> = Total biaya   ÷ Token diterima</div>
+        <p class="tnote"><b>Gas</b> adalah satuan kerja komputasi Ethereum dan dibayar dalam ETH (Buterin, 2014).
+        Harga gas (Gwei) ditentukan pasar: <i>base fee</i> disesuaikan tiap blok (maksimum ±12,5%) mengikuti penuhnya
+        blok, ditambah tip prioritas — sehingga pada jaringan nyata Gwei berfluktuasi terus (Ethereum Foundation, 2024;
+        Park dkk., 2026). Karena gas dibayar per transaksi dan jumlah gas tiap operasi tetap, gas langsung menaikkan
+        biaya perolehan atau menurunkan penerimaan token: pada nominal kecil pengaruhnya besar (bps tinggi), pada
+        nominal besar mengecil. Jumlah gas per operasi sendiri dapat berubah bila spesifikasi menaikkan biayanya
+        (Ethereum Foundation, 2026; Silva &amp; Dietrichs, 2025).</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= KOLOM KANAN ================= -->
+  <div class="col">
+
+    <!-- TIKET -->
+    <section class="panel">
+      <div class="phead">
+        <div class="ptitle">Tiket eksekusi</div>
+        <span class="badge sim">simulasi</span>
+      </div>
+      <div class="tkt">
+        <div class="seg">
+          <button id="sideBuy" class="on buy">Beli ETH</button>
+          <button id="sideSell">Jual ETH</button>
+        </div>
+
+        <div class="ops" id="ops">
+          <button data-op="deposit">Deposit<small>gas setor</small></button>
+          <button data-op="swap" class="on">Swap<small>gas tukar</small></button>
+          <button data-op="withdraw">Withdraw<small>gas tarik</small></button>
+        </div>
+
+        <div>
+          <div class="flabel"><span id="lblAmt">Jumlah bayar</span><span id="lblBal">saldo simulasi 25.000 USDT</span></div>
+          <div class="amtbox">
+            <input type="text" id="amt" value="5000" inputmode="decimal" autocomplete="off">
+            <span class="u" id="amtUnit">USDT</span>
+          </div>
+        </div>
+        <div class="quick" id="quick"></div>
+
+        <div class="kv">
+          <div><span id="k1l">Perkiraan diterima</span><b id="k1v">—</b></div>
+          <div><span>Harga pasar</span><b id="k2v">—</b></div>
+          <div><span id="k3l">Biaya gas (tier terpilih)</span><b id="k3v">—</b></div>
+          <div><span id="k4l">Total bayar (+gas)</span><b id="k4v">—</b></div>
+          <div><span id="k5l">Harga akhir</span><b id="k5v" class="hi">—</b></div>
+          <div><span>Jumlah gas vs pasar</span><b id="k6v">—</b></div>
+        </div>
+
+        <div>
+          <div class="flabel"><span>Pilih tier bridge — angka gas resmi skripsi</span></div>
+          <div class="tiers" id="tiers" style="margin-top:5px"></div>
+        </div>
+
+        <div class="hint" id="hint"></div>
+        <button class="exec" id="exec">Eksekusi swap · tier D</button>
+      </div>
+    </section>
+
+    <!-- LOG -->
+    <section class="panel">
+      <div class="phead">
+        <div class="ptitle">Riwayat simulasi</div>
+        <span class="badge saved">bukan transaksi nyata</span>
+      </div>
+      <div class="logbody" id="histList"><div class="hempty">Belum ada transaksi — klik tombol eksekusi.</div></div>
+    </section>
+  </div>
+</div>
+</div>
+
+<!-- ================= RINGKASAN ================= -->
+<section class="sum" id="summary">
+  <div class="shead">
+    <h2>Ringkasan · total bayar &amp; harga akhir token per tier</h2>
+    <p id="sumMeta">—</p>
+  </div>
+
+  <div class="tblwrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Tier</th>
+          <th class="r">Gas (unit)</th>
+          <th class="r">Gas (ETH)</th>
+          <th class="r">Gas (USD)</th>
+          <th class="r" id="thTotal">Total bayar (USDT)</th>
+          <th class="r">Harga akhir (USDT/ETH)</th>
+          <th class="r">Jumlah gas (bps)</th>
+        </tr>
+      </thead>
+      <tbody id="cmpBody"></tbody>
+    </table>
+  </div>
+
+  <div class="deploy" id="deployStrip"></div>
+  <div class="bars" id="bars"></div>
+  <div class="verdict" id="verdict">—</div>
+</section>
+
+<footer>
+  <b>Sumber angka gas (data primer skripsi — angka resmi, tidak boleh diubah):</b>
+  GasStatsTest &amp; MultiContractTest, Foundry 100 sampel per operasi —
+  Deposit A/B/C/D = 31.307 / 31.347 / 122.549 / 33.027 ·
+  Withdraw = 9.735 / 9.705 / 106.450 / 12.124 ·
+  Swap = 10.593 / 10.539 / 107.388 / 13.443 ·
+  Deploy = 413.860 / 459.158 / 916.520 / 768.336 · Skor keamanan SPG A 0/8, B 2/8, C 8/8, D 8/8.<br>
+  <b>Snapshot resmi skripsi:</b> Etherscan 4 Juni 2026 — 0,55 Gwei, ETH $1.990,46 (dipakai sebagai preset; lihat BAB 4).
+  <b>Gwei live:</b> RPC publik Ethereum (eth_gasPrice + eth_feeHistory, tanpa API key) — berfluktuatif per blok (EIP-1559).
+  <b>Harga &amp; candle:</b> Binance data-api.binance.vision (pasangan ETH/USDT nyata) dengan cadangan data tersimpan offline.<br>
+  <b>Dasar teori:</b> Buterin (2014) [5] · Ethereum Foundation (2024) [11] · Park dkk. (2026) [14] · Ethereum Foundation (2026) [77] · Silva &amp; Dietrichs (2025) [79] — lihat panel "Dasar perhitungan".<br>
+  <b>Disclaimer:</b> Eksekusi, riwayat, dan saldo pada demo ini adalah simulasi — bukan transaksi nyata. Rumus: biaya gas = gas × Gwei × harga ETH (USD).
+</footer>
+
+<script src="js/trader.js"></script>
+</body>
+</html>

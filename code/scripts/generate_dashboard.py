@@ -364,7 +364,7 @@ def build_dashboard_data(hypothesis_test):
                 "Tier D saves 73.0-88.6% gas vs Tier C (deposit/withdraw/swap) with equal 8/8 security",
                 "Tier D deposit costs only 5.4% more gas than Tier B (no security regression)",
                 "Tier C deposit costs 3.71x more than Tier D for similar security",
-                "243/243 tests pass across 16 test suites",
+                "246/246 tests pass across 16 test suites",
             ],
             "eip1153_modification": {
                 "original_usage": "1 function (reentrancy guard, 200 gas)",

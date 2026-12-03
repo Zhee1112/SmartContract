@@ -19,14 +19,27 @@ gas_reports = ["*"]
 #    daripada aturan evm_version=cancun, sehingga gas limit hasil simulasi
 #    lokal Foundry terlalu kecil dan tx gagal dengan error Etherscan:
 #    "contract creation code storage out of gas".
+#
+# CATATAN (isolate, Nov 2026): seluruh suite lulus pada KEDUA mode —
+#   forge test            -> 246/16/0
+#   forge test --isolate  -> 246/16/0
+# Alur yang membaca transient storage (TSTORE/TLOAD EIP-1153) dibungkus satu
+# panggilan (HubUser.probeLockCycle, ViewGuardProbe, MonitorDepthProbe) karena
+# dengan --isolate setiap panggilan top-level tes menjadi transaksi terpisah
+# dan state transient dibuang di akhir transaksi.
 
 # ---- Profile `fork` — validasi dataset Qian et al. pada fork lokal -------
 # Suite terpisah di test-fork/ sehingga `forge test` (default) TETAP 246/16;
 # profile ini mewarisi seluruh setting [profile.default] (solc, cancun, dst).
 # Jalankan : FOUNDRY_PROFILE=fork forge test
 # RPC      : env FORK_RPC_URL (default https://ethereum-rpc.publicnode.com)
-# Catatan  : publicnode HANYA melayani blok terkini — fork blok historis
-#            (pra-insiden) butuh RPC archive bertoken, di luar metode gratis.
+# Catatan  : publicnode menolak permintaan blok HISTORIS (tanpa token).
+#            Fork blok insiden memakai RPC archive publik gratis yang sudah
+#            diverifikasi: eth-mainnet.public.blastapi.io (Ethereum),
+#            arbitrum-one.public.blastapi.io (Arbitrum), rpc.fantom.network
+#            (Fantom). Jalankan lengkap 8 blok: scripts/replay_blok_insiden.ps1
+#            (verifikasi timestamp blok + chainid + provenance korban per blok,
+#            lalu 14/14 tes & 32 sel identik dengan run lokal).
 [profile.fork]
 test = "test-fork"
 

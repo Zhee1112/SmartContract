@@ -9,6 +9,35 @@ import "../src/LightweightBridge.sol";
 import "../src/MonitorMock.sol";
 import "../src/Attacker.sol";
 
+/**
+ * @dev Probe kedalaman panggilan — menjalankan enterCall → checkAnomaly →
+ *      exitCall dalam SATU transaksi. TSTORE/TLOAD (EIP-1153) hanya berlaku
+ *      selama satu transaksi; dengan `forge test --isolate` setiap panggilan
+ *      top-level dari tes menjadi transaksi sendiri, sehingga seluruh alur
+ *      depth harus dibungkus dalam satu panggilan — persis seperti satu
+ *      transaksi bridge sungguhan (enterCall dipanggil bridge SEBELUM
+ *      checkAnomaly di frame yang sama).
+ */
+contract MonitorDepthProbe {
+    function runNested(MonitorMock m, address who)
+        external
+        returns (bool mustRevert, uint256 score, uint256 depthAfterExit)
+    {
+        m.enterCall(); // depth 1 = frame luar (normal)
+        m.enterCall(); // depth 2 = frame nested (reentrancy)
+        (mustRevert, score) = m.checkAnomaly(who, 2 ether, 1);
+        m.exitCall();
+        m.exitCall();
+        depthAfterExit = m.callDepth();
+    }
+
+    function runSingle(MonitorMock m, address who) external returns (bool mustRevert, uint256 score) {
+        m.enterCall(); // depth 1 = frame normal bridge
+        (mustRevert, score) = m.checkAnomaly(who, 2 ether, 1);
+        m.exitCall();
+    }
+}
+
 contract MEVSimulationTest is Test {
     UnoptimizedBridge unopt;
     BridgeStaticOnly stat;
@@ -354,24 +383,26 @@ contract MEVSimulationTest is Test {
     }
 
     function testMonitorMock_CheckAnomaly_NestedDepth_Blocks() public {
-        monitor.enterCall(); // depth 1 = frame luar (normal)
-        monitor.enterCall(); // depth 2 = frame nested (reentrancy)
+        // Alur depth dalam SATU transaksi lewat probe (TSTORE EIP-1153 tidak
+        // boleh lintas transaksi — lihat catatan MonitorDepthProbe)
+        MonitorDepthProbe probe = new MonitorDepthProbe();
+        monitor.registerRecorder(address(probe));
 
-        (bool mustRevert, uint256 score) = monitor.checkAnomaly(bob, 2 ether, 1);
+        (bool mustRevert, uint256 score, uint256 depth) = probe.runNested(monitor, bob);
         assertTrue(mustRevert, "depth >= 2 must be blocked");
         assertEq(score, 0, "no anomaly score on reentrancy block");
-
-        monitor.exitCall();
-        monitor.exitCall();
-        assertEq(monitor.callDepth(), 0, "depth reset after exit");
+        assertEq(depth, 0, "depth reset after exit");
     }
 
     function testMonitorMock_CheckAnomaly_SingleDepth_Allows() public {
-        monitor.enterCall(); // depth 1 = frame normal bridge
-        (bool mustRevert, uint256 score) = monitor.checkAnomaly(bob, 2 ether, 1);
+        // Satu transaksi juga, agar checkAnomaly benar-benar dibaca pada
+        // depth 1 (bukan depth 0 akibat reset transient antar-transaksi)
+        MonitorDepthProbe probe = new MonitorDepthProbe();
+        monitor.registerRecorder(address(probe));
+
+        (bool mustRevert, uint256 score) = probe.runSingle(monitor, bob);
         assertFalse(mustRevert, "depth 1 is a normal frame");
         assertEq(score, 0, "no frontrun recorded -> score 0");
-        monitor.exitCall();
     }
 
     // ============================================================
