@@ -5,7 +5,7 @@ pragma solidity ^0.8.28;
  * @title LockHub
  * @author Skripsi - Optimasi Smart Contract
  * @notice Kunci reentrancy BERSAMA antar-kontrak berbasis EIP-1153 transient storage.
- * @dev Varian guard ke-4/ke-5 pada IncidentReplayTest (replay insiden nyata).
+ * @dev Varian guard ke-4/ke-5 pada IncidentReplayTest (replay pola di blok insiden).
  *
  *  Motivasi (replay pola serangan yang diturunkan dari insiden nyata):
  *   - Lendf.me (2020) & Orbit Bridge (2022): reentrancy LINTAS KONTRAK —

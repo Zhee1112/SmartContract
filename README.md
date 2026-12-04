@@ -96,7 +96,7 @@ code/
     Attacker.sol              -> Reentrancy attack simulator
     BridgeWithSSTOREGuard.sol -> SSTORE-based guard (untuk perbandingan gas)
 
-  test/                        -> 246 test dalam 16 suite
+  test/                        -> 266 test dalam 19 suite
     TierComparisonTest.t.sol       -> 50 test: paritas fungsional 4 tier (state, event, akses)
     EdgeCaseTest.t.sol             -> 41 test: amount nol, overflow, otorisasi, slippage
     MEVSimulationTest.t.sol        -> 30 test: sandwich attack & deteksi frontrun
@@ -113,6 +113,9 @@ code/
     InvariantTest.t.sol            -> 4 test: 3 invariant x 128.000 calls + guard
     GlamsterdamProjectionTest.t.sol -> 2 test: probe deploy/operasi (profil terpisah: fork, 2 test)
     OZGuardComparison.t.sol        -> 1 test: gas guard OZ (SSTORE) vs EIP-1153
+    OZTransientGuardComparison.t.sol -> 10 test: pembanding resmi OZ ReentrancyGuardTransient v5.7.0 (biaya + matriks cakupan K1-K4)
+    LegitimateTrafficTest.t.sol    -> 7 test: transaksi sah terblokir per penjaga (metrik FP ala Chen et al., 2024)
+    GasConditionsTest.t.sol        -> 3 test: gas per kondisi state K1-K4 (protokol ulangan x kondisi)
 
   script/
     DeploySepolia.s.sol        -> Deploy kontrak ke Sepolia
@@ -135,6 +138,36 @@ docs/ (LOKAL SAJA — tidak ada di repo)
   revisi_skripsi_ver1/     -> Dokumen revisi siap tempel + bukti forge test & deploy
   bukti/                   -> Bukti eksekusi (log test, coverage, gas report, slither)
 ```
+
+## Reproduksi Pengukuran (Versi & Perintah)
+
+Seluruh angka pada naskah dihasilkan oleh kombinasi versi berikut — **kunci versi** agar hasil dapat diulang persis di mesin lain:
+
+| Komponen | Versi | Kunci di |
+|---|---|---|
+| forge (Foundry) | **1.7.1** (`$env:USERPROFILE\.foundry\bin\forge.exe`) | `foundry.toml` |
+| solc | **0.8.28** | `foundry.toml` (`solc`) |
+| OpenZeppelin Contracts | **v5.7.0** (tag resmi MIT, via `forge install`) | `lib/openzeppelin-contracts` (submodule) |
+| EVM target | **cancun** (EIP-1153 aktif) | `foundry.toml` (`evm_version`) |
+| Optimizer | aktif, `runs = 200` | `foundry.toml` |
+| Fuzz seed | **20261204** (`0x1352954` — dikunci, run fuzz identik antar mesin) | `foundry.toml` (`[fuzz] seed`) |
+| Python | 3.x (skrip analisis) | `scripts/` |
+
+**Perintah reproduksi per angka naskah** (jalankan dari `code/`):
+
+| Angka pada naskah | Perintah |
+|---|---|
+| Total lulus suite (266 test) | `forge test` |
+| Paritas mode isolasi | `forge test --isolate` |
+| Angka gas resmi Tier A–D (n=100/operasi) | `forge test --match-contract GasStatsTest -vv` |
+| Matriks kondisi state K1–K4 (§4.2.5) | `forge test --match-contract GasConditionsTest -vv` |
+| Pembanding OZ `ReentrancyGuardTransient` (§4.5.4) | `forge test --match-contract OZTransientGuardComparison -vv` |
+| Transaksi sah terblokir / FP ala Chen (§4.3.6) | `forge test --match-contract LegitimateTrafficTest -vv` |
+| Jalur fork (blok terkini / blok insiden) | `FOUNDRY_PROFILE=fork forge test --match-contract ... -vv` |
+| Proyeksi Glamsterdam (profil terpisah) | `FOUNDRY_PROFILE=fork forge test --match-contract GlamsterdamProjectionTest -vv` |
+| Statistik Welch/CI/d (angka BAB4 §4.6) | `python scripts/tier_analysis.py` |
+
+Catatan: `console.log` membutuhkan flag `-vv` (atau lebih); seluruh suite dijalankan pula pada `forge test` biasa tanpa `-vv` untuk verifikasi kelulusan. `docs/` (naskah skripsi) bersifat lokal dan tidak ikut repo.
 
 ## Jalankan Simulation Python
 

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
@@ -117,7 +117,7 @@ button:hover{border-color:var(--text-light);color:var(--text)}
 <div id="page-results" class="page active">
 <div class="container">
     <div class="page-title">Gas Optimization and Security of Smart Contract Bridge Based on EIP-1153 Transient Storage in 4-Tier Architecture</div>
-    <div class="page-subtitle">Analisis Komparatif 4-Tier: Baseline, Static, Full Dynamic, dan Lightweight dengan Validasi 246 Pengujian</div>
+    <div class="page-subtitle">Analisis Komparatif 4-Tier: Baseline, Static, Full Dynamic, dan Lightweight dengan Validasi 266 Pengujian</div>
 
     <!-- Real Ethereum Data Banner -->
     <div class="card" style="background:linear-gradient(135deg,#1a1d24,#22252d);color:#e5e7eb;border-color:#374151;margin-bottom:28px">
@@ -165,7 +165,7 @@ button:hover{border-color:var(--text-light);color:var(--text)}
 
     <div class="section-label">02 — Hasil Pengujian <button class="help-btn" onclick="showHelp('02')" title="Penjelasan sederhana">?</button></div>
     <div class="section-title">Validasi Keamanan & Persentase Peningkatan</div>
-    <div class="section-desc">246 skenario pengujian membuktikan bahwa Tier D (kontribusi penelitian) mencapai skor keamanan 100% dengan biaya gas hanya 5.4% lebih tinggi dari baseline.</div>
+    <div class="section-desc">266 skenario pengujian membuktikan bahwa Tier D (kontribusi penelitian) mencapai skor keamanan 100% dengan biaya gas hanya 5.4% lebih tinggi dari baseline.</div>
     <div class="grid-4">
         <div class="card">
             <div class="card-label">Tier A — Baseline</div>
@@ -528,7 +528,7 @@ button:hover{border-color:var(--text-light);color:var(--text)}
     <hr class="divider">
 
     <div class="section-label">08 — Rincian Pengujian</div>
-    <div class="section-title">246 Skenario Pengujian</div>
+    <div class="section-title">266 Skenario Pengujian</div>
     <div class="card" style="padding:0;overflow:hidden">
         <table><thead><tr><th>Test Suite</th><th>Jumlah</th><th>Status</th><th>Deskripsi</th></tr></thead>
         <tbody>
@@ -560,13 +560,13 @@ button:hover{border-color:var(--text-light);color:var(--text)}
             <li><strong>Tier D (Rollup Ringan)</strong>: Menghemat 73.0% - 88.6% gas dibanding Tier C dengan 0 external calls melalui inline assembly</li>
             <li><strong>Tier C (Rollup Full)</strong>: Overhead 291% karena 5-6 external calls ke MonitorMock per transaksi</li>
             <li><strong>Cost-effectiveness terbaik</strong>: Tier D mencapai 242.2 SPG — 3.7x lebih efisien dari Tier C</li>
-            <li><strong>246/246 pengujian lulus</strong> mencakup 16 test suites: fuzz, invariant, edge case, MEV simulation, economic deterrence, dan tier comparison</li>
+            <li><strong>266/266 pengujian lulus</strong> mencakup 19 test suites: fuzz, invariant, edge case, MEV simulation, economic deterrence, dan tier comparison</li>
             <li><strong>Hasil terbukti secara statistik</strong> melalui Welch's t-test (t = 153,76; p = 3,81 × 10^-188) dan Cohen's d = 21,75 (effect size LARGE)</li>
             <li><strong>Emergency Pause</strong> tersedia di Tier C & D sebagai mitigasi aktif jika kerentanan baru ditemukan</li>
             <li><strong>Penghematan real-world</strong>: Tier D menghemat $534.570 — $1.425.520/bulan untuk bridge 100K tx dibanding Tier C (pada 30–80 Gwei)</li>
         </ul>
     </div>
-    <div class="footer">Dashboard Skripsi — Gas Optimization and Security of Smart Contract Bridge Based on EIP-1153 Transient Storage in 4-Tier Architecture<br>Data dihasilkan dari 246 pengujian (Foundry, 100 sampel per operasi) dan Etherscan V2 API</div>
+    <div class="footer">Dashboard Skripsi — Gas Optimization and Security of Smart Contract Bridge Based on EIP-1153 Transient Storage in 4-Tier Architecture<br>Data dihasilkan dari 266 pengujian (Foundry, 100 sampel per operasi) dan Etherscan V2 API</div>
 </div>
 </div>
 <div id="page-sim" class="page">
@@ -737,7 +737,7 @@ var HELP_DATA = {
     },
     '09': {
         title: 'Bagian 09: Kesimpulan & Kontribusi',
-        content: '<p>Temuan utama penelitian ini:</p><ul><li><strong>Modifikasi EIP-1153</strong>: Dari 1 fungsi (reentrancy guard, 200 gas) menjadi 5 fungsi keamanan (9,900 gas) — 7.5x lebih murah dari Tier C.</li><li><strong>Tier D = kontribusi penelitian</strong>: Semua fitur keamanan Tier C (100%) dengan biaya gas hanya 5.4% lebih tinggi dari baseline.</li><li><strong>Penghematan vs Tier C</strong>: Deposit -73.0%, Withdraw -88.6%, Swap -87.5%.</li><li><strong>246/246 tests pass</strong> di 16 test suites.</li></ul><div class="help-highlight"><strong>Kesimpulan</strong>: EIP-1153 (2024) bisa dimodifikasi dari sekadar reentrancy guard menjadi pertahanan multiguna (MEV + penalty + pause) dengan biaya gas yang sangat terkendali. Tier D membuktikan bahwa keamanan tinggi tidak harus mahal.</div>'
+        content: '<p>Temuan utama penelitian ini:</p><ul><li><strong>Modifikasi EIP-1153</strong>: Dari 1 fungsi (reentrancy guard, 200 gas) menjadi 5 fungsi keamanan (9,900 gas) — 7.5x lebih murah dari Tier C.</li><li><strong>Tier D = kontribusi penelitian</strong>: Semua fitur keamanan Tier C (100%) dengan biaya gas hanya 5.4% lebih tinggi dari baseline.</li><li><strong>Penghematan vs Tier C</strong>: Deposit -73.0%, Withdraw -88.6%, Swap -87.5%.</li><li><strong>266/266 tests pass</strong> di 19 test suites.</li></ul><div class="help-highlight"><strong>Kesimpulan</strong>: EIP-1153 (2024) bisa dimodifikasi dari sekadar reentrancy guard menjadi pertahanan multiguna (MEV + penalty + pause) dengan biaya gas yang sangat terkendali. Tier D membuktikan bahwa keamanan tinggi tidak harus mahal.</div>'
     }
 };
 

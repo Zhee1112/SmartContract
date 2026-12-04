@@ -10,7 +10,7 @@ import "forge-std/Test.sol";
  *      mematahkan keraguan reviewer soal "benchmark sintetis".
  *
  *  Jalur (profile `fork`, terpisah dari suite default agar `forge test`
- *  tetap 246/16):
+ *  tetap 266/19):
  *      FOUNDRY_PROFILE=fork forge test
  *      (opsional: set env FORK_RPC_URL=<rpc lain>)
  *

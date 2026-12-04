@@ -8,6 +8,12 @@ optimizer_runs = 200
 evm_version = "cancun"
 gas_reports = ["*"]
 
+# ---- Reproduksibilitas fuzz (Fase 6) ---------------------------------
+# seed DIKUNCI agar seluruh run fuzz identik antar mesin/waktu — angka pada
+# naskah dapat diulang persis oleh penguji. Ubah seed = run fuzz berbeda.
+[fuzz]
+seed = "0x0000000000000000000000000000000000000000000000000000000001352954"  # = 20261204 (desimal)
+
 # CATATAN (revisi #2 - deploy Sepolia, Nov 2026):
 # 1. rpc_endpoints & etherscan HARUS memakai header tabel sendiri
 #    ([rpc_endpoints] / [etherscan]). Jangan diletakkan setelah
@@ -21,15 +27,15 @@ gas_reports = ["*"]
 #    "contract creation code storage out of gas".
 #
 # CATATAN (isolate, Nov 2026): seluruh suite lulus pada KEDUA mode —
-#   forge test            -> 246/16/0
-#   forge test --isolate  -> 246/16/0
+#   forge test            -> 266/19/0
+#   forge test --isolate  -> 266/19/0
 # Alur yang membaca transient storage (TSTORE/TLOAD EIP-1153) dibungkus satu
 # panggilan (HubUser.probeLockCycle, ViewGuardProbe, MonitorDepthProbe) karena
 # dengan --isolate setiap panggilan top-level tes menjadi transaksi terpisah
 # dan state transient dibuang di akhir transaksi.
 
 # ---- Profile `fork` — validasi dataset Qian et al. pada fork lokal -------
-# Suite terpisah di test-fork/ sehingga `forge test` (default) TETAP 246/16;
+# Suite terpisah di test-fork/ sehingga `forge test` (default) TETAP 266/19;
 # profile ini mewarisi seluruh setting [profile.default] (solc, cancun, dst).
 # Jalankan : FOUNDRY_PROFILE=fork forge test
 # RPC      : env FORK_RPC_URL (default https://ethereum-rpc.publicnode.com)
