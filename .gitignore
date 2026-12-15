@@ -1,4 +1,4 @@
-# Dependencies
+﻿# Dependencies
 node_modules/
 .pnp
 .pnp.js
@@ -46,3 +46,11 @@ stitch_lightweightbridge_crypto_sandbox_simulator/
 # Dokumen (naskah skripsi, revisi, bukti) — hanya disimpan LOKAL,
 # tidak di-commit ke repo GitHub (repo berisi kode saja)
 docs/
+
+# Bukti replay insiden - log blok 01 (The DAO) DI-COMMIT sebagai bukti poin revisi
+# (menimpa aturan *.log / logs/ di atas; file lain di code/logs tetap diabaikan)
+!code/logs/
+code/logs/*
+!code/logs/replay_blok_01.log
+!code/logs/replay_blok_01_sel.txt
+!code/logs/README.md

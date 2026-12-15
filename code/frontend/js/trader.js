@@ -1,5 +1,6 @@
 /* TierSwap demo trader — logika demo (papan harga, gas EIP-1559, tiket eksekusi, ringkasan) */
-/* Data candle 1 jam & 1 hari disuntik dari Binance saat build; live: RPC publik + data-api.binance.vision */
+/* Data candle 1 jam & 1 hari disuntik dari Binance saat build; live: RPC publik + data-api.binance.vision
+   SUMBER: data pasar ETH/USDT publik Binance - BUKAN hasil ukur penelitian (angka gas/skor penelitian ada di TIERS di bawah) */
 /* =========================================================
    DATA RESMI SKRIPSI (jangan diubah)
    ========================================================= */

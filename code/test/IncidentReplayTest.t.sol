@@ -737,6 +737,14 @@ contract IncidentReplayTest is Test {
     ///      and time") — sehingga runner TIDAK mengisi REPLAY_BLOK di rantai
     ///      itu; identitas blok L2 di-assert lewat timestamp detik-persis
     ///      (REPLAY_TS) + chainid + provenance korban pada blok yang sama.
+    ///
+    ///      REPLAY_KORBAN (alamat korban asli) & REPLAY_KORBAN_KODE (keccak256
+    ///      bytecode korban, dihitung runner dengan `cast keccak`) di-assert di
+    ///      DALAM tes: bytecode korban asli harus ADA dan HASH-NYA COCOK pada
+    ///      blok fork, lalu state-nya (panjang kode + saldo ETH) dicatat -
+    ///      sehingga bukti "state rantai nyata terbaca" ikut tercatat di log
+    ///      yang di-commit ke repositori, bukan hanya di konsol runner.
+    ///      Env kosong pada run lokal -> assertion dilewati, jumlah tes tetap sama.
     function _logForkContext() internal {
         string memory ins = vm.envOr("REPLAY_INSIDEN", string(""));
         if (bytes(ins).length == 0) return;
@@ -750,6 +758,22 @@ contract IncidentReplayTest is Test {
         if (expChain != 0) assertEq(block.chainid, expChain, "fork di chainid salah");
         if (expTs != 0) assertEq(block.timestamp, expTs, "fork tidak di waktu insiden");
         if (expBlok != 0) assertEq(block.number, expBlok, "fork tidak di blok insiden");
+
+        // --- BUKTI KORBAN NYATA pada blok fork (state rantai terbaca) ---
+        address korban = vm.envOr("REPLAY_KORBAN", address(0));
+        if (korban != address(0)) {
+            uint256 nByte = korban.code.length;
+            console.log("  korban     :", korban);
+            console.log("  kode korban:", nByte, "byte");
+            console.log("  saldo ETH  :", korban.balance, "wei");
+            assertTrue(nByte > 0, "bytecode korban KOSONG di blok fork");
+            string memory expKode = vm.envOr("REPLAY_KORBAN_KODE", string(""));
+            if (bytes(expKode).length > 0) {
+                bytes32 got = keccak256(korban.code);
+                console.log("  hash kode  :", vm.toString(got));
+                assertEq(vm.toString(got), expKode, "hash bytecode korban TIDAK cocok");
+            }
+        }
     }
 
     // =========================================================

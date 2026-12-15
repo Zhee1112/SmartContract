@@ -202,7 +202,7 @@ button:hover{border-color:var(--text-light);color:var(--text)}
         </div>
         <div class="chart-wrap"><canvas id="bridgeChart"></canvas></div>
     </div>
-    <div class="callout callout-note"><strong>Analisis Kenapa Tier C Mahal</strong>: Deposit 122,549 gas terdiri dari 5-6 external calls ke MonitorMock (~21,300 gas), dynamic array SSTORE untuk txRecords (~22,100 gas), ABI encode/decode (~15,000 gas), cold code loading (~13,000 gas). <strong>Tier D mengeliminasi semua biaya ini</strong> dengan inline assembly — hanya menambah 2,900 gas (single-slot SSTORE) + 300 gas (pure math penalty).</div>
+    <div class="callout callout-note"><strong>Analisis Kenapa Tier C Mahal</strong>: Deposit 122,549 gas terdiri dari 5-6 external calls ke MonitorMock (~21,300 gas), dynamic array SSTORE untuk txRecords (~22,100 gas), ABI encode/decode (~15,000 gas), cold code loading (~13,000 gas). <strong>Tier D mengeliminasi semua biaya ini</strong> dengan inline assembly — hanya menambah 2,900 gas (single-slot SSTORE) + 300 gas (pure math penalty). <em>(Angka induk 122.549 gas = keluaran run <code>forge test --match-test testGasCost100SampleStat -vv</code>, BAB 4 Bagian 4.2.1-4.2.3; rincian komponen per panggilan bersifat estimasi indikatif, BAB 4 Bagian 4.3.2 &amp; 4.8.1.)</em></div>
 
     <!-- Gas Breakdown Detail -->
     <div class="grid-4" style="margin-top:16px">
@@ -518,12 +518,12 @@ button:hover{border-color:var(--text-light);color:var(--text)}
     </div>
     <div class="chart-panel" style="margin-top:14px" id="box-savings">
         <div class="chart-header">
-            <div><div class="chart-title">Distribusi Penghematan (n = 100)</div><div class="chart-subtitle">Rata-rata 73,05% (σ 3,99%) — seluruh rentang di atas 65%</div></div>
+            <div><div class="chart-title">Distribusi Penghematan (n = 100)</div><div class="chart-subtitle">Rata-rata 73,05% (σ 3,99%) – turunan CI 95% (72,27%–73,83%, BAB 4 Bagian 4.6.1); batang = kurva normal, bukan frekuensi terukur</div></div>
             <button class="btn-expand" onclick="toggleExpand('box-savings')">Perlebar</button>
         </div>
         <div class="chart-wrap"><canvas id="savingsChart"></canvas></div>
     </div>
-    <div class="callout"><strong>Interpretasi statistik:</strong> Welch's t-test (n=100 per tier) menghasilkan t = 153,76 dengan df = 174,4 dan p-value 3,81 × 10^-188 — jauh di bawah α = 0,05, sehingga H0 ditolak: perbedaan biaya Tier C dan Tier D bukan kebetulan. Cohen's d = 21,75 menunjukkan ukuran efek yang sangat besar — jauh melampaui ambang LARGE (0,8). Confidence interval 95% penghematan (72,27% — 73,83%) menunjukkan konsistensi hasil.</div>
+    <div class="callout"><strong>Interpretasi statistik:</strong> Welch's t-test (n=100 per tier) menghasilkan t = 153,76 dengan df = 174,4 dan p-value 3,81 × 10^-188 — jauh di bawah α = 0,05, sehingga H0 ditolak: perbedaan biaya Tier C dan Tier D bukan kebetulan. Cohen's d = 21,75 menunjukkan ukuran efek yang sangat besar — jauh melampaui ambang LARGE (0,8). Confidence interval 95% penghematan (72,27% — 73,83%) menunjukkan konsistensi hasil. <em>Sumber: BAB 4 Bagian 4.6.1 (angka dicetak/dihitung dari run 100 sampel; perintah <code>forge test --match-test testGasCost100SampleStat -vv</code>).</em></div>
 
     <hr class="divider">
 
@@ -556,7 +556,7 @@ button:hover{border-color:var(--text-light);color:var(--text)}
     <div class="summary">
         <h3>Ringkasan Hasil</h3>
         <ul>
-            <li><strong>Modifikasi EIP-1153 Multiguna</strong>: Dari 1 fungsi (reentrancy guard, 200 gas) menjadi 5 fungsi keamanan (reentrancy + MEV + penalty + pause + block tracking, 9,900 gas) — 7.5x lebih murah dari Tier C</li>
+            <li><strong>Modifikasi EIP-1153 Multiguna</strong>: Dari 1 fungsi (reentrancy guard, 200 gas) menjadi 5 fungsi keamanan (reentrancy + MEV + penalty + pause + block tracking, 9,900 gas) - 7.5x lebih murah dari Tier C <em>(rujukan: BAB 4 Bagian 4.5.3 &amp; 4.8.1)</em></li>
             <li><strong>Tier D (Rollup Ringan)</strong>: Menghemat 73.0% - 88.6% gas dibanding Tier C dengan 0 external calls melalui inline assembly</li>
             <li><strong>Tier C (Rollup Full)</strong>: Overhead 291% karena 5-6 external calls ke MonitorMock per transaksi</li>
             <li><strong>Cost-effectiveness terbaik</strong>: Tier D mencapai 242.2 SPG — 3.7x lebih efisien dari Tier C</li>
@@ -775,12 +775,16 @@ charts.push(new Chart(document.getElementById('bridgeChart'), {
     }
 }));
 
+/* Histogram di bawah ini BUKAN frekuensi terukur: mean (73,05%) = titik
+   tengah CI 95% penghematan (72,27%-73,83%, BAB 4 Bagian 4.6.1) dan
+   s (3,994%) diturunkan dari lebar CI tsb (margin 0,78% = 1,96*s/sqrt(100)).
+   Batang = kurva normal turunan, ditampilkan sebagai ilustrasi presisi. */
 var bins = 15, bw = 1, mean = 73.05, std = 3.994, sb = mean - bins * bw / 2, sL = [], sD = [];
 for (var i = 0; i < bins; i++) { var lo = sb + i * bw; sL.push(lo.toFixed(2) + '%'); var x = (lo + bw / 2 - mean) / std; sD.push(Math.round(Math.exp(-.5 * x * x) / (std * Math.sqrt(2 * Math.PI)) * 100 * bw)); }
 charts.push(new Chart(document.getElementById('savingsChart'), {
     type: 'bar',
-    data: { labels: sL, datasets: [{ label: 'Frekuensi', data: sD, backgroundColor: 'rgba(13,122,63,.55)', borderColor: '#0d7a3f', borderWidth: 1, borderRadius: 2 }] },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false, backgroundColor: '#111827', titleColor: '#f9fafb', bodyColor: '#d1d5db', borderColor: '#374151', borderWidth: 1, padding: 14, cornerRadius: 6, callbacks: { label: function(ctx) { return ctx.parsed.y + ' dari 100 percobaan'; } } } }, scales: { x: { ticks: { color: '#9ca3af', maxRotation: 45, font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: '#9ca3af' }, title: { display: true, text: 'Frekuensi', color: '#9ca3af' }, grid: { color: '#f3f4f6' } } } }
+    data: { labels: sL, datasets: [{ label: 'Frekuensi kurva normal (turunan CI)', data: sD, backgroundColor: 'rgba(13,122,63,.55)', borderColor: '#0d7a3f', borderWidth: 1, borderRadius: 2 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false, backgroundColor: '#111827', titleColor: '#f9fafb', bodyColor: '#d1d5db', borderColor: '#374151', borderWidth: 1, padding: 14, cornerRadius: 6, callbacks: { label: function(ctx) { return ctx.parsed.y + ' (kurva normal turunan CI 95%, bukan frekuensi terukur)'; } } } }, scales: { x: { ticks: { color: '#9ca3af', maxRotation: 45, font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: '#9ca3af' }, title: { display: true, text: 'Frekuensi (kurva normal)', color: '#9ca3af' }, grid: { color: '#f3f4f6' } } } }
 }));
 
 var gasChartSim, costChartSim;

@@ -13,7 +13,9 @@
       --fork-url <RPC archive> --fork-block-number <blok insiden> -vv,
       dengan env REPLAY_INSIDEN/REPLAY_BLOK/REPLAY_CHAINID yang DI-ASSERT oleh
       test_Matrix_8Insiden_x_4Tier (bukti fork benar-benar di blok & rantai
-      insiden yang diklaim);
+      insiden yang diklaim), PLUS REPLAY_KORBAN/REPLAY_KORBAN_KODE - bytecode
+      korban ASLI harus ada dan hash-nya cocok di dalam tes (bukti state
+      rantai nyata terbaca; kop provenance ikut ditulis ke log);
    5. mengekstrak 32 sel gas (8 insiden x 4 tier) dan membandingkannya dengan
       run LOKAL (tanpa fork) — harus IDENTIK.
 
@@ -198,12 +200,29 @@ foreach ($x in $targets) {
     elseif ($cid -ne $x.Chain) { $fail += ('chainid ' + $cid + ' tidak sama dgn ' + $x.Chain) }
     else { Write-Host ('  chainid : ' + $cid) }
 
-    # 3) provenance korban on-chain
+    # 3) provenance korban on-chain (bytecode ASLI di blok insiden)
+    $codeKorban = $null
+    $hashKorban = $null
+    $provBaris = @()
     if (-not $SkipProvenance) {
         $codeKorban = Get-VictimCode $x.Korban $x.ProvBlok $x.ProvRpc
         if ($null -eq $codeKorban) { $fail += 'cast code korban gagal (RPC)' }
         elseif ($codeKorban -eq '0x') { $fail += 'kode korban KOSONG di blok provenance' }
-        else { Write-Host ('  provenance : korban ' + $x.Korban.Substring(0, 10) + '... = ' + (($codeKorban.Length - 2) / 2) + ' byte @ blok ' + $x.ProvBlok) }
+        else {
+            $nByte = (($codeKorban.Length - 2) / 2)
+            # Lewat STDIN, bukan argumen - bytecode besar (mis. Lendf.me 19 KB)
+            # melebihi batas command-line Windows 32.767 karakter.
+            $hashKorban = ($codeKorban | & $cast keccak 2>&1 | Out-String).Trim()
+            if ($hashKorban -notmatch '^0x[0-9a-fA-F]{64}$') { $fail += 'cast keccak korban gagal' }
+            Write-Host ('  provenance : korban ' + $x.Korban.Substring(0, 10) + '... = ' + $nByte + ' byte @ blok ' + $x.ProvBlok + ' | keccak ' + $hashKorban)
+            $provBaris = @(
+                ('PROVENANCE KORBAN (on-chain @ blok ' + $x.ProvBlok + ')'),
+                ('  alamat : ' + $x.Korban),
+                ('  kode   : ' + $nByte + ' byte (bukan 0x)'),
+                ('  keccak : ' + $hashKorban),
+                ('  tx     : ' + $x.Tx)
+            )
+        }
     }
 
     # 4) forge test di blok insiden (env REPLAY_* di-assert oleh tes)
@@ -220,24 +239,42 @@ foreach ($x in $targets) {
         # timestamp detik-persis (REPLAY_TS) + chainid + provenance.
         if ($x.Chain -ne 42161) { $env:REPLAY_BLOK = "$($x.Blok)" }
         else { Remove-Item Env:REPLAY_BLOK -ErrorAction SilentlyContinue }
+        # Bukti korban nyata di-assert DI DALAM tes (kode + hash harus cocok).
+        if ($hashKorban -match '^0x[0-9a-fA-F]{64}$') {
+            $env:REPLAY_KORBAN = $x.Korban
+            $env:REPLAY_KORBAN_KODE = $hashKorban
+        } else {
+            Remove-Item Env:REPLAY_KORBAN -ErrorAction SilentlyContinue
+            Remove-Item Env:REPLAY_KORBAN_KODE -ErrorAction SilentlyContinue
+        }
         $out = (& $forge test --match-contract IncidentReplayTest --fork-url $x.Rpc --fork-block-number $x.Blok -vv 2>&1 | Out-String)
         $ok = ($LASTEXITCODE -eq 0)
         Remove-Item Env:REPLAY_INSIDEN -ErrorAction SilentlyContinue
         Remove-Item Env:REPLAY_TS -ErrorAction SilentlyContinue
         Remove-Item Env:REPLAY_CHAINID -ErrorAction SilentlyContinue
+        Remove-Item Env:REPLAY_KORBAN -ErrorAction SilentlyContinue
+        Remove-Item Env:REPLAY_KORBAN_KODE -ErrorAction SilentlyContinue
         if (-not $ok -and $a -lt $Attempts) {
             Write-Host ('  forge gagal (percobaan ' + $a + '), ulang dalam 20 dtk ...')
             Start-Sleep -Seconds 20
         }
     }
-    [IO.File]::WriteAllText($logFile, $out)
+    # Header provenance ikut masuk log (bukti on-chain tercatat di repo).
+    $kop = @(
+        ('REPLAY ' + $x.Nama + ' | blok ' + $x.Blok + ' | ' + $x.Rantai + ' | chainid ' + $x.Chain),
+        ('timestamp blok : ' + $x.Ts + ' UTC (tol ' + $x.Tol + ' dtk)'),
+        ''
+    ) + $provBaris + @('', ('=' * 72), '')
+    [IO.File]::WriteAllText($logFile, (($kop -join "`n") + "`n" + $out))
 
     $lulus14 = ($out -match '14 passed')
     $adaKonteks = ($out -match 'KONTEKS FORK')
+    $adaKorban = ($out -match 'hash kode')
     if (-not $ok) { $fail += 'forge test gagal - lihat ' + $logFile }
     elseif (-not $lulus14) { $fail += 'hasil bukan 14/14' }
     elseif (-not $adaKonteks) { $fail += 'konteks fork tidak ter-log' }
-    else { Write-Host '  forge    : 14/14 PASS + konteks fork & assert blok/chainid ter-log' }
+    elseif (($hashKorban -match '^0x[0-9a-fA-F]{64}$') -and -not $adaKorban) { $fail += 'bukti korban (kode+hash) tidak ter-log di dalam tes' }
+    else { Write-Host '  forge    : 14/14 PASS + konteks fork + bukti korban (kode & hash) ter-log' }
 
     # 5) 32 sel gas identik dgn baseline lokal
     $cells = Get-Cells $out
