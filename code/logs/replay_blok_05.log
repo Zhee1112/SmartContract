@@ -1,0 +1,160 @@
+REPLAY 05 Sentiment | blok 77026913 | Arbitrum | chainid 42161
+timestamp blok : 1680630629 UTC (tol 1 dtk)
+
+PROVENANCE KORBAN (on-chain @ blok 77026913)
+  alamat : 0x62c5aa8277e49b3ead43dc67453ec91dc6826403
+  kode   : 1470 byte (bukan 0x)
+  keccak : 0x523fb05b5b5e5b2f4bda983bb7ecf7aebc79f59d998a76d93bf265e37b4de46d
+  tx     : 0xa9ff2b587e2741575daf893864710a5cbb44bb64ccdc487a100fa20741e0f74d
+
+========================================================================
+
+No files changed, compilation skipped
+
+Ran 14 tests for test/IncidentReplayTest.t.sol:IncidentReplayTest
+[PASS] test_Incident01_TheDAO2016_SingleFunction() (gas: 11989065)
+Logs:
+  === INSIDEN 01 The DAO (2016) [single-function] ===
+  tier | status (gas panggilan serangan di kanan)
+  Tier A Baseline | DRAIN (serangan berhasil) 150156
+  Tier B CEI | DIBLOKIR 73394
+  Tier C EWS-monitor | DIBLOKIR 268802
+  Tier D TSTORE-inline | DIBLOKIR 75961
+
+[PASS] test_Incident02_CreamFinance2021_SingleFunction() (gas: 11994159)
+Logs:
+  === INSIDEN 02 Cream Finance (2021) [single-function] ===
+  tier | status (gas panggilan serangan di kanan)
+  Tier A Baseline | DRAIN (serangan berhasil) 188045
+  Tier B CEI | DIBLOKIR 73394
+  Tier C EWS-monitor | DIBLOKIR 268802
+  Tier D TSTORE-inline | DIBLOKIR 75961
+
+[PASS] test_Incident03_GrimFinance2021_CrossFunctionDeposit() (gas: 11635351)
+Logs:
+  === INSIDEN 03 Grim Finance (2021) [cross-function] ===
+  tier | status (gas panggilan serangan di kanan)
+  Tier A Baseline | reentry deposit LOLOS (benign, kerugian 0) 40347
+  Tier B CEI | reentry deposit LOLOS (benign, kerugian 0) 40236
+  Tier C EWS-monitor | reentry deposit LOLOS (benign, kerugian 0) 227726
+  Tier D TSTORE-inline | reentry deposit LOLOS (benign, kerugian 0) 43722
+
+[PASS] test_Incident04_Akropolis2020_CrossFunctionSwap() (gas: 11532856)
+Logs:
+  === INSIDEN 04 Akropolis (2020) [cross-function] ===
+  tier | status (gas panggilan serangan di kanan)
+  Tier A Baseline | reentry swap LOLOS (tanpa kunci kontrak) 41788
+  Tier B CEI | reentry swap LOLOS (tanpa kunci kontrak) 41664
+  Tier C EWS-monitor | reentry swap DIBLOKIR 144160
+  Tier D TSTORE-inline | reentry swap DIBLOKIR 41502
+
+[PASS] test_Incident05_Sentiment2023_CrossFunctionSpray() (gas: 11683898)
+Logs:
+  === INSIDEN 05 Sentiment (2023) [cross-function] ===
+  tier | status (gas panggilan serangan di kanan)
+  Tier A Baseline | deposit+swap LOLOS 51515
+  Tier B CEI | deposit+swap LOLOS 51298
+  Tier C EWS-monitor | deposit LOLOS / swap DIBLOKIR 244539
+  Tier D TSTORE-inline | deposit LOLOS / swap DIBLOKIR 52203
+
+[PASS] test_Incident06_Lendfme2020_CrossContract() (gas: 11682603)
+Logs:
+  === INSIDEN 06 Lendf.me (2020) [cross-contract] ===
+  tier | status (gas panggilan serangan di kanan)
+  Tier A Baseline | peer DIKURAS (lintas kontrak lolos) 90561
+  Tier B CEI | peer DIKURAS (lintas kontrak lolos) 90543
+  Tier C EWS-monitor | peer DIKURAS (lintas kontrak lolos) 187288
+  Tier D TSTORE-inline | peer DIKURAS (lintas kontrak lolos) 92962
+
+[PASS] test_Incident06_SharedLockHub_ClosesCrossContract() (gas: 2710420)
+Logs:
+  === INSIDEN 06 Lendf.me (2020) + LockHub [lintas kontrak] ===
+  tier | status (gas panggilan serangan di kanan)
+  Varian 4 SharedLock | peer AMAN 56241
+
+[PASS] test_Incident07_OrbitBridge2023_CrossContractHook() (gas: 11749250)
+Logs:
+  === INSIDEN 07 Orbit Bridge (2023) [cross-contract] ===
+  tier | status (gas panggilan serangan di kanan)
+  Tier A Baseline | peer DIKURAS (lintas kontrak lolos) 106931
+  Tier B CEI | peer DIKURAS (lintas kontrak lolos) 106913
+  Tier C EWS-monitor | peer DIKURAS (lintas kontrak lolos) 203658
+  Tier D TSTORE-inline | peer DIKURAS (lintas kontrak lolos) 109332
+
+[PASS] test_Incident07_SharedLockHub_ClosesCrossContractHook() (gas: 2720150)
+Logs:
+  === INSIDEN 07 Orbit Bridge (2023) + LockHub [lintas kontrak] ===
+  tier | status (gas panggilan serangan di kanan)
+  Varian 4 SharedLock | peer AMAN 65803
+
+[PASS] test_Incident08_CurveVyper2023_ReadOnly() (gas: 11634381)
+Logs:
+  === INSIDEN 08 Curve/Vyper (2023) [read-only] ===
+  tier | status (gas panggilan serangan di kanan)
+  Tier A Baseline | nilai BASI teramati (read-only lolos) 80212
+     observed=2000000000000000000 fresh=1000000000000000000 peerCredit=2000000000000000000
+  Tier B CEI | nilai segar (CEI, tanpa jendela basi) 81363
+     observed=1000000000000000000 fresh=1000000000000000000 peerCredit=1000000000000000000
+  Tier C EWS-monitor | nilai segar (CEI, tanpa jendela basi) 178108
+     observed=1000000000000000000 fresh=1000000000000000000 peerCredit=1000000000000000000
+  Tier D TSTORE-inline | nilai segar (CEI, tanpa jendela basi) 83964
+     observed=1000000000000000000 fresh=1000000000000000000 peerCredit=1000000000000000000
+
+[PASS] test_Incident08_ViewGuard_BlocksReadOnlyObservation() (gas: 2737558)
+Logs:
+  === INSIDEN 08 Curve/Vyper (2023) + view-guard [read-only] ===
+  tier | status (gas panggilan serangan di kanan)
+  Varian 5 ViewGuard | observasi GAGAL 39290
+     observed=0 fresh=1000000000000000000
+
+[PASS] test_LockHub_Semantics() (gas: 462034)
+[PASS] test_Matrix_8Insiden_x_4Tier() (gas: 93821495)
+Logs:
+  === REPLAY INSIDEN: 8 pola turunan insiden nyata x 4 tier (A-D) ===
+  kolom terakhir = gas panggilan serangan top-level
+  KONTEKS FORK : 05 Sentiment
+    block      : 16977099
+    chainid    : 42161
+    timestamp  : 1680630629
+    korban     : 0x62c5AA8277E49B3EAd43dC67453ec91DC6826403
+    kode korban: 1470 byte
+    saldo ETH  : 0 wei
+    hash kode  : 0x523fb05b5b5e5b2f4bda983bb7ecf7aebc79f59d998a76d93bf265e37b4de46d
+  01 TheDAO2016 | Tier A Baseline | DRAIN (serangan berhasil) 150156
+  01 TheDAO2016 | Tier B CEI | DIBLOKIR 73394
+  01 TheDAO2016 | Tier C EWS-monitor | DIBLOKIR 268802
+  01 TheDAO2016 | Tier D TSTORE-inline | DIBLOKIR 75961
+  02 CreamFinance2021 | Tier A Baseline | DRAIN (serangan berhasil) 188045
+  02 CreamFinance2021 | Tier B CEI | DIBLOKIR 73394
+  02 CreamFinance2021 | Tier C EWS-monitor | DIBLOKIR 268802
+  02 CreamFinance2021 | Tier D TSTORE-inline | DIBLOKIR 75961
+  03 GrimFinance2021 | Tier A Baseline | reentry deposit LOLOS (benign, kerugian 0) 40347
+  03 GrimFinance2021 | Tier B CEI | reentry deposit LOLOS (benign, kerugian 0) 40236
+  03 GrimFinance2021 | Tier C EWS-monitor | reentry deposit LOLOS (benign, kerugian 0) 227726
+  03 GrimFinance2021 | Tier D TSTORE-inline | reentry deposit LOLOS (benign, kerugian 0) 43722
+  04 Akropolis2020 | Tier A Baseline | reentry swap LOLOS (tanpa kunci kontrak) 41788
+  04 Akropolis2020 | Tier B CEI | reentry swap LOLOS (tanpa kunci kontrak) 41664
+  04 Akropolis2020 | Tier C EWS-monitor | reentry swap DIBLOKIR 144160
+  04 Akropolis2020 | Tier D TSTORE-inline | reentry swap DIBLOKIR 41502
+  05 Sentiment2023 | Tier A Baseline | deposit+swap LOLOS 51515
+  05 Sentiment2023 | Tier B CEI | deposit+swap LOLOS 51298
+  05 Sentiment2023 | Tier C EWS-monitor | deposit LOLOS / swap DIBLOKIR 244539
+  05 Sentiment2023 | Tier D TSTORE-inline | deposit LOLOS / swap DIBLOKIR 52203
+  06 Lendfme2020 | Tier A Baseline | peer DIKURAS (lintas kontrak lolos) 90561
+  06 Lendfme2020 | Tier B CEI | peer DIKURAS (lintas kontrak lolos) 90543
+  06 Lendfme2020 | Tier C EWS-monitor | peer DIKURAS (lintas kontrak lolos) 187288
+  06 Lendfme2020 | Tier D TSTORE-inline | peer DIKURAS (lintas kontrak lolos) 92962
+  07 OrbitBridge2023 | Tier A Baseline | peer DIKURAS (lintas kontrak lolos) 106931
+  07 OrbitBridge2023 | Tier B CEI | peer DIKURAS (lintas kontrak lolos) 106913
+  07 OrbitBridge2023 | Tier C EWS-monitor | peer DIKURAS (lintas kontrak lolos) 203658
+  07 OrbitBridge2023 | Tier D TSTORE-inline | peer DIKURAS (lintas kontrak lolos) 109332
+  08 CurveVyper2023 | Tier A Baseline | nilai BASI teramati (read-only lolos) 80212
+  08 CurveVyper2023 | Tier B CEI | nilai segar (CEI, tanpa jendela basi) 81363
+  08 CurveVyper2023 | Tier C EWS-monitor | nilai segar (CEI, tanpa jendela basi) 178108
+  08 CurveVyper2023 | Tier D TSTORE-inline | nilai segar (CEI, tanpa jendela basi) 83964
+  === SELESAI (32 sel replay) ===
+
+[PASS] test_ViewGuard_BalanceOf_RevertsWhenLocked() (gas: 1287029)
+Suite result: ok. 14 passed; 0 failed; 0 skipped; finished in 17.83ms (52.28ms CPU time)
+
+Ran 1 test suite in 329.40ms (17.83ms CPU time): 14 tests passed, 0 failed, 0 skipped (14 total tests)

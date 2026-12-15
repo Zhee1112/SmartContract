@@ -1,0 +1,32 @@
+﻿01 TheDAO2016 | Tier A Baseline | DRAIN (serangan berhasil) 150156
+01 TheDAO2016 | Tier B CEI | DIBLOKIR 73394
+01 TheDAO2016 | Tier C EWS-monitor | DIBLOKIR 268802
+01 TheDAO2016 | Tier D TSTORE-inline | DIBLOKIR 75961
+02 CreamFinance2021 | Tier A Baseline | DRAIN (serangan berhasil) 188045
+02 CreamFinance2021 | Tier B CEI | DIBLOKIR 73394
+02 CreamFinance2021 | Tier C EWS-monitor | DIBLOKIR 268802
+02 CreamFinance2021 | Tier D TSTORE-inline | DIBLOKIR 75961
+03 GrimFinance2021 | Tier A Baseline | reentry deposit LOLOS (benign, kerugian 0) 40347
+03 GrimFinance2021 | Tier B CEI | reentry deposit LOLOS (benign, kerugian 0) 40236
+03 GrimFinance2021 | Tier C EWS-monitor | reentry deposit LOLOS (benign, kerugian 0) 227726
+03 GrimFinance2021 | Tier D TSTORE-inline | reentry deposit LOLOS (benign, kerugian 0) 43722
+04 Akropolis2020 | Tier A Baseline | reentry swap LOLOS (tanpa kunci kontrak) 41788
+04 Akropolis2020 | Tier B CEI | reentry swap LOLOS (tanpa kunci kontrak) 41664
+04 Akropolis2020 | Tier C EWS-monitor | reentry swap DIBLOKIR 144160
+04 Akropolis2020 | Tier D TSTORE-inline | reentry swap DIBLOKIR 41502
+05 Sentiment2023 | Tier A Baseline | deposit+swap LOLOS 51515
+05 Sentiment2023 | Tier B CEI | deposit+swap LOLOS 51298
+05 Sentiment2023 | Tier C EWS-monitor | deposit LOLOS / swap DIBLOKIR 244539
+05 Sentiment2023 | Tier D TSTORE-inline | deposit LOLOS / swap DIBLOKIR 52203
+06 Lendfme2020 | Tier A Baseline | peer DIKURAS (lintas kontrak lolos) 90561
+06 Lendfme2020 | Tier B CEI | peer DIKURAS (lintas kontrak lolos) 90543
+06 Lendfme2020 | Tier C EWS-monitor | peer DIKURAS (lintas kontrak lolos) 187288
+06 Lendfme2020 | Tier D TSTORE-inline | peer DIKURAS (lintas kontrak lolos) 92962
+07 OrbitBridge2023 | Tier A Baseline | peer DIKURAS (lintas kontrak lolos) 106931
+07 OrbitBridge2023 | Tier B CEI | peer DIKURAS (lintas kontrak lolos) 106913
+07 OrbitBridge2023 | Tier C EWS-monitor | peer DIKURAS (lintas kontrak lolos) 203658
+07 OrbitBridge2023 | Tier D TSTORE-inline | peer DIKURAS (lintas kontrak lolos) 109332
+08 CurveVyper2023 | Tier A Baseline | nilai BASI teramati (read-only lolos) 80212
+08 CurveVyper2023 | Tier B CEI | nilai segar (CEI, tanpa jendela basi) 81363
+08 CurveVyper2023 | Tier C EWS-monitor | nilai segar (CEI, tanpa jendela basi) 178108
+08 CurveVyper2023 | Tier D TSTORE-inline | nilai segar (CEI, tanpa jendela basi) 83964

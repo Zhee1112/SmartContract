@@ -47,10 +47,14 @@ stitch_lightweightbridge_crypto_sandbox_simulator/
 # tidak di-commit ke repo GitHub (repo berisi kode saja)
 docs/
 
-# Bukti replay insiden - log blok 01 (The DAO) DI-COMMIT sebagai bukti poin revisi
+# Bukti replay insiden + dataset - SEMUA log blok 01..08, file sel, dan
+# folder data/ DI-COMMIT sebagai bukti & dataset poin revisi
 # (menimpa aturan *.log / logs/ di atas; file lain di code/logs tetap diabaikan)
 !code/logs/
 code/logs/*
-!code/logs/replay_blok_01.log
-!code/logs/replay_blok_01_sel.txt
+!code/logs/replay_blok_0*.log
+!code/logs/replay_blok_0*_sel.txt
+!code/logs/replay_sel_lokal.txt
 !code/logs/README.md
+!code/data/
+!code/data/*

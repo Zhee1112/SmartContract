@@ -8,12 +8,13 @@ publik gratis (Ethereum / Fantom / Arbitrum).
 
 | File | Isi |
 |---|---|
-| `replay_blok_01.log` | Log lengkap replay **The DAO** (blok 1.718.497, 17 Juni 2016) |
-| `replay_blok_01_sel.txt` | 32 sel gas (8 insiden x 4 tier) pada run tersebut |
+| `replay_blok_01..08.log` | Log lengkap replay per insiden (kop blok/tx/korban/keccak + `KONTEKS FORK` + 14/14 tes + 32 sel) |
+| `replay_blok_01..08_sel.txt` | 32 sel gas (8 insiden × 4 tier) pada run tersebut |
+| `replay_sel_lokal.txt` | Baseline run **lokal tanpa fork** (pembanding) |
+| `README.md` | Berkas ini |
 
-File lain (`replay_blok_02..08.log`, `*_sel.txt`, `replay_sel_lokal.txt`)
-dihasilkan di mesin lokal dan **tidak** di-commit (lihat `.gitignore`) —
-semuanya dapat diregenerasi dengan perintah di bawah.
+Semua file di atas ikut di-commit agar dataset (`../data/`) bisa diregenerasi
+dan diperiksa ulang langsung dari GitHub.
 
 ## Yang dibuktikan log
 
@@ -26,6 +27,11 @@ semuanya dapat diregenerasi dengan perintah di bawah.
 3. **14/14 tes lulus** + **32 sel gas identik** dengan run lokal tanpa fork
    (status dan gas panggilan serangan per tier).
 
+## Dataset
+
+Dataset terpadu (CSV 32 baris + 8 run + checksum) ada di **`code/data/`** —
+lihat `code/data/README.md` untuk kamus kolom dan cara regenerate.
+
 ## Cara regenerasi
 
 ```powershell
@@ -34,6 +40,9 @@ powershell -ExecutionPolicy Bypass -File scripts\replay_blok_insiden.ps1
 
 # hanya The DAO
 powershell -ExecutionPolicy Bypass -File scripts\replay_blok_insiden.ps1 -Only 1
+
+# bangun dataset dari log di atas (gagal bila sel tidak identik / baris != 32 & 8)
+powershell -ExecutionPolicy Bypass -File scripts\build_replay_dataset.ps1
 ```
 
 RPC archive yang sudah diverifikasi: `eth-mainnet.public.blastapi.io`,

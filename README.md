@@ -125,6 +125,10 @@ code/
     generate_dashboard.py        -> Generator dashboard PNG/JSON
     tier_analysis.py             -> Analisis perbandingan tier
     replay_blok_insiden.ps1      -> Replay 8 insiden di blok insiden (RPC archive, 14/14 per blok)
+    build_replay_dataset.ps1     -> Bangun dataset CSV dari log replay (gagal bila sel tidak identik)
+
+  data/                     -> DATASET replay: replay_dataset.csv (32 sel), replay_runs.csv (8 run),
+                               checksums.sha256; kamus kolom & cara regenerate di data/README.md
 
   backend/                 -> API Express (auth + simulasi)
   frontend/                -> Demo web trader (trader.html, css/trader.css, js/trader.js)
@@ -132,6 +136,8 @@ code/
   lib/forge-std/           -> Dependensi Forge (git submodule)
   broadcast/               -> Riwayat deploy
   logs/                    -> Output simulasi Python
+  logs/ (code/logs)        -> BUKTI replay: replay_blok_01..08.log + *_sel.txt + replay_sel_lokal.txt
+                               (kop blok/tx/korban/keccak, KONTEKS FORK, 14/14, 32 sel identik lokal)
 
 docs/ (LOKAL SAJA — tidak ada di repo)
   BAB1-BAB6                -> Naskah skripsi
