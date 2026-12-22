@@ -145,6 +145,16 @@ $enc = New-Object System.Text.UTF8Encoding($true)   # BOM supaya Excel membaca b
 $rows  | Export-Csv -NoTypeInformation -Encoding UTF8 (Join-Path $data 'replay_dataset.csv')
 $runs  | Export-Csv -NoTypeInformation -Encoding UTF8 (Join-Path $data 'replay_runs.csv')
 
+# Export-Csv menulis BOM + CRLF; ReadAllText membuang BOM, jadi tulis ulang
+# dengan BOM dikembalikan + baris LF saja — byte CSV identik di semua mesin
+# (lihat .gitattributes: code/data/** text eol=lf) sehingga checksum cocok
+# saat diverifikasi dengan shasum/sha256sum di OS lain, dan Excel tetap benar.
+$utf8Bom = New-Object System.Text.UTF8Encoding($true)
+foreach ($csv in @((Join-Path $data 'replay_dataset.csv'), (Join-Path $data 'replay_runs.csv'))) {
+    $isi = [IO.File]::ReadAllText($csv)
+    [IO.File]::WriteAllText($csv, ($isi -replace "`r`n", "`n"), $utf8Bom)
+}
+
 # ------------------------------------------------------------------ checksum
 $berkas = @()
 for ($n = 1; $n -le 8; $n++) {
@@ -160,7 +170,10 @@ $sum = foreach ($f in $berkas) {
     $rel = $f.Replace($code + [IO.Path]::DirectorySeparatorChar, '').Replace('\', '/')
     "$h  $rel"
 }
-[IO.File]::WriteAllLines((Join-Path $data 'checksums.sha256'), $sum, (New-Object System.Text.UTF8Encoding($false)))
+# Tulis checksums.sha256 dengan baris LF (bukan CRLF) — format "hash  path"
+# harus persis agar `shasum -a 256 -c` / `sha256sum -c` bisa memakannya
+# di Git Bash, WSL, maupun Linux.
+[IO.File]::WriteAllText((Join-Path $data 'checksums.sha256'), (($sum -join "`n") + "`n"), (New-Object System.Text.UTF8Encoding($false)))
 
 Write-Host ('replay_dataset.csv : ' + $rows.Count + ' baris (8 insiden x 4 tier)')
 Write-Host ('replay_runs.csv    : ' + $runs.Count + ' baris run')

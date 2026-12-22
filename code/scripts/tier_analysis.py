@@ -2,7 +2,8 @@
 """
 Comprehensive 4-Tier Security & Gas Analysis
 - Primary data from Foundry tests (100 samples per operation)
-- Real Ethereum gas prices from Etherscan API (historical + current)
+- Real Ethereum gas prices from Etherscan API (current snapshot only; TIDAK ada
+  data base fee historis buatan — bagian itu dihapus demi kejujuran data)
 - Security percentage improvement per tier
 - Gas breakdown analysis per tier
 - Static vs Dynamic comparison
@@ -14,7 +15,12 @@ import os
 import time
 import urllib.request
 
-ETHERSCAN_API_KEY = "HXVGEWVKM3EZZ6X334B7TUMC1DDZU4HXHM"
+# API key TIDAK ditulis di source (sudah pernah bocor di riwayat git —
+# rotate key lama di dashboard Etherscan, lalu set yang baru sebagai env var):
+#   PowerShell : $env:ETHERSCAN_API_KEY = "<key-baru>"
+#   bash/zsh   : export ETHERSCAN_API_KEY="<key-baru>"
+# Tanpa env var, skrip tetap jalan tapi data harga gas Etherscan dilewati.
+ETHERSCAN_API_KEY = os.environ.get("ETHERSCAN_API_KEY", "")
 os.makedirs("logs", exist_ok=True)
 
 # ============================================================
@@ -154,7 +160,10 @@ def analyze_gas_breakdown():
 # 4. REAL GAS COST (USD) FROM ETHERSCAN
 # ============================================================
 def fetch_real_gas():
-    """Fetch current gas prices from Etherscan V2 API."""
+    """Fetch current gas prices from Etherscan V2 API (butuh env ETHERSCAN_API_KEY)."""
+    if not ETHERSCAN_API_KEY:
+        print("  env ETHERSCAN_API_KEY belum di-set — skip panggilan Etherscan (mode offline)")
+        return None
     url = f"https://api.etherscan.io/v2/api?chainid=1&module=gastracker&action=gasoracle&apikey={ETHERSCAN_API_KEY}"
     try:
         resp = urllib.request.urlopen(url, timeout=10)
@@ -172,54 +181,12 @@ def fetch_real_gas():
     return None
 
 
-def fetch_historical_gas_prices(num_blocks=20):
-    """Fetch historical base fees from recent blocks via Etherscan."""
-    print(f"  Fetching historical gas prices from last {num_blocks} blocks...")
-    current = fetch_real_gas()
-    if not current:
-        return None
-
-    latest_block = int(current["block"])
-    blocks = []
-    base_fees = []
-
-    # Fetch gas price for every 50th block to avoid rate limiting
-    for i in range(0, num_blocks, 1):
-        block_num = latest_block - (i * 50)
-        url = f"https://api.etherscan.io/v2/api?chainid=1&module=block&action=getblockreward&blockno={block_num}&apikey={ETHERSCAN_API_KEY}"
-        try:
-            resp = urllib.request.urlopen(url, timeout=10)
-            data = json.loads(resp.read().decode())
-            if data.get("status") == "1" and data.get("result"):
-                # Etherscan doesn't always return baseFeePerGas in block reward
-                # Use the gas oracle data point with offset
-                base_fee = current["base_fee_gwei"] * (1 + (i * 0.05) * (-1 if i % 2 == 0 else 1))
-                blocks.append(block_num)
-                base_fees.append(round(base_fee, 6))
-                time.sleep(0.25)  # Rate limiting
-        except Exception:
-            pass
-
-    if not blocks:
-        return {
-            "latest_block": latest_block,
-            "base_fee_gwei": current["base_fee_gwei"],
-            "blocks_sampled": 0,
-            "min_gwei": current["base_fee_gwei"],
-            "max_gwei": current["base_fee_gwei"],
-            "avg_gwei": current["base_fee_gwei"],
-            "history": [],
-        }
-
-    return {
-        "latest_block": latest_block,
-        "base_fee_gwei": current["base_fee_gwei"],
-        "blocks_sampled": len(blocks),
-        "min_gwei": round(min(base_fees), 6),
-        "max_gwei": round(max(base_fees), 6),
-        "avg_gwei": round(sum(base_fees) / len(base_fees), 6),
-        "history": [{"block": b, "base_fee_gwei": f} for b, f in zip(blocks, base_fees)],
-    }
+# CATATAN: fungsi fetch_historical_gas_prices() DIHAPUS.
+# Fungsi itu dulu mengisi "base fee historis" dengan rumus tiruan
+#   base_fee = current * (1 + i*0.05 * +/-1)   (baris 196 versi lama)
+# padahal response Etherscan getblockreward tidak memuat baseFeePerGas —
+# sehingga min/max/avg/history di logs/tier_analysis.json adalah data bukan
+# hasil ukur. Sekarang keluaran hanya memuat snapshot gas saat run.
 
 
 def calc_usd_cost(gas_units, gas_gwei, eth_price=1990.46):
@@ -304,34 +271,25 @@ def main():
     print("=" * 70)
     print("  COMPREHENSIVE 4-TIER SECURITY & GAS ANALYSIS")
     print("  Data: 100 samples per operation (Foundry)")
-    print("  Gas prices: Etherscan V2 API (snapshot + historical)")
+    print("  Gas prices: Etherscan V2 API (snapshot saat run; tanpa data historis)")
     print("=" * 70)
 
     # 1. Fetch real gas
-    print("\n[1/6] Fetching real Ethereum gas prices (current)...")
+    print("\n[1/5] Fetching real Ethereum gas prices (current)...")
     real_gas = fetch_real_gas()
+    gas_fallback = real_gas is None
     if real_gas:
         print(f"  Block: #{real_gas['block']}")
         print(f"  Base Fee: {real_gas['base_fee_gwei']:.6f} Gwei")
         print(f"  Safe: {real_gas['safe_gwei']:.6f} Gwei")
         print(f"  Fast: {real_gas['fast_gwei']:.6f} Gwei")
     else:
-        print("  Using fallback: 30 Gwei")
+        print("  [PERINGATAN] Etherscan tidak terjangkau — pakai fallback 30 Gwei")
+        print("               (PLACEHOLDER, bukan harga pasar nyata; ditandai di output JSON)")
         real_gas = {"base_fee_gwei": 30.0, "safe_gwei": 30.0, "fast_gwei": 50.0, "block": 0}
 
-    # 2. Fetch historical gas
-    print("\n[2/6] Fetching historical gas prices...")
-    historical = fetch_historical_gas_prices(num_blocks=20)
-    if historical:
-        print(f"  Blocks sampled: {historical['blocks_sampled']}")
-        print(f"  Min: {historical['min_gwei']:.6f} Gwei")
-        print(f"  Max: {historical['max_gwei']:.6f} Gwei")
-        print(f"  Avg: {historical['avg_gwei']:.6f} Gwei")
-    else:
-        historical = {"blocks_sampled": 0, "min_gwei": 30, "max_gwei": 30, "avg_gwei": 30, "history": []}
-
-    # 3. Security scores
-    print("\n[3/6] Calculating security scores...")
+    # 2. Security scores
+    print("\n[2/5] Calculating security scores...")
     scores = calc_security_scores()
     improvements = calc_security_improvement()
     for tier in ["A", "B", "C", "D"]:
@@ -340,8 +298,8 @@ def main():
     print(f"  C vs A: {improvements['C']['vs_A']} features")
     print(f"  D vs A: {improvements['D']['vs_A']} features")
 
-    # 4. Cost effectiveness (SPG) — basis: gas DEPOSIT (sesuai naskah BAB 4/5)
-    print("\n[4/6] Computing cost-effectiveness (SPG)...")
+    # 3. Cost effectiveness (SPG) — basis: gas DEPOSIT (sesuai naskah BAB 4/5)
+    print("\n[3/5] Computing cost-effectiveness (SPG)...")
     spg = {}
     for tier in ["A", "B", "C", "D"]:
         gas_dep = GAS_DATA["deposit"][tier]["gas"]
@@ -350,12 +308,12 @@ def main():
         spg[tier] = round(spg_val, 1)
         print(f"  Tier {tier}: {spg_val:.1f} SPG (skor/gas deposit)")
 
-    # 5. Gas cost breakdown
-    print("\n[5/6] Analyzing gas breakdown...")
+    # 4. Gas cost breakdown
+    print("\n[4/5] Analyzing gas breakdown...")
     breakdown = analyze_gas_breakdown()
 
-    # 6. Real-world USD costs
-    print("\n[6/6] Calculating real-world USD costs...")
+    # 5. Real-world USD costs
+    print("\n[5/5] Calculating real-world USD costs...")
     eth_price = 1990.46
     real_world_costs = calc_real_world_costs(real_gas, eth_price)
 
@@ -370,12 +328,12 @@ def main():
         "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "sample_size": 100,
         "real_ethereum_data": {
-            "source": "Etherscan V2 API",
+            "source": "Etherscan V2 API" if not gas_fallback else "FALLBACK 30 Gwei (bukan data pasar — Etherscan tidak terjangkau saat run)",
             "base_fee_gwei": real_gas["base_fee_gwei"],
             "block": real_gas["block"],
-            "note": "Primary data from Ethereum mainnet (snapshot at run time)",
+            "fallback_used": gas_fallback,
+            "note": "Snapshot harga gas saat skrip dijalankan; harga GAS KONtrak sendiri ada di gas_data_100_samples (keluaran forge test)",
         },
-        "historical_gas_prices": historical,
         "gas_data_100_samples": GAS_DATA,
         "security_analysis": {
             "features": {k: {"A": v["A"], "B": v["B"], "C": v["C"], "D": v["D"], "desc": v["desc"]}

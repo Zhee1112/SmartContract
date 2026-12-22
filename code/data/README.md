@@ -55,15 +55,30 @@ powershell -ExecutionPolicy Bypass -File scripts\replay_blok_insiden.ps1
 #    ada sel yang tidak identik / baris tidak 32 & 8)
 powershell -ExecutionPolicy Bypass -File scripts\build_replay_dataset.ps1
 
-# 3) verifikasi integritas
-Get-FileHash -Algorithm SHA256 (Get-Content data\checksums.sha256 |
-    ForEach-Object { ($_ -split '\s+')[1] })   # bandingkan dgn checksums.sha256
+# 3) verifikasi integritas — jalankan dari folder code/ (bukan root repo)
+#    Semua baris wajib "OK" (19/19). Berkas bertanda LF oleh .gitattributes
+#    (code/data/** & code/logs/** eol=lf), jadi hasilnya sama di Windows/
+#    macOS/Linux — bukan karena kebetulan CRLF/LF mesin ini.
+#
+#    a) Git Bash / WSL / Linux (sha256sum bawaan Git):
+sha256sum -c data/checksums.sha256
+#    b) perl (shasum):
+shasum -a 256 -c data/checksums.sha256
+#    c) PowerShell murni (tanpa Git Bash):
+Get-Content data\checksums.sha256 | ForEach-Object {
+  $p = $_ -split '\s+', 2
+  $h = (Get-FileHash -Algorithm SHA256 $p[1]).Hash.ToLower()
+  '{0}  {1}' -f $(if ($h -eq $p[0]) { 'OK' } else { 'GAGAL' }), $p[1]
+}
 ```
 
 ## Batas jujur (wajib dibaca)
 
 - Yang di-*replay* adalah **pola serangan turunan** (urutan panggilan, jenis
   reentrancy, sasaran state) — **bukan** eksekusi ulang *tx hash* mainnet.
+  Serangan berjalan pada implementasi 4-tier peneliti; kontrak korban hanya
+  **dibaca** pada blok insiden (bytecode, hash, saldo di-assert), **bukan
+  dipanggil**.
 - Angka gas pada fork **identik** dengan run lokal (kolom `identik` = `ya`
   pada 32/32 sel): yang membuktikan "nyata" adalah state blok insiden yang
   di-assert di dalam tes — timestamp, `chainid`, bytecode + `keccak256` korban

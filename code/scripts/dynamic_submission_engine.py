@@ -2,6 +2,11 @@
 """
 Python Dynamic Rollup Submission Engine Simulator
 Mensimulasikan penghematan gas dengan dynamic batching & Blob (EIP-4844) vs Calldata.
+
+SUMBER DATA: SINTETIS / SIMULASI — seluruh input dihasilkan random walk & distribusi
+numpy (np.random.normal/poisson), BUKAN angka ukur dari Ethereum maupun forge test.
+Hasilnya (logs/monte_carlo_results.json, logs/*.png) hanya ilustrasi Monte Carlo.
+Angka gas kontrak penelitian (31.307/31.347/122.549/33.027 dst.) TIDAK dari skrip ini.
 """
 
 import os
@@ -146,6 +151,7 @@ if __name__ == "__main__":
     print("=" * 60)
     print(" MONTE CARLO SIMULATION: DYNAMIC ROLLUP SUBMISSION ENGINE")
     print(f" {NUM_RUNS} runs x {NUM_BLOCKS} blocks each")
+    print(" DATA: SINTETIS (random walk numpy) — simulasi, bukan data ukur nyata")
     print("=" * 60)
 
     static_costs = []
@@ -206,6 +212,9 @@ if __name__ == "__main__":
             "ci_95_upper": float(np.percentile(savings_arr, 97.5)),
         },
         "blob_usage_pct": float(np.mean(blob_ratios)),
+        # Label kejujuran: jangan baca hasil ini sebagai pengukuran pasar nyata.
+        "data_type": "sintetis (random walk numpy) — simulasi Monte Carlo, bukan data ukur",
+        "generator": "scripts/dynamic_submission_engine.py",
     }
 
     os.makedirs("logs", exist_ok=True)
@@ -213,7 +222,7 @@ if __name__ == "__main__":
         json.dump(stats, f, indent=2)
 
     print(f"\n{'=' * 60}")
-    print(f"  MONTE CARLO RESULTS ({NUM_RUNS} runs)")
+    print(f"  MONTE CARLO RESULTS ({NUM_RUNS} runs) — DATA SINTETIS/SIMULASI")
     print(f"{'=' * 60}")
     print(f"  Static Engine (Calldata):")
     print(f"    Mean   : {stats['static']['mean_eth']:.4f} ETH")

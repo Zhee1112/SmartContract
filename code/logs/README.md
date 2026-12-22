@@ -50,6 +50,8 @@ RPC archive yang sudah diverifikasi: `eth-mainnet.public.blastapi.io`,
 
 **Catatan jujur:** yang di-*replay* adalah **pola serangan turunan**
 (urutan panggilan, jenis reentrancy, sasaran state) — bukan eksekusi ulang
-*tx hash* mainnet. Yang nyata dan terverifikasi adalah: blok/waktu/rantai
-insiden, bytecode & state korban pada blok itu, dan provenance protokol
-dataset Qian et al. (2023).
+*tx hash* mainnet. Serangan berjalan pada **implementasi 4-tier peneliti**;
+kontrak korban hanya **dibaca** pada blok insiden (alamat, panjang kode,
+`keccak256`, saldo di-assert), **bukan dipanggil**. Yang nyata dan terverifikasi
+adalah: blok/waktu/rantai insiden, bytecode & state korban pada blok itu, dan
+provenance protokol dataset Qian et al. (2023).

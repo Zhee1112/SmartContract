@@ -439,10 +439,10 @@ button:hover{border-color:var(--text-light);color:var(--text)}
         <table style="font-size:.78rem">
             <thead><tr><th>Tier</th><th style="text-align:right">Gas Deposit</th><th style="text-align:right">Rata-rata 100 Sampel</th><th style="text-align:right">Sumber</th></tr></thead>
             <tbody>
-                <tr><td style="font-weight:600">Tier A — UnoptimizedBridge</td><td style="text-align:right">31,307</td><td style="text-align:right">31,307</td><td style="text-align:right;color:var(--text-muted)">GasStatsTest:testGasDeposit_100Samples</td></tr>
-                <tr><td style="font-weight:600">Tier B — BridgeStaticOnly</td><td style="text-align:right">31,347</td><td style="text-align:right">31,347</td><td style="text-align:right;color:var(--text-muted)">GasStatsTest:testGasDeposit_100Samples</td></tr>
-                <tr><td style="font-weight:600">Tier C — VictimBridge</td><td style="text-align:right">122,549</td><td style="text-align:right">122,549</td><td style="text-align:right;color:var(--text-muted)">GasStatsTest:testGasDeposit_100Samples</td></tr>
-                <tr><td style="font-weight:600">Tier D — LightweightBridge</td><td style="text-align:right">33,027</td><td style="text-align:right">33,027</td><td style="text-align:right;color:var(--text-muted)">GasStatsTest:testGasDeposit_100Samples</td></tr>
+                <tr><td style="font-weight:600">Tier A — UnoptimizedBridge</td><td style="text-align:right">31,307</td><td style="text-align:right">31,307</td><td style="text-align:right;color:var(--text-muted)">CostAnalysisTest:testGasCost100SampleStat</td></tr>
+                <tr><td style="font-weight:600">Tier B — BridgeStaticOnly</td><td style="text-align:right">31,347</td><td style="text-align:right">31,347</td><td style="text-align:right;color:var(--text-muted)">CostAnalysisTest:testGasCost100SampleStat</td></tr>
+                <tr><td style="font-weight:600">Tier C — VictimBridge</td><td style="text-align:right">122,549</td><td style="text-align:right">122,549</td><td style="text-align:right;color:var(--text-muted)">CostAnalysisTest:testGasCost100SampleStat</td></tr>
+                <tr><td style="font-weight:600">Tier D — LightweightBridge</td><td style="text-align:right">33,027</td><td style="text-align:right">33,027</td><td style="text-align:right;color:var(--text-muted)">CostAnalysisTest:testGasCost100SampleStat</td></tr>
             </tbody>
         </table>
     </div>
@@ -518,12 +518,12 @@ button:hover{border-color:var(--text-light);color:var(--text)}
     </div>
     <div class="chart-panel" style="margin-top:14px" id="box-savings">
         <div class="chart-header">
-            <div><div class="chart-title">Distribusi Penghematan (n = 100)</div><div class="chart-subtitle">Rata-rata 73,05% (σ 3,99%) – turunan CI 95% (72,27%–73,83%, BAB 4 Bagian 4.6.1); batang = kurva normal, bukan frekuensi terukur</div></div>
+            <div><div class="chart-title">Distribusi Penghematan (n = 100)</div><div class="chart-subtitle">Rata-rata 73,05% (σ 3,99%) = turunan 1 − 33.027/122.549 dari mean forge (testGasCost100SampleStat -vv) – CI 95% (72,27%–73,83%, BAB 4 Bagian 4.6.1); batang = kurva normal, bukan frekuensi terukur</div></div>
             <button class="btn-expand" onclick="toggleExpand('box-savings')">Perlebar</button>
         </div>
         <div class="chart-wrap"><canvas id="savingsChart"></canvas></div>
     </div>
-    <div class="callout"><strong>Interpretasi statistik:</strong> Welch's t-test (n=100 per tier) menghasilkan t = 153,76 dengan df = 174,4 dan p-value 3,81 × 10^-188 — jauh di bawah α = 0,05, sehingga H0 ditolak: perbedaan biaya Tier C dan Tier D bukan kebetulan. Cohen's d = 21,75 menunjukkan ukuran efek yang sangat besar — jauh melampaui ambang LARGE (0,8). Confidence interval 95% penghematan (72,27% — 73,83%) menunjukkan konsistensi hasil. <em>Sumber: BAB 4 Bagian 4.6.1 (angka dicetak/dihitung dari run 100 sampel; perintah <code>forge test --match-test testGasCost100SampleStat -vv</code>).</em></div>
+    <div class="callout"><strong>Interpretasi statistik:</strong> Welch's t-test (n=100 per tier) menghasilkan t = 153,76 dengan df = 174,4 dan p-value 3,81 × 10^-188 — jauh di bawah α = 0,05, sehingga H0 ditolak: perbedaan biaya Tier C dan Tier D bukan kebetulan. Cohen's d = 21,75 menunjukkan ukuran efek yang sangat besar — jauh melampaui ambang LARGE (0,8). Confidence interval 95% penghematan (72,27% — 73,83%) menunjukkan konsistensi hasil; rata-rata 73,05% = 1 − 33.027/122.549 (turunan dari mean C & D, bukan angka yang dicetak forge). <em>Sumber: BAB 4 Bagian 4.6.1 (angka dicetak/dihitung dari run 100 sampel; perintah <code>forge test --match-test testGasCost100SampleStat -vv</code>).</em></div>
 
     <hr class="divider">
 
@@ -775,8 +775,9 @@ charts.push(new Chart(document.getElementById('bridgeChart'), {
     }
 }));
 
-/* Histogram di bawah ini BUKAN frekuensi terukur: mean (73,05%) = titik
-   tengah CI 95% penghematan (72,27%-73,83%, BAB 4 Bagian 4.6.1) dan
+/* Histogram di bawah ini BUKAN frekuensi terukur: mean (73,05%) = 1 − 33027/122549
+   (mean deposit D dan C dari keluaran forge test --match-test testGasCost100SampleStat -vv),
+   titik tengah CI 95% penghematan (72,27%-73,83%, BAB 4 Bagian 4.6.1) dan
    s (3,994%) diturunkan dari lebar CI tsb (margin 0,78% = 1,96*s/sqrt(100)).
    Batang = kurva normal turunan, ditampilkan sebagai ilustrasi presisi. */
 var bins = 15, bw = 1, mean = 73.05, std = 3.994, sb = mean - bins * bw / 2, sL = [], sD = [];

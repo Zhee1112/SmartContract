@@ -155,6 +155,6 @@ Logs:
   === SELESAI (32 sel replay) ===
 
 [PASS] test_ViewGuard_BalanceOf_RevertsWhenLocked() (gas: 1287029)
-Suite result: ok. 14 passed; 0 failed; 0 skipped; finished in 17.92ms (57.95ms CPU time)
+Suite result: ok. 14 passed; 0 failed; 0 skipped; finished in 14.45ms (44.56ms CPU time)
 
-Ran 1 test suite in 330.08ms (17.92ms CPU time): 14 tests passed, 0 failed, 0 skipped (14 total tests)
+Ran 1 test suite in 2.59s (14.45ms CPU time): 14 tests passed, 0 failed, 0 skipped (14 total tests)

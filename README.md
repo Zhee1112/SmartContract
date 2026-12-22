@@ -111,11 +111,15 @@ code/
     SecurityComparisonTest.t.sol   -> 6 test: matriks gas vs keamanan
     GasStatsTest.t.sol             -> 3 test: statistik gas 100 sampel/operasi
     InvariantTest.t.sol            -> 4 test: 3 invariant x 128.000 calls + guard
-    GlamsterdamProjectionTest.t.sol -> 2 test: probe deploy/operasi (profil terpisah: fork, 2 test)
+    GlamsterdamProjectionTest.t.sol -> 2 test: probe deploy/operasi (jalan di PROFIL DEFAULT)
     OZGuardComparison.t.sol        -> 1 test: gas guard OZ (SSTORE) vs EIP-1153
     OZTransientGuardComparison.t.sol -> 10 test: pembanding resmi OZ ReentrancyGuardTransient v5.7.0 (biaya + matriks cakupan K1-K4)
     LegitimateTrafficTest.t.sol    -> 7 test: transaksi sah terblokir per penjaga (metrik FP ala Chen et al., 2024)
     GasConditionsTest.t.sol        -> 3 test: gas per kondisi state K1-K4 (protokol ulangan x kondisi)
+
+  test-fork/                     -> 2 test TERPISAH (hanya jalan dengan FOUNDRY_PROFILE=fork,
+                                   TIDAK dihitung dalam 266 di atas)
+    ForkQianDatasetTest.t.sol       -> 2 test: validasi dataset Qian et al. pada fork lokal
 
   script/
     DeploySepolia.s.sol        -> Deploy kontrak ke Sepolia
@@ -145,6 +149,59 @@ docs/ (LOKAL SAJA — tidak ada di repo)
   bukti/                   -> Bukti eksekusi (log test, coverage, gas report, slither)
 ```
 
+## Mulai dari Nol — Uji Repo di Mesin Lain
+
+Prasyarat: **Git** dan **Foundry (forge 1.7.1)**; Python 3.x hanya untuk skrip analisis.
+
+```powershell
+# 1) pasang Foundry (sekali saja, Windows)
+irm https://foundry.paradigm.xyz | iex
+foundryup                      # versi diharapkan: forge 1.7.1
+
+# 2) clone + submodule (WAJIB --recursive - forge-std & OpenZeppelin)
+git clone https://github.com/Zhee1112/SmartContract.git
+cd SmartContract
+git submodule update --init --recursive
+
+# 3) jalankan SELURUH tes dari folder code/ (bukan root repo)
+cd code
+& "$env:USERPROFILE\.foundry\bin\forge.exe" test
+```
+
+**Hasil yang benar (identik di mesin mana pun):**
+
+```
+Ran 19 test suites ...: 266 tests passed, 0 failed, 0 skipped (266 total tests)
+```
+
+Verifikasi cepat:
+
+```powershell
+& "$env:USERPROFILE\.foundry\bin\forge.exe" test --list        # 266 fungsi / 19 suite
+& "$env:USERPROFILE\.foundry\bin\forge.exe" test --isolate     # 266 tests, 0 failed
+$env:FOUNDRY_PROFILE='fork'; & "$env:USERPROFILE\.foundry\bin\forge.exe" test   # 2 tests (suite terpisah)
+```
+
+**Angka tes — bacanya begini (hasil ukur, bukan perkiraan):**
+
+| Perintah | Hasil | Keterangan |
+|---|---|---|
+| `forge test` (default) | **266 tes / 19 suite / 0 gagal** | seluruh isi `test/` (263 `test*` + 3 `invariant*`) |
+| `forge test --isolate` | **266 tes / 19 suite / 0 gagal** | mode isolasi, jumlah identik |
+| `FOUNDRY_PROFILE=fork forge test` | **2 tes / 1 suite** | hanya `test-fork/` (ForkQianDatasetTest), **terpisah dan tidak masuk 266** |
+| Total seluruh isi repo | **268 tes** (266 + 2 fork) | tidak ada konfigurasi yang menghasilkan 264 |
+
+**Jebakan umum** (gejala ≠ 266):
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| compile gagal: `forge-std` / OZ tidak ditemukan | clone tanpa submodule | `git submodule update --init --recursive` (forge juga memasang otomatis saat pertama jalan) |
+| jumlah tes berbeda / suite tidak lengkap | dijalankan di folder salah, atau commit lama | selalu `cd code` dulu; cek `git log -1 --oneline` |
+| perintah tidak dikenali / warning aneh saat `forge` | shim PATH lain (mis. PHP Herd) menimpa | pakai path penuh `& "$env:USERPROFILE\.foundry\bin\forge.exe"` + cek `forge --version` |
+| angka 264 vs 266 | perintah tempel menyatu (mis. `-Last 3forge test`) atau run sebelum file tes tersimpan | `forge test 2>&1 \| Select-Object -Last 1` → wajib 266 |
+
+Bukti replay insiden & dataset: `code/logs/` (8 log + sel + baseline) dan `code/data/` (CSV + kamus kolom) — regenerasi: `scripts\replay_blok_insiden.ps1` lalu `scripts\build_replay_dataset.ps1`.
+
 ## Reproduksi Pengukuran (Versi & Perintah)
 
 Seluruh angka pada naskah dihasilkan oleh kombinasi versi berikut — **kunci versi** agar hasil dapat diulang persis di mesin lain:
@@ -169,8 +226,9 @@ Seluruh angka pada naskah dihasilkan oleh kombinasi versi berikut — **kunci ve
 | Matriks kondisi state K1–K4 (§4.2.5) | `forge test --match-contract GasConditionsTest -vv` |
 | Pembanding OZ `ReentrancyGuardTransient` (§4.5.4) | `forge test --match-contract OZTransientGuardComparison -vv` |
 | Transaksi sah terblokir / FP ala Chen (§4.3.6) | `forge test --match-contract LegitimateTrafficTest -vv` |
-| Jalur fork (blok terkini / blok insiden) | `FOUNDRY_PROFILE=fork forge test --match-contract ... -vv` |
-| Proyeksi Glamsterdam (profil terpisah) | `FOUNDRY_PROFILE=fork forge test --match-contract GlamsterdamProjectionTest -vv` |
+| Jalur fork — validasi dataset Qian (2 tes terpisah, di luar 266) | `FOUNDRY_PROFILE=fork forge test --match-contract ForkQianDatasetTest -vv` |
+| Proyeksi Glamsterdam (2 tes, PROFIL DEFAULT) | `forge test --match-contract GlamsterdamProjectionTest -vv` |
+| Total seluruh isi repo (266 default + 2 fork) | `forge test` lalu `FOUNDRY_PROFILE=fork forge test` |
 | Statistik Welch/CI/d (angka BAB4 §4.6) | `python scripts/tier_analysis.py` |
 
 Catatan: `console.log` membutuhkan flag `-vv` (atau lebih); seluruh suite dijalankan pula pada `forge test` biasa tanpa `-vv` untuk verifikasi kelulusan. `docs/` (naskah skripsi) bersifat lokal dan tidak ikut repo.
@@ -208,6 +266,12 @@ SEPOLIA_RPC_URL=https://rpc.sepolia.org
 ETHERSCAN_API_KEY=your_api_key_here
 PRIVATE_KEY=your_private_key_here
 ```
+
+Catatan: `scripts/tier_analysis.py` membaca `ETHERSCAN_API_KEY` **dari env var**
+(tidak ada key yang ditulis di source). Tanpa key, skrip tetap jalan namun
+panggilan gas oracle Etherscan dilewati dan hasilnya ditandai `fallback_used`
+di `logs/tier_analysis.json`. **API key lama yang pernah ter-commit di riwayat
+git sudah dicabut — buat key baru dan jangan menempelkannya ke file mana pun.**
 
 ## License
 

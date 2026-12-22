@@ -1,0 +1,12 @@
+# ---------------------------------------------------------------------------
+# Byte stabil antar-mesin untuk berkas yang masuk data/checksums.sha256.
+#
+# Tanpa aturan ini (repo punya core.autocrlf=true, tidak ada .gitattributes),
+# checkout di mesin berbeda menghasilkan CRLF/LF campuran sehingga SHA-256
+# berbeda dan `shasum -c` gagal semua. Dengan `text eol=lf` ini:
+#   - repo menyimpan LF, checkout SELALU LF di OS mana pun
+#   - hash identik: shasum -a 256 -c data/checksums.sha256 -> 19/19 OK
+# Aturan ini MENIMPA core.autocrlf hanya untuk path di bawah.
+# ---------------------------------------------------------------------------
+code/data/** text eol=lf
+code/logs/** text eol=lf
