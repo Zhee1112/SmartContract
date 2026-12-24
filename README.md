@@ -174,13 +174,29 @@ cd code
 Ran 19 test suites ...: 266 tests passed, 0 failed, 0 skipped (266 total tests)
 ```
 
-Verifikasi cepat:
+Verifikasi cepat — **tempel per blok, satu blok satu blok**, setiap baris adalah
+perintah utuh (jangan digabung dengan perintah lain dalam satu baris):
 
 ```powershell
-& "$env:USERPROFILE\.foundry\bin\forge.exe" test --list        # 266 fungsi / 19 suite
-& "$env:USERPROFILE\.foundry\bin\forge.exe" test --isolate     # 266 tests, 0 failed
-$env:FOUNDRY_PROFILE='fork'; & "$env:USERPROFILE\.foundry\bin\forge.exe" test   # 2 tests (suite terpisah)
+# Blok 1 — jumlah tes, hasilnya harus 266 / 19 suite / 0 gagal
+& "$env:USERPROFILE\.foundry\bin\forge.exe" test
 ```
+
+```powershell
+# Blok 2 — mode isolasi, hasilnya harus tetap 266
+& "$env:USERPROFILE\.foundry\bin\forge.exe" test --isolate
+```
+
+```powershell
+# Blok 3 — suite fork (2 tes, TERPISAH dari 266), lalu kembalikan profil default
+$env:FOUNDRY_PROFILE='fork'
+& "$env:USERPROFILE\.foundry\bin\forge.exe" test
+$env:FOUNDRY_PROFILE=''
+```
+
+> **Penting:** baris terakhir Blok 3 wajib dijalankan. Tanpa itu, sesi PowerShell
+> tetap memakai profil `fork` sehingga `forge test` berikutnya hanya menjalankan
+> 2 tes dan angkanya jadi salah.
 
 **Angka tes — bacanya begini (hasil ukur, bukan perkiraan):**
 
@@ -188,8 +204,7 @@ $env:FOUNDRY_PROFILE='fork'; & "$env:USERPROFILE\.foundry\bin\forge.exe" test   
 |---|---|---|
 | `forge test` (default) | **266 tes / 19 suite / 0 gagal** | seluruh isi `test/` (263 `test*` + 3 `invariant*`) |
 | `forge test --isolate` | **266 tes / 19 suite / 0 gagal** | mode isolasi, jumlah identik |
-| `FOUNDRY_PROFILE=fork forge test` | **2 tes / 1 suite** | hanya `test-fork/` (ForkQianDatasetTest), **terpisah dan tidak masuk 266** |
-| Total seluruh isi repo | **268 tes** (266 + 2 fork) | tidak ada konfigurasi yang menghasilkan 264 |
+| `$env:FOUNDRY_PROFILE='fork'; forge test` | **2 tes / 1 suite** | hanya `test-fork/` (ForkQianDatasetTest), **terpisah dan tidak masuk 266** |
 
 **Jebakan umum** (gejala ≠ 266):
 
@@ -198,7 +213,8 @@ $env:FOUNDRY_PROFILE='fork'; & "$env:USERPROFILE\.foundry\bin\forge.exe" test   
 | compile gagal: `forge-std` / OZ tidak ditemukan | clone tanpa submodule | `git submodule update --init --recursive` (forge juga memasang otomatis saat pertama jalan) |
 | jumlah tes berbeda / suite tidak lengkap | dijalankan di folder salah, atau commit lama | selalu `cd code` dulu; cek `git log -1 --oneline` |
 | perintah tidak dikenali / warning aneh saat `forge` | shim PATH lain (mis. PHP Herd) menimpa | pakai path penuh `& "$env:USERPROFILE\.foundry\bin\forge.exe"` + cek `forge --version` |
-| angka 264 vs 266 | perintah tempel menyatu (mis. `-Last 3forge test`) atau run sebelum file tes tersimpan | `forge test 2>&1 \| Select-Object -Last 1` → wajib 266 |
+| jumlah tes bukan 266 | dijalankan di folder/commit salah, atau baris perintah tempel menyatu (dua perintah jadi satu) | selalu `cd code` dulu; tempel baris perintah utuh satu per satu; cek `git log -1 --oneline` |
+| hasil tes tiba-tiba hanya 2 tes | sisa `$env:FOUNDRY_PROFILE='fork'` dari blok verifikasi sebelumnya | `$env:FOUNDRY_PROFILE=''` lalu jalankan ulang `forge test` → wajib 266 |
 
 Bukti replay insiden & dataset: `code/logs/` (8 log + sel + baseline) dan `code/data/` (CSV + kamus kolom) — regenerasi: `scripts\replay_blok_insiden.ps1` lalu `scripts\build_replay_dataset.ps1`.
 
@@ -226,12 +242,11 @@ Seluruh angka pada naskah dihasilkan oleh kombinasi versi berikut — **kunci ve
 | Matriks kondisi state K1–K4 (§4.2.5) | `forge test --match-contract GasConditionsTest -vv` |
 | Pembanding OZ `ReentrancyGuardTransient` (§4.5.4) | `forge test --match-contract OZTransientGuardComparison -vv` |
 | Transaksi sah terblokir / FP ala Chen (§4.3.6) | `forge test --match-contract LegitimateTrafficTest -vv` |
-| Jalur fork — validasi dataset Qian (2 tes terpisah, di luar 266) | `FOUNDRY_PROFILE=fork forge test --match-contract ForkQianDatasetTest -vv` |
+| Jalur fork — validasi dataset Qian (2 tes terpisah, di luar 266) | `$env:FOUNDRY_PROFILE='fork'; forge test --match-contract ForkQianDatasetTest -vv` |
 | Proyeksi Glamsterdam (2 tes, PROFIL DEFAULT) | `forge test --match-contract GlamsterdamProjectionTest -vv` |
-| Total seluruh isi repo (266 default + 2 fork) | `forge test` lalu `FOUNDRY_PROFILE=fork forge test` |
 | Statistik Welch/CI/d (angka BAB4 §4.6) | `python scripts/tier_analysis.py` |
 
-Catatan: `console.log` membutuhkan flag `-vv` (atau lebih); seluruh suite dijalankan pula pada `forge test` biasa tanpa `-vv` untuk verifikasi kelulusan. `docs/` (naskah skripsi) bersifat lokal dan tidak ikut repo.
+Catatan: `console.log` membutuhkan flag `-vv` (atau lebih); seluruh suite dijalankan pula pada `forge test` biasa tanpa `-vv` untuk verifikasi kelulusan. Perintah di atas ditulis untuk **PowerShell** — di Linux/macOS ganti `$env:FOUNDRY_PROFILE='fork'` menjadi `FOUNDRY_PROFILE=fork` dan pakai `forge` biasa. Setelah memakai profil `fork`, kembalikan dengan `$env:FOUNDRY_PROFILE=''` (PowerShell) atau `unset FOUNDRY_PROFILE` (bash). `docs/` (naskah skripsi) bersifat lokal dan tidak ikut repo.
 
 ## Jalankan Simulation Python
 
@@ -273,6 +288,57 @@ panggilan gas oracle Etherscan dilewati dan hasilnya ditandai `fallback_used`
 di `logs/tier_analysis.json`. **API key lama yang pernah ter-commit di riwayat
 git sudah dicabut — buat key baru dan jangan menempelkannya ke file mana pun.**
 
-## License
+## Panduan Pengembangan untuk Peneliti Selanjutnya
+
+Repo ini disiapkan agar bisa **dilanjutkan**, bukan hanya dibaca. Tata cara kerjanya:
+
+### 1. Konvensi dasar
+
+| Bagian | Lokasi | Aturan |
+|---|---|---|
+| Kontrak | `code/src/` | satu file per tier/kontrak, komentar menjelaskan keputusan desain |
+| Tes (default) | `code/test/` | nama `XxxTest.t.sol`, fungsi `test*` / `invariant*` — semua terhitung dalam **266** |
+| Tes (profil fork) | `code/test-fork/` | hanya untuk skenario yang butuh RPC fork; **terpisah, tidak masuk 266** |
+| Skrip | `code/scripts/` | Python (analisis) & PowerShell (replay/dataset) |
+| Dataset & checksum | `code/data/` | regenerasi selalu diikuti pembuatan ulang `checksums.sha256` |
+| Bukti replay | `code/logs/` | jangan diedit manual — hasil run, bukan artefak tangan |
+| Naskah & dokumen | `docs/` | **lokal saja, tidak di-commit** |
+
+### 2. Menambah atau mengubah tes
+
+1. Tulis tes di `code/test/` (atau `code/test-fork/` bila butuh fork RPC).
+2. Jalankan dari folder `code/`: `& "$env:USERPROFILE\.foundry\bin\forge.exe" test` — **seluruh suite wajib lulus**.
+3. Perbarui angka jumlah tes/suite di `README.md` (tabel "Angka tes" dan daftar struktur) serta komentar `code/foundry.toml`.
+4. Jalankan juga `forge test --isolate` untuk memastikan jumlahnya identik.
+
+### 3. Menambah insiden replay / dataset
+
+1. Tambah entri blok korban di `code/scripts/replay_blok_insiden.ps1` (RPC archive, blok kejadian insiden).
+2. Jalankan replay, lalu `code/scripts/build_replay_dataset.ps1` — skrip ini **gagal keras** bila sel dataset tidak identik dengan run sebelumnya.
+3. Buat ulang checksum dari berkas final, lalu verifikasi dari folder `code/`:
+   `sha256sum -c data/checksums.sha256` → seluruh baris `OK`.
+
+### 4. Menambah kontrak/tier baru
+
+1. Tambah kontrak di `code/src/` + tes paritas di `code/test/`.
+2. Deploy ke Sepolia via `code/script/DeploySepolia.s.sol`, lalu catat alamat/tx/blok/gas di tabel deploy README.
+3. Tambahkan pembanding gas di suite `GasStatsTest` / `TierComparisonTest` agar angka resmi ikut terukur.
+
+### 5. Aturan angka (WAJIB)
+
+- **Setiap angka yang dipakai di naskah/README/dashboard harus berasal dari keluaran run** (tempel buktinya), bukan perhitungan manual atau perkiraan.
+- Angka yang dirakit (mis. persentase penghematan) ditulis lengkap dengan rumusnya, mis. `1 − 33.027/122.549`.
+- Jangan mengubah angka hasil ukur tanpa run ulang dan memperbarui buktinya.
+
+### 6. Keamanan & pemeriksaan sebelum membagikan repo
+
+- **Jangan pernah** menulis API key / private key ke file apa pun — gunakan env var (`ETHERSCAN_API_KEY`, dll.); bila pernah ter-commit, rotasi key.
+- Sebelum push/bagikan, jalankan pemeriksaan akhir:
+  1. `forge test` → **266 / 19 suite / 0 gagal**
+  2. `sha256sum -c data/checksums.sha256` dari `code/` → **19/19 OK**
+  3. pastikan `git status` bersih dan tidak ada file rahasia yang ter-track
+- Riwayat git TIDAK dibersihkan — karena itu rotasi key adalah langkah wajib, bukan opsional.
+
+
 
 MIT

@@ -30,7 +30,6 @@ seed = "0x0000000000000000000000000000000000000000000000000000000001352954"  # =
 #   forge test            -> 266/19/0   (default: isi test/ = 263 test* + 3 invariant*)
 #   forge test --isolate  -> 266/19/0
 #   FOUNDRY_PROFILE=fork forge test -> 2/1/0 (TERPISAH: isi test-fork/, tidak masuk 266)
-#   Total isi repo = 268 tes (266 default + 2 profil fork). Tidak ada konfigurasi 264.
 # Alur yang membaca transient storage (TSTORE/TLOAD EIP-1153) dibungkus satu
 # panggilan (HubUser.probeLockCycle, ViewGuardProbe, MonitorDepthProbe) karena
 # dengan --isolate setiap panggilan top-level tes menjadi transaksi terpisah
